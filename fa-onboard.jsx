@@ -181,6 +181,12 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
                   placeholder={L('Cílová částka')} onChange={e => setGoalTarget(e.target.value)} style={{ textAlign: 'right' }} />
                 <span>Kč</span>
               </div>
+              {/* the Continue button stays off until the goal is complete; say why */}
+              {buildGoal() == null && (
+                <p className="fa-onb-hint" role="status" style={{ margin: 0, fontSize: 12.5, color: 'var(--ink-soft)' }}>
+                  {L('Pokračovat půjde, až cíl dostane název a částku.')}
+                </p>
+              )}
             </div>
           )}
         </div>

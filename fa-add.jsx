@@ -84,6 +84,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
   const [shown, setShown] = useX(false);
   const amountRef = useXR(null);
   const savedRef = useXR(false);
+  const box = useXR(null);
 
   // slide-in: resting closed; .is-open added a tick after mount
   useXE(() => {
@@ -96,12 +97,15 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
     setShown(false);
   }, [open]);
 
-  // Esc closes the sheet
+  // Esc closes the sheet; the keyboard focus moves into it and Tab stays inside.
+  // The sheet itself takes the focus, not the amount field: on iOS that would
+  // summon the keyboard while the sheet is still sliding in.
   useXE(() => {
     if (!open) return;
-    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    const t = setTimeout(() => { const el = box.current; if (el && !el.contains(document.activeElement)) el.focus(); }, 30);
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); else faTrapTab(e, box.current); };
     document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
+    return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); };
   }, [open, onClose]);
 
   if (!open) return null;
@@ -139,7 +143,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
   return (
     <div className={'fa-sheet-wrap' + (shown ? ' is-open' : '')}>
       <div className="fa-sheet-backdrop" onClick={onClose}></div>
-      <div className="fa-sheet" role="dialog" aria-label={L('Nový výdaj')}>
+      <div className="fa-sheet" role="dialog" aria-modal="true" aria-label={L('Nový výdaj')} tabIndex={-1} ref={box}>
         <div className="fa-sheet-grip"></div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
           <h2 className="fa-cardtitle" style={{ fontSize: 21 }}>{L('Nový výdaj')}</h2>

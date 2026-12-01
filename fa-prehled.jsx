@@ -34,7 +34,8 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, pr
               {(() => {
                 // spending past the plan; putting more aside for "Future me" is not
                 const anyOver = a.categories.some(c => c.key !== 'budouci' && c.spent > c.planned);
-                const nothing = !a.allocated && !a.spentTotal;
+                // with no plan yet nothing can be over it, even once there are expenses
+                const nothing = !a.allocated;
                 const tone = nothing ? 'calm' : anyOver ? 'over' : 'ok';
                 const icon = nothing ? 'leaf' : anyOver ? 'alert' : 'check';
                 const label = nothing ? L('zatím bez plánu') : anyOver ? L('nad plán') : L('v plánu');
@@ -158,10 +159,11 @@ function PlanActual() {
           const future = c.key === 'budouci';
           const over = c.spent > c.planned;
           const pct = c.planned > 0 ? Math.round(c.spent / c.planned * 100) : c.spent > 0 ? 101 : 0;
-          const note = !over ? Lf('zbývá {v}', { v: kc(c.left) })
+          const note = !a.allocated ? (c.spent > 0 ? Lf('utraceno {v}', { v: kc(c.spent) }) : L('zatím bez plánu'))
+            : !over ? Lf('zbývá {v}', { v: kc(c.left) })
             : future ? Lf('o {v} víc', { v: kc(-c.left) })
             : Lf('přes plán o {v}', { v: kc(-c.left) });
-          const tone = over ? (future ? 'var(--moss-deep)' : 'var(--clay)') : 'var(--ink-soft)';
+          const tone = over && a.allocated ? (future ? 'var(--moss-deep)' : 'var(--clay)') : 'var(--ink-soft)';
           return (
             <div key={c.key} data-cat={c.key}>
               <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>

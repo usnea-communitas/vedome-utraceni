@@ -4,6 +4,14 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
+## 2.1.2 — 2026-12-01
+
+Found by clicking through the live app.
+
+- **The keyboard stays in the open sheet.** *New expense* and *Settings* now keep Tab and Shift+Tab inside the sheet, and *New expense* is announced as a dialog and takes the focus when it opens, so a keyboard or screen-reader user no longer lands on the page behind it.
+- **No "over plan" without a plan.** A month with expenses but no plan yet said *over plan* and *{v} over plan* for every category; it now says *no plan yet*, and *Plan and reality* shows what was spent.
+- **The goal step says why Continue is off.** Choosing a goal without an amount left the Continue button dim with no word; a short line now says the goal needs a name and an amount (or can be skipped, as before).
+
 ## 2.1.1 — 2026-11-13
 
 Fits and words: every screen checked in five languages at every phone width and in the laptop frame, the texts that did not fit now do, the translations read a second time, and the tests run in the engines of Safari and Firefox too.
