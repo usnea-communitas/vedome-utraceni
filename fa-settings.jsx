@@ -91,7 +91,7 @@ function SettingsSheet({ open, title, onClose, children }) {
   useStE(() => {
     if (!open) return;
     const t = setTimeout(() => { const el = box.current; if (el && !el.contains(document.activeElement)) el.focus(); }, 30);
-    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close.current && close.current(); } };
+    const onKey = e => { if (e.key === 'Escape') { e.preventDefault(); close.current && close.current(); } else faTrapTab(e, box.current); };
     document.addEventListener('keydown', onKey);
     return () => { clearTimeout(t); document.removeEventListener('keydown', onKey); };
   }, [open]);

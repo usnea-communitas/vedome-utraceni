@@ -275,6 +275,8 @@ const S = {
   'Zpět': { en: 'Back', pl: 'Wstecz', uk: 'Назад', es: 'Atrás' },
   'Vrátit zpět': { en: 'Undo', pl: 'Cofnij', uk: 'Скасувати', es: 'Deshacer' },
   'Smazáno: {n}': { en: 'Deleted: {n}', pl: 'Usunięto: {n}', uk: 'Видалено: {n}', es: 'Eliminado: {n}' },
+  'Pokračovat půjde, až cíl dostane název a částku.': { en: 'You can continue once the goal has a name and an amount.', pl: 'Przejdziesz dalej, gdy cel będzie miał nazwę i kwotę.', uk: 'Продовжити можна, коли мета матиме назву й суму.', es: 'Podrás continuar cuando la meta tenga nombre e importe.' },
+  'utraceno {v}': { en: '{v} spent', pl: 'wydano {v}', uk: 'витрачено {v}', es: 'gastado {v}' },
   'zbývá {v}': { en: '{v} left', pl: 'zostało {v}', uk: 'залишилось {v}', es: 'quedan {v}' },
   'přes o {v}': { en: '{v} over', pl: 'przekroczono o {v}', uk: 'перевищено на {v}', es: '{v} de más' },
   'Nákup potravin': { en: 'Groceries', pl: 'Zakupy spożywcze', uk: 'Продукти', es: 'Compra' },

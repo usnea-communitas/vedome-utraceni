@@ -3,6 +3,19 @@
 const { useState, useEffect, useRef } = React;
 
 // ── Card — rounded, layered, with tactile tap state ────────────────────
+// Keeps Tab and Shift+Tab inside an open sheet, so the keyboard never wanders
+// to the screen or the bottom bar behind the backdrop. Call from a keydown handler.
+function faTrapTab(e, box) {
+  if (e.key !== 'Tab' || !box) return;
+  const items = [...box.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')]
+    .filter(el => !el.disabled && el.offsetParent !== null);
+  if (!items.length) { e.preventDefault(); box.focus(); return; }
+  const first = items[0], last = items[items.length - 1];
+  const inside = box.contains(document.activeElement);
+  if (e.shiftKey && (!inside || document.activeElement === first || document.activeElement === box)) { e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
+}
+
 function Card({ children, onClick, style = {}, pad = 18, tone = 'surface' }) {
   const [press, setPress] = useState(false);
   const clickable = !!onClick; // only a card that does something looks pressable
