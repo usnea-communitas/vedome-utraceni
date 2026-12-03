@@ -1,0 +1,62 @@
+name: Release
+
+# When a merge to main raises the version in package.json, this tags the commit
+# that raised it as v<version> and publishes a GitHub release whose notes are
+# that version's section of CHANGELOG.md (scripts/release.sh). To release:
+# raise the version, add its section to the changelog, merge; nothing else.
+# Run it by hand (Actions → Release → Run workflow) to publish a version that
+# was missed: it finds the commit where package.json took that version. A
+# version that is already tagged is skipped, so running it again changes
+# nothing. On a pull request it only checks that the changelog has a section
+# for the version. The maintainer decided that releases are made this way.
+on:
+  push:
+    branches: [main]
+    paths: [package.json]
+  pull_request:
+    paths:
+      - package.json
+      - CHANGELOG.md
+      - scripts/release.sh
+      - .github/workflows/release.yml
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to publish, e.g. 1.2.3 (empty: the one in package.json)'
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: The changelog has notes for the version
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: scripts/release.sh check
+
+  release:
+    name: Tag and publish the version
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && github.repository == 'usnea-communitas/vedome-utraceni'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Publish the version if it is not tagged yet
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+          APP_LINE: '**Use it:** https://vedome-utraceni.vercel.app/ — no account, no server; your data stays in your browser.'
+        run: scripts/release.sh publish "$VERSION"
