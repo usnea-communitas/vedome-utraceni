@@ -287,6 +287,8 @@ test('the workshop screens have a clean outline and pass axe, in both themes', a
   // the page's Content-Security-Policy allows no injected script, axe is one
   const { context, page, problems } = await phone(390, { bypassCSP: true });
   await page.goto(base + '?workshop=1&lang=cs');
+  // React 18 commits the first screen after the load event; wait for it (WebKit is often later than Chromium)
+  await page.locator('h1').first().waitFor();
   const check = async where => {
     assertOutline(await outline(page), where);
     assert.deepEqual(await axeViolations(page), [], where);

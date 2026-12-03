@@ -406,6 +406,8 @@ const assertOutline = (levels, where) => {
 test('every screen has one h1 and no skipped heading levels', async () => {
   const { context, page, problems } = await phone();
   await page.goto(base);
+  // React 18 commits the first screen after the load event; wait for it (WebKit is often later than Chromium)
+  await page.locator('h1').first().waitFor();
   assertOutline(await outline(page), 'welcome');
   await page.evaluate(day => {
     localStorage.setItem('fa.profile', JSON.stringify({ name: 'Jana', income: 32000 }));
