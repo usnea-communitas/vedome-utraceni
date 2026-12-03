@@ -7,7 +7,7 @@ permissions:
 jobs:
   probe:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { mode: [suite-a, suite-b, suite-c, serial-a, serial-b, serial-c, serial-d, serial-e] } }
+    strategy: { fail-fast: false, matrix: { mode: [suite-a, suite-b, suite-c, suite-d] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -18,6 +18,6 @@ jobs:
       - if: matrix.mode == 'frames'
         run: BROWSER=webkit node diag/frames.mjs
       - if: startsWith(matrix.mode, 'suite')
-        run: BROWSER=webkit npm run test:e2e
+        run: BROWSER=webkit DEBUG=pw:api npm run test:e2e 2> pwapi.log; s=$?; grep -n -i -E 'download|Back up|fa-remind' pwapi.log | head -80; exit $s
       - if: startsWith(matrix.mode, 'serial')
         run: BROWSER=webkit node --test --test-concurrency=1 tests/e2e/*.test.mjs
