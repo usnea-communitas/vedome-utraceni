@@ -1,0 +1,23 @@
+name: Diag WebKit
+on:
+  push:
+    branches: [claude/diag-webkit]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { mode: [suite-a, suite-b, suite-c, serial-a, serial-b, serial-c, serial-d, serial-e] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps webkit
+      - run: nproc; free -m
+      - if: matrix.mode == 'frames'
+        run: BROWSER=webkit node diag/frames.mjs
+      - if: startsWith(matrix.mode, 'suite')
+        run: BROWSER=webkit npm run test:e2e
+      - if: startsWith(matrix.mode, 'serial')
+        run: BROWSER=webkit node --test --test-concurrency=1 tests/e2e/*.test.mjs
