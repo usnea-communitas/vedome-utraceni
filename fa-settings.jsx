@@ -43,7 +43,10 @@ function faDownload(filename, text, type) {
     const a = document.createElement('a');
     a.href = url; a.download = filename;
     document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    // Keep the file's address alive for a minute: Safari (WebKit) starts reading
+    // it only when the download begins, which on a busy phone can be seconds later,
+    // and a revoked address ends the download before it starts.
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
     return true;
   } catch (e) { return false; }
 }

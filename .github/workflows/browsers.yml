@@ -29,7 +29,11 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps ${{ matrix.browser }}
+      # WebKit draws without a GPU here, and its frames slow to seconds when the
+      # test files run side by side on the runner's four cores: a click then waits
+      # for a frame that does not come in time. One file at a time it is steady,
+      # and no slower (about 200 s against 270 s side by side).
       - name: The same tests as in Chromium
-        run: npm run test:e2e
+        run: node --test ${{ matrix.browser == 'webkit' && '--test-concurrency=1' || '' }} tests/e2e/*.test.mjs
         env:
           BROWSER: ${{ matrix.browser }}
