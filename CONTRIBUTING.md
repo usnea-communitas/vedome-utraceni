@@ -45,6 +45,10 @@ After a merge, Vercel deploys `main` and a workflow checks the live site (`npm r
 - Reference the issue you are addressing.
 - One topic per pull request.
 
+## Releases
+
+To release a version, raise it in `package.json` and `FA_VERSION` (`fa-core.jsx`) and add its section to [CHANGELOG.md](CHANGELOG.md) (`## 1.2.3 — date`, optionally `— a title`). After the merge, `.github/workflows/release.yml` tags the commit as `v1.2.3` and publishes the GitHub release with that section as its notes; a pull request that touches the version checks that the section exists.
+
 ## Commit messages
 
 Short imperative summary line, then a body if the change needs explanation. English or Czech are both fine.

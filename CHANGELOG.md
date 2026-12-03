@@ -4,7 +4,7 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
-## 2.1.2 — 2026-12-01
+## 2.1.2 — 2026-12-01 — the keyboard stays in the sheet, and no plan says so
 
 Found by clicking through the live app.
 
