@@ -36,11 +36,13 @@ const EXCEPTIONS = [];
 
 const DAY = 24 * 60 * 60 * 1000;
 const thisMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const lastMonth = () => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - 1); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 // someone who uses the app: a plan, spending, a goal and a recent backup
 const person = (lang, theme) => ({
   'fa.profile': JSON.stringify({ name: 'Ema', income: 30000, created: Date.now() - 40 * DAY }),
   'fa.plans': JSON.stringify({ [thisMonth()]: { income: [{ name: 'Hlavní příjem', amount: 30000, recurring: true }], items: { nutne: [{ name: 'Nájem', amount: 12000, recurring: true }], budouci: [{ name: 'Spoření', amount: 4000, recurring: true }], radost: [{ name: 'Kino', amount: 800, recurring: false }] } } }),
-  'fa.expenses': JSON.stringify([{ name: 'Káva', amount: 95, cat: 'radost', ts: 1, day: thisMonth() + '-01' }, { name: 'Nákup', amount: 1240, cat: 'nutne', ts: 2, day: thisMonth() + '-02' }]),
+  'fa.expenses': JSON.stringify([{ name: 'Káva', amount: 95, cat: 'radost', ts: 1, day: thisMonth() + '-01' }, { name: 'Nákup', amount: 1240, cat: 'nutne', ts: 2, day: thisMonth() + '-02' }, ...[3, 4, 5].map(ts => ({ name: 'Oběd', amount: 140, cat: 'radost', ts, day: thisMonth() + '-02' })), { name: 'Nákup', amount: 990, cat: 'nutne', ts: 6, day: lastMonth() + '-12' }]),
+  'fa.deposits': JSON.stringify([{ goal: 1, amount: 2000, day: lastMonth() + '-05', ts: 7 }, { goal: 1, amount: 3000, day: thisMonth() + '-01', ts: 8 }]),
   'fa.goals': JSON.stringify([{ id: 1, name: 'Nouzová rezerva', target: 48000, saved: 5000, kind: 'rezerva' }]),
   'fa.backup.last': new Date().toISOString(),
   'fa.lang': lang, 'fa.theme': theme,
@@ -114,6 +116,23 @@ for (const lang of ['en', 'cs']) {
       await page.locator('.fa-sheet').waitFor();
       await axe(page, 'sheet: add expense', found);
       await closeSheet();
+      // the month's expenses, one of them opened, and a goal being changed
+      await tabs.nth(0).click();
+      await page.locator('.fa-exp-all').click();
+      await page.locator('.fa-exp-day').first().waitFor();
+      await page.waitForTimeout(150);
+      await axe(page, "sheet: the month's expenses", found);
+      await page.locator('.fa-exp-day .fa-exp-edit').first().click();
+      await page.locator('.fa-amount').waitFor();
+      await axe(page, 'sheet: edit expense', found);
+      await page.keyboard.press('Escape');
+      await page.locator('.fa-exp-day').first().waitFor();
+      await closeSheet();
+      await tabs.nth(2).click();
+      await page.locator('.fa-goal-head').first().click();
+      await axe(page, 'goal: money', found);
+      await page.locator('.fa-goal-more button').first().click();
+      await axe(page, 'goal: edit', found);
       // the sheets under More
       await tabs.nth(5).click();
       for (const [key, label] of Object.entries(SHEETS[lang])) {
