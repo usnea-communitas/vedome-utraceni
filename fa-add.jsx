@@ -39,6 +39,7 @@ function applyFaExpenses(expenses, deposits = []) {
     c.planned = +APP._baseActuals[i] || 0;
     c.actual = c.planned;
     c.spent = expenses.reduce((s, e) => s + (e.cat === c.key ? +e.amount || 0 : 0), 0) + (c.key === 'budouci' ? APP.depositTotal : 0);
+    if (c.spent < 0) c.spent = 0; // more taken out of the goals this month than put in
     c.left = c.planned - c.spent;
     c.incomePct = APP.income > 0 ? Math.round(c.planned / APP.income * 100) : 0;
     c.ofTarget = c.target ? Math.round(c.planned / c.target * 100) : 0;
@@ -76,7 +77,8 @@ function AddFab({ onClick }) {
 
 // ── bottom sheet ────────────────────────────────────────────────────────
 // preset: an expense to offer filled in ({ name, amount, cat }), e.g. a workshop task
-function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
+// edit: a recorded expense to change; saving keeps its place (ts)
+function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
   const [amount, setAmount] = useX('');
   const [day, setDay] = useX('');
   const [name, setName] = useX('');
@@ -89,8 +91,9 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
   // slide-in: resting closed; .is-open added a tick after mount
   useXE(() => {
     if (open) {
-      setAmount(preset ? String(preset.amount) : ''); setName(preset ? faDataLabel(preset.name) : '');
-      setCat(preset ? preset.cat : 'radost'); setDay(faDefaultDay(month)); savedRef.current = false;
+      const from = edit || preset;
+      setAmount(from ? String(from.amount) : ''); setName(from ? faDataLabel(from.name) : '');
+      setCat(from ? from.cat : 'radost'); setDay(edit ? faExpenseDay(edit) : faDefaultDay(month)); savedRef.current = false;
       const id = setTimeout(() => setShown(true), 20);
       return () => clearTimeout(id);
     }
@@ -136,24 +139,39 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
     if (!valid || savedRef.current) return;
     savedRef.current = true;
     try { navigator.vibrate && navigator.vibrate(12); } catch (e) {}
-    onSave({ name: name.trim(), amount: amt, cat, ts: Date.now(), day: day || faTodayIso() });
+    if (edit) {
+      // a name left as it was keeps its stored key, so it still follows the language
+      const kept = name.trim() === faDataLabel(edit.name) ? edit.name : name.trim();
+      onSave({ ...edit, name: kept, amount: amt, cat, day: day || faExpenseDay(edit) });
+    } else onSave({ name: name.trim(), amount: amt, cat, ts: Date.now(), day: day || faTodayIso() });
     onClose();
+  };
+
+  const title = edit ? L('Upravit výdaj') : L('Nový výdaj');
+  // what is left of the plan in each part (of the split, while nothing is planned
+  // yet); for the chosen part of a new expense, what would be left after it
+  const leftOf = (c) => {
+    const left = (APP.allocated ? c.planned : c.target) - c.spent;
+    const after = !edit && amt > 0 && cat === c.key && (day || '').slice(0, 7) === month;
+    const v = after ? left - amt : left;
+    if (v < 0) return { neg: c.key !== 'budouci', text: c.key === 'budouci' ? Lf('o {v} víc', { v: kc(-v) }) : Lf('přes o {v}', { v: kc(-v) }) };
+    return { neg: false, text: after ? Lf('zbude {v}', { v: kc(v) }) : Lf('zbývá {v}', { v: kc(v) }) };
   };
 
   return (
     <div className={'fa-sheet-wrap' + (shown ? ' is-open' : '')}>
       <div className="fa-sheet-backdrop" onClick={onClose}></div>
-      <div className="fa-sheet" role="dialog" aria-modal="true" aria-label={L('Nový výdaj')} tabIndex={-1} ref={box}>
+      <div className="fa-sheet" role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} ref={box}>
         <div className="fa-sheet-grip"></div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <h2 className="fa-cardtitle" style={{ fontSize: 21 }}>{L('Nový výdaj')}</h2>
+          <h2 className="fa-cardtitle" style={{ fontSize: 21 }}>{title}</h2>
           <button className="fa-sheet-x" onClick={onClose} aria-label={L('Zrušit')}>✕</button>
         </div>
 
         {/* amount */}
         <div className="fa-amount-row">
           <input ref={amountRef} className="fa-amount" type="text" inputMode="decimal"
-            placeholder="0" value={amount}
+            placeholder="0" aria-label={L('Částka v Kč')} value={amount}
             onChange={e => setAmount(e.target.value.replace(/[^\d.,\s]/g, ''))}
             onKeyDown={e => { if (e.key === 'Enter') save(); }} />
           <span className="fa-amount-unit">Kč</span>
@@ -167,7 +185,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
         </div>
 
         {/* name */}
-        <input className="fa-field" type="text" placeholder={L('Za co to bylo?')}
+        <input className="fa-field" type="text" placeholder={L('Za co to bylo?')} aria-label={L('Za co to bylo?')}
           value={name} onChange={e => setName(e.target.value)}
           onKeyDown={e => { if (e.key === 'Enter') save(); }} />
 
@@ -178,22 +196,22 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
         </label>
 
         {/* category picker */}
-        <div className="fa-catpick">
+        <div className="fa-catpick" role="group" aria-label={L('Kategorie')}>
           {APP.categories.map(c => {
-            const left = c.target - c.actual;
+            const left = leftOf(c);
             return (
-              <button key={c.key} data-on={cat === c.key} onClick={() => setCat(c.key)}
+              <button key={c.key} data-on={cat === c.key} aria-pressed={cat === c.key} onClick={() => setCat(c.key)}
                 style={{ ['--cp']: accentVar(c.accent), ['--cp-soft']: accentSoft(c.accent) }}>
                 <Icon name={c.icon} size={17} stroke={1.8} />
                 <span>{L(c.name)}</span>
-                <em className="fa-cat-left" data-neg={left < 0}>{left >= 0 ? Lf('zbývá {v}', { v: kc(left) }) : Lf('přes o {v}', { v: kc(-left) })}</em>
+                <em className="fa-cat-left" data-neg={left.neg}>{left.text}</em>
               </button>
             );
           })}
         </div>
 
         {/* suggestions */}
-        {(repeated.length > 0 || curated.length > 0) && (
+        {!edit && (repeated.length > 0 || curated.length > 0) && (
           <div style={{ marginTop: 14 }}>
             {repeated.length > 0 && (
               <div style={{ marginBottom: 10 }}>
@@ -219,7 +237,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
         )}
 
         <button className="fa-cta fa-cta-solid" style={{ marginTop: 16 }} disabled={!valid} onClick={save}>
-          {L('Přidat výdaj')}{valid ? ' · ' + kc(amt) : ''}
+          {edit ? L('Uložit změny') : L('Přidat výdaj')}{valid ? ' · ' + kc(amt) : ''}
         </button>
       </div>
     </div>
@@ -227,36 +245,82 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset }) {
 }
 
 // ── recent expenses card (Přehled) ──────────────────────────────────────
-function RecentExpenses({ expenses, onDelete, go, month }) {
+const faNewestFirst = list => [...list].sort((x, y) => faExpenseDay(y).localeCompare(faExpenseDay(x)) || (y.ts - x.ts));
+const faCatOf = k => APP.categories.find(c => c.key === k) || APP.categories.find(c => c.key === 'radost') || APP.categories[0];
+
+// one expense: tapping it opens it for a change, the cross deletes it
+function ExpenseRow({ e, first, showDay, onEdit, onDelete }) {
+  const c = faCatOf(e.cat);
+  const name = faDataLabel(e.name);
+  return (
+    <div className="fa-exp-row" style={{ borderTop: first ? 'none' : '1px solid var(--card-line)' }}>
+      <button type="button" className="fa-exp-edit" data-edit={e.ts} onClick={() => onEdit(e)}>
+        <span className="fa-sr">{L('Upravit výdaj')}: </span>
+        <span className="fa-exp-dot" style={{ background: accentVar(c.accent) }}></span>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span className="fa-exp-name">{name}</span>
+          <span className="fa-exp-sub">{L(c.name)}{showDay ? ' · ' + faDayLabel(faExpenseDay(e)) : ''}</span>
+        </span>
+        <span style={{ fontFamily: 'var(--serif)', fontSize: 16, color: 'var(--ink)', whiteSpace: 'nowrap' }}>−{kc(e.amount)}</span>
+      </button>
+      <button className="fa-exp-del" data-ts={e.ts} onClick={ev => onDelete(e.ts, ev.detail === 0)} aria-label={Lf('Smazat – {n}', { n: name })}>✕</button>
+    </div>
+  );
+}
+
+const FA_RECENT = 4;
+function RecentExpenses({ expenses, onDelete, onEdit, onAll, month }) {
   if (!expenses.length) return null;
-  const recent = [...expenses].sort((x, y) => faExpenseDay(y).localeCompare(faExpenseDay(x)) || (y.ts - x.ts)).slice(0, 4);
+  const recent = faNewestFirst(expenses).slice(0, FA_RECENT);
   const total = expenses.reduce((s, e) => s + e.amount, 0);
-  const catOf = k => APP.categories.find(c => c.key === k) || APP.categories.find(c => c.key === 'radost') || APP.categories[0];
   return (
     <div style={{ marginBottom: 22 }}>
       <SectionLabel>{L('Poslední výdaje')}</SectionLabel>
       <Card pad={0} style={{ overflow: 'hidden' }}>
-        {recent.map((e, i) => {
-          const c = catOf(e.cat);
-          return (
-            <div key={e.ts} className="fa-exp-row" style={{ borderTop: i ? '1px solid var(--card-line)' : 'none' }}>
-              <span className="fa-exp-dot" style={{ background: accentVar(c.accent) }}></span>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--sans)', fontSize: 14, fontWeight: 500, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{faDataLabel(e.name)}</div>
-                <div style={{ fontFamily: 'var(--sans)', fontSize: 11, color: 'var(--ink-faint)' }}>{L(c.name)} · {faDayLabel(faExpenseDay(e))}</div>
-              </div>
-              <span style={{ fontFamily: 'var(--serif)', fontSize: 16, color: 'var(--ink)', whiteSpace: 'nowrap' }}>−{kc(e.amount)}</span>
-              <button className="fa-exp-del" data-ts={e.ts} onClick={ev => onDelete(e.ts, ev.detail === 0)} aria-label={Lf('Smazat – {n}', { n: faDataLabel(e.name) })}>✕</button>
-            </div>
-          );
-        })}
+        {recent.map((e, i) => <ExpenseRow key={e.ts} e={e} first={!i} showDay onEdit={onEdit} onDelete={onDelete} />)}
         <div className="fa-exp-foot">
           <span>{month && month !== faCurrentMonth()
             ? Lf('Celkem za {m}: {v}', { m: getFaLang() === 'en' ? faMonthLabel(month) : faMonthLabel(month).toLocaleLowerCase(), v: kc(total) })
             : Lf('Celkem tento měsíc {v}', { v: kc(total) })}</span>
+          {expenses.length > FA_RECENT && <button type="button" className="fa-textbtn fa-exp-all" onClick={onAll}>{Lf('Všechny výdaje ({n})', { n: expenses.length })}</button>}
         </div>
       </Card>
     </div>
+  );
+}
+
+// ── every expense of the month, by day, with a filter by part ───────────
+function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }) {
+  const [cat, setCat] = useX('all');
+  useXE(() => { if (open) setCat('all'); }, [open]);
+  if (!open) return null;
+  const list = faNewestFirst(expenses).filter(e => cat === 'all' || faCatOf(e.cat).key === cat);
+  const days = [];
+  list.forEach(e => {
+    const day = faExpenseDay(e);
+    if (!days.length || days[days.length - 1].day !== day) days.push({ day, items: [] });
+    days[days.length - 1].items.push(e);
+  });
+  const total = list.reduce((s, e) => s + (+e.amount || 0), 0);
+  return (
+    <SettingsSheet open={open} title={Lf('Výdaje: {m}', { m: faMonthInText(month) })} onClose={onClose}>
+      <div className="fa-chips" role="group" aria-label={L('Kategorie')}>
+        <button type="button" className="fa-chipbtn" data-acc={cat === 'all'} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>{L('Vše')}</button>
+        {APP.categories.map(c => (
+          <button type="button" key={c.key} className="fa-chipbtn" data-acc={cat === c.key} aria-pressed={cat === c.key} onClick={() => setCat(c.key)}>
+            <span className="fa-exp-dot" style={{ background: accentVar(c.accent) }}></span>{L(c.name)}
+          </button>
+        ))}
+      </div>
+      <p className="fa-exp-total" aria-live="polite">{L('Celkem')} <strong>{kc(total)}</strong></p>
+      {days.map(d => (
+        <section key={d.day} className="fa-exp-day">
+          <h3 className="fa-sheet-label"><span>{faDayLabel(d.day)}</span>{d.items.length > 1 && <span>{kc(d.items.reduce((s, e) => s + (+e.amount || 0), 0))}</span>}</h3>
+          {d.items.map((e, i) => <ExpenseRow key={e.ts} e={e} first={!i} onEdit={onEdit} onDelete={onDelete} />)}
+        </section>
+      ))}
+      {!list.length && <p className="fa-exp-none">{L('Tady zatím žádný výdaj není.')}</p>}
+    </SettingsSheet>
   );
 }
 
@@ -269,6 +333,7 @@ function faRemoveExpense(list, ts) {
 // Undo on the toast: an added expense goes away again; a deleted one comes back
 // exactly as it was, where it was, and never twice
 function faUndoExpense(list, t) {
+  if (t.kind === 'edited') return list.map(e => (e.ts === t.expense.ts ? t.before : e));
   if (t.kind === 'added') return list.filter(e => e.ts !== t.expense.ts);
   if (list.some(e => e.ts === t.expense.ts)) return list;
   const i = Math.min(t.index, list.length);
@@ -308,6 +373,8 @@ function FaToast({ toast, onUndo, onHide }) {
   const what = e && faDataLabel(e.name) + ' · −' + kc(e.amount);
   const text = !toast ? ''
     : toast.kind === 'plan' ? Lf('V plánu: {r}', { r: faRatioText(toast.ratios) })
+    : toast.kind === 'goal' ? Lf(toast.entry.amount > 0 ? 'Vloženo: {n}' : 'Vybráno: {n}', { n: faDataLabel(toast.name) + ' · ' + kc(Math.abs(toast.entry.amount)) })
+    : toast.kind === 'edited' ? Lf('Upraveno: {n}', { n: what })
     : toast.kind === 'deleted' ? Lf('Smazáno: {n}', { n: what }) : what;
   return (
     <div role="status" aria-live="polite" aria-atomic="true">
@@ -324,4 +391,4 @@ function FaToast({ toast, onUndo, onHide }) {
   );
 }
 
-Object.assign(window, { loadFaExpenses, saveFaExpenses, applyFaExpenses, faCatNote, faRemoveExpense, faUndoExpense, AddFab, AddSheet, RecentExpenses, FaToast, FA_SUGGESTED });
+Object.assign(window, { loadFaExpenses, saveFaExpenses, applyFaExpenses, faCatNote, faRemoveExpense, faUndoExpense, AddFab, AddSheet, RecentExpenses, ExpenseRow, MonthExpensesSheet, FaToast, FA_SUGGESTED });

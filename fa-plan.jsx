@@ -117,7 +117,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
         </div>
 
         {/* total income — collapsible (smaller, secondary) */}
-        <button className="fa-planrow" onClick={() => setOpen(open === 'income' ? null : 'income')}>
+        <button className="fa-planrow" aria-expanded={open === 'income'} onClick={() => setOpen(open === 'income' ? null : 'income')}>
           <div style={{ flex: 1, textAlign: 'left' }}>
             <div style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)' }}>{L('Celkový příjem')}</div>
             <div style={{ fontFamily: 'var(--serif)', fontSize: 19, color: 'var(--ink)', fontWeight: 600 }}>{kc(incomeTotal)}</div>
@@ -141,7 +141,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
           const isOpen = open === c.key;
           return (
             <Card key={c.key} pad={0} style={{ overflow: 'hidden' }}>
-              <button className="fa-cat-head" onClick={() => setOpen(isOpen ? null : c.key)}>
+              <button className="fa-cat-head" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? null : c.key)}>
                 <Medallion icon={c.icon} accent={c.accent} size={40} />
                 <div style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>
                   <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
@@ -315,8 +315,8 @@ function ItemEditor({ list, setList, accent, suggest, addLabel }) {
       )}
 
       <div style={{ display: 'flex', gap: 7, marginTop: 4 }}>
-        <input className="fa-input" value={name} placeholder={L('Název položky')} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} style={{ flex: 1.4 }} />
-        <input ref={amountRef} className="fa-input" type="text" inputMode="decimal" value={amount} placeholder={L('Částka (Kč)')} onChange={e => setAmount(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} style={{ flex: 1, minWidth: 0 }} />
+        <input className="fa-input" value={name} placeholder={L('Název položky')} aria-label={L('Název položky')} onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} style={{ flex: 1.4 }} />
+        <input ref={amountRef} className="fa-input" type="text" inputMode="decimal" value={amount} placeholder={L('Částka (Kč)')} aria-label={L('Částka (Kč)')} onChange={e => setAmount(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} style={{ flex: 1, minWidth: 0 }} />
         <button className="fa-input-btn" onClick={commit} style={{ ['--accent']: accentVar(accent) }}>{L('Přidat')}</button>
       </div>
     </div>

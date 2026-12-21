@@ -255,6 +255,7 @@
 .fa-root[data-theme="wizard"] .fa-title::after { content: " ✦"; font-size: 0.5em; vertical-align: 0.5em; color: rgba(232,200,121,0.9); letter-spacing: 0; }
 .fa-root[data-theme="wizard"] .fa-eyebrow { color: rgba(216,186,114,0.92) !important; }
 .fa-root[data-theme="wizard"] .fa-seclabel { color: rgba(216,186,114,0.92) !important; }
+.fa-root[data-theme="wizard"] .fa-seclabel + .fa-textbtn { color: #E8C879; } /* on the night sky, not on parchment */
 .fa-root[data-theme="wizard"] .fa-seclabel::before { content: "✦  "; color: rgba(232,200,121,0.95); }
 .fa-root[data-theme="wizard"] .fa-hint { color: rgba(214,208,230,0.9) !important; }
 .fa-root[data-theme="wizard"] .fa-hint strong { color: #F1E7CC !important; }
@@ -676,7 +677,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-src-pct { font-family: var(--serif); font-size: 16px; color: var(--ink); white-space: nowrap; min-width: 42px; text-align: right; }
 .fa-src-amt { font-family: var(--sans); font-size: 11.5px; color: var(--ink-faint); white-space: nowrap; min-width: 70px; text-align: right; }
 /* income sources — refined columns */
-.fa-bar-col { display: flex; flex-direction: column; align-items: center; height: 100%; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent; }
+.fa-bar-col { border: 0; padding: 0; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; height: 100%; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent; }
 .fa-bar-col[data-dim="true"] { opacity: 0.42; }
 .fa-bar-pct { font-family: var(--serif); font-size: 15px; color: var(--ink); margin-bottom: 6px; white-space: nowrap; }
 .fa-bar-track2 { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
@@ -1134,17 +1135,62 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   width: 26px; height: 26px; border-radius: 50%; border: none; cursor: pointer;
   background: var(--cream); color: var(--ink-faint); font-size: 11px;
   display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent; position: relative;
+}
+.fa-exp-del::after { content: ''; position: absolute; inset: -9px; } /* a finger-sized target around the small cross */
+.fa-exp-edit {
+  position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 11px; text-align: left;
+  margin: -11px 0; padding: 11px 0; border: 0; background: none; color: inherit; cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
+.fa-exp-name { display: block; font-family: var(--sans); font-size: 14px; font-weight: 500; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fa-exp-sub { display: block; font-family: var(--sans); font-size: 11px; color: var(--ink-faint); }
+.fa-exp-total { margin: 14px 2px 12px; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
+.fa-exp-total strong { font-family: var(--serif); font-size: 19px; font-weight: 600; color: var(--ink); margin-left: 4px; }
+.fa-exp-day { margin-bottom: 14px; }
+.fa-exp-day .fa-sheet-label { display: flex; justify-content: space-between; margin-bottom: 2px; letter-spacing: .4px; text-transform: none; font-size: 12px; color: var(--ink-soft); }
+.fa-exp-day .fa-exp-row { padding: 11px 2px; }
+.fa-exp-none { margin: 8px 2px 20px; font-family: var(--sans); font-size: 13.5px; color: var(--ink-soft); }
+.fa-pa-day, .fa-goal-pace { font-family: var(--sans); font-size: 11.5px; line-height: 1.4; color: var(--ink-soft); }
+.fa-pa-day { margin-top: 2px; }
+.fa-goal-pace { margin: 9px 0 0; }
+.fa-goal-money { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 13px; }
+.fa-goal-money .fa-ghostbtn { flex-shrink: 0; }
+.fa-goal-money .fa-ghostbtn[aria-disabled="true"] { opacity: .5; cursor: default; }
+.fa-goal-hint { flex-basis: 100%; margin: 0 2px; font-family: var(--sans); font-size: 12px; color: var(--ink-soft); }
+.fa-goal-more { display: flex; justify-content: space-between; gap: 12px; margin-top: 11px; }
+.fa-goal-edit { display: flex; flex-direction: column; gap: 9px; margin-top: 13px; }
+.fa-rem-note { margin: 8px 2px 0; font-family: var(--sans); font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+/* the last months side by side (Reflection) */
+.fa-months-lead { margin: 5px 0 14px; font-family: var(--sans); font-size: 12px; line-height: 1.45; color: var(--ink-soft); }
+.fa-months { display: flex; align-items: stretch; gap: 6px; height: 150px; }
+.fa-month-col {
+  position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 6px 2px 5px; border: 0; border-radius: 12px; background: none; cursor: pointer;
+  transition: background .2s; -webkit-tap-highlight-color: transparent;
+}
+.fa-month-col:hover { background: color-mix(in oklab, var(--brand-soft), transparent 50%); }
+.fa-month-col[aria-pressed="true"] { background: var(--brand-soft); }
+.fa-month-stack { flex: 1; min-height: 0; width: 100%; max-width: 24px; display: flex; flex-direction: column-reverse; gap: 2px; border-bottom: 1px solid var(--ink-faint); }
+.fa-month-stack > span { flex-shrink: 1; min-height: 2px; }
+.fa-month-stack > span:last-child { border-radius: 4px 4px 0 0; }
+.fa-month-name { font-family: var(--sans); font-size: 11.5px; font-weight: 600; color: var(--ink-soft); white-space: nowrap; }
+.fa-month-col[aria-pressed="true"] .fa-month-name { color: var(--ink); }
+.fa-months-legend { margin: 13px 0 0; display: flex; flex-direction: column; gap: 5px; font-family: var(--sans); font-size: 12.5px; color: var(--ink-soft); }
+.fa-months-legend > div { display: flex; justify-content: space-between; gap: 10px; }
+.fa-months-legend dt { display: flex; align-items: center; gap: 8px; }
+.fa-months-legend dd { margin: 0; font-weight: 600; color: var(--ink); white-space: nowrap; }
+.fa-onb-h:focus { outline: none; }
 .fa-exp-del:active { background: var(--clay-soft); color: var(--clay); }
 .fa-exp-foot {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
   padding: 10px 16px; border-top: 1px solid var(--card-line);
   font-family: var(--sans); font-size: 12px; color: var(--ink-soft); background: var(--cream);
 }
 
 /* toast (confirm + undo) — floats above the nav */
 .fa-toast {
-  position: absolute; left: 50%; bottom: 112px; z-index: 18;
+  position: absolute; left: 50%; bottom: 172px; z-index: 21; /* above an open sheet: a delete there needs its Undo */
   transform: translateX(-50%);
   display: flex; align-items: center; gap: 9px;
   max-width: calc(100% - 48px); box-sizing: border-box;
@@ -1165,7 +1211,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-toast button:active { background: rgba(255,255,255,0.26); }
 .fa-toast button:focus-visible { outline-color: #F4F1E6; } /* the brand green would vanish on the dark toast */
 @keyframes faToastIn { from { opacity: 0; transform: translateX(-50%) translateY(14px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
-.fa-root[data-bare="true"] .fa-toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.fa-root[data-bare="true"] .fa-toast { bottom: calc(152px + env(safe-area-inset-bottom, 0px)); }
 .fa-root[data-theme="wizard"] .fa-toast { background: #2A2118; color: #EDDFB8; box-shadow: 0 10px 28px rgba(0,0,0,0.5), inset 0 0 0 1px rgba(201,162,62,0.35); }
 .fa-root[data-theme="wizard"] .fa-toast svg { color: #C9A23E; }
 .fa-root[data-theme="wizard"] .fa-toast button { background: rgba(201,162,62,0.22); color: #EDDFB8; }
@@ -1434,7 +1480,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   <!-- app.js is generated from the .jsx files by `npm run compile` -->
   <script src="vendor/react.production.min.js?v=18.3.1"></script>
   <script src="vendor/react-dom.production.min.js?v=18.3.1"></script>
-  <script src="app.js?v=b0ef0bd75d"></script>
+  <script src="app.js?v=4267999a50"></script>
   <script src="register-sw.js"></script>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // for "Vědomé utrácení" (Conscious Spending) — forest-calm redesign.
 
 // app version, shown in More; keep in step with package.json (a test checks it)
-const FA_VERSION = '2.1.2';
+const FA_VERSION = '2.2.0';
 
 // ── Number / currency formatting ────────────────────────────────────────
 // Whole numbers grouped the way the interface language does it (16,000 ·
@@ -77,9 +77,10 @@ function faMonthLabel(key) {
   return f ? faCap(f.format(new Date(p.y, p.m - 1, 1))) : L(FA_MONTHS[p.m - 1]) + ' ' + p.y;
 }
 // the day an expense belongs to ('YYYY-MM-DD'); older records only have a timestamp
-// a month inside a sentence: lower-case as running text needs it, except in English
+// a month inside a sentence: lower-case as running text needs it, except in English,
+// and without the Ukrainian "р." (рік), whose full stop would double at a sentence's end
 function faMonthInText(key) {
-  const label = faMonthLabel(key);
+  const label = faMonthLabel(key).replace(/\s*р\.$/, '');
   return getFaLang() === 'en' ? label : label.charAt(0).toLocaleLowerCase(getFaLocale()) + label.slice(1);
 }
 function faExpenseDay(e) {

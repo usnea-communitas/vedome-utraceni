@@ -95,7 +95,7 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <h1 className="fa-onb-h">{L('Jak ti máme říkat?')}</h1>
           <p className="fa-onb-p">{L('Jen pro pozdravy uvnitř appky. Klidně přeskoč.')}</p>
           <input className="fa-onb-input" type="text" value={name} maxLength={24}
-            placeholder={L('např. Anička')} onChange={e => setName(e.target.value)} />
+            placeholder={L('např. Anička')} aria-label={L('Jak ti máme říkat?')} onChange={e => setName(e.target.value)} />
         </div>
       ),
     },
@@ -108,7 +108,7 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <p className="fa-onb-p">{L('Výplata a pravidelné přivýdělky dohromady. Později jde upravit v Plánu.')}</p>
           <div className="fa-onb-money">
             <input className="fa-onb-input" type="text" inputMode="decimal" value={income}
-              placeholder="0" onChange={e => setIncome(e.target.value)} style={{ textAlign: 'right' }} />
+              placeholder="0" aria-label={L('Tvůj měsíční příjem')} onChange={e => setIncome(e.target.value)} style={{ textAlign: 'right' }} />
             <span>Kč</span>
           </div>
         </div>
@@ -124,7 +124,7 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <div style={{ display: 'flex', gap: 7, margin: '4px 0 16px', flexWrap: 'wrap' }}>
             {OB_PRESETS.map(p => {
               const on = p.r.nutne === r.nutne && p.r.budouci === r.budouci && p.r.radost === r.radost;
-              return <button key={p.name} className="fa-onb-chip" data-on={on} onClick={() => setR({ ...p.r })}>{L(p.name)}</button>;
+              return <button key={p.name} className="fa-onb-chip" data-on={on} aria-pressed={on} onClick={() => setR({ ...p.r })}>{L(p.name)}</button>;
             })}
           </div>
           {APP.categories.map(c => (
@@ -158,7 +158,7 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <p className="fa-onb-p">{L('Vyber, na co šetříš, a sleduj, jak cíl roste — nebo přeskoč a přidej ho později.')}</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 14 }}>
             {OB_GOALS.map(g => (
-              <button key={g.key} className="fa-onb-goal" data-on={goalKey === g.key} onClick={() => pickGoal(g)}>
+              <button key={g.key} className="fa-onb-goal" data-on={goalKey === g.key} aria-pressed={goalKey === g.key} onClick={() => pickGoal(g)}>
                 <span className="fa-onb-goal-ico" style={{ background: accentSoft(g.accent), color: accentVar(g.accent) }}>
                   <Icon name={g.icon} size={19} stroke={1.7} />
                 </span>
@@ -174,11 +174,11 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
             <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
               {goalKey === 'custom' && (
                 <input className="fa-onb-input" type="text" value={goalName} maxLength={28}
-                  placeholder={L('Název cíle')} onChange={e => setGoalName(e.target.value)} />
+                  placeholder={L('Název cíle')} aria-label={L('Název cíle')} onChange={e => setGoalName(e.target.value)} />
               )}
               <div className="fa-onb-money">
                 <input className="fa-onb-input" type="text" inputMode="decimal" value={goalTarget}
-                  placeholder={L('Cílová částka')} onChange={e => setGoalTarget(e.target.value)} style={{ textAlign: 'right' }} />
+                  placeholder={L('Cílová částka')} aria-label={L('Cílová částka')} onChange={e => setGoalTarget(e.target.value)} style={{ textAlign: 'right' }} />
                 <span>Kč</span>
               </div>
               {/* the Continue button stays off until the goal is complete; say why */}
@@ -200,13 +200,13 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <h1 className="fa-onb-h">{L('Vyber si vzhled')}</h1>
           <p className="fa-onb-p">{L('Kdykoliv jde změnit ve Více → Vzhled.')}</p>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="fa-onb-theme" data-on={theme === 'lesní'} onClick={() => setTheme('lesní')}>
+            <button className="fa-onb-theme" data-on={theme === 'lesní'} aria-pressed={theme === 'lesní'} onClick={() => setTheme('lesní')}>
               <span className="fa-onb-theme-art" style={{ background: 'linear-gradient(160deg, #EFE9D8 0%, #DCE1C4 55%, #AFC392 100%)', color: '#3D5235' }}>
                 <Icon name="sprout" size={26} stroke={1.6} />
               </span>
               <span>{L('Lesní klid')}</span>
             </button>
-            <button className="fa-onb-theme" data-on={theme === 'kouzelnický'} onClick={() => setTheme('kouzelnický')}>
+            <button className="fa-onb-theme" data-on={theme === 'kouzelnický'} aria-pressed={theme === 'kouzelnický'} onClick={() => setTheme('kouzelnický')}>
               <span className="fa-onb-theme-art" style={{ background: 'linear-gradient(165deg, #2A2C4A 0%, #1B1C33 60%, #12121F 100%)', color: '#D9B45C' }}>
                 <Icon name="castle" size={26} stroke={1.6} />
               </span>
@@ -222,9 +222,23 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
   const last = step === steps.length - 1;
   const advance = () => { if (!s.valid) return; if (last) finish(); else setStep(step + 1); };
 
+  // a new step hands the focus to its heading, so a screen reader says where it is
+  const card = React.useRef(null);
+  const seen = React.useRef(0);
+  React.useEffect(() => {
+    if (seen.current === step) return;
+    seen.current = step;
+    const h = card.current && card.current.querySelector('h1');
+    if (h) { h.tabIndex = -1; h.focus(); }
+  }, [step]);
+  // Enter in a text field continues, like the phone keyboard's own Next
+  const onKey = (e) => {
+    if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type === 'text') { e.preventDefault(); advance(); }
+  };
+
   return (
     <main className="fa-onb">
-      <div className="fa-onb-card">
+      <div className="fa-onb-card" ref={card} onKeyDown={onKey}>
         {step > 0 && (
           <button className="fa-onb-back" onClick={() => setStep(step - 1)} aria-label={L('Zpět')}>
             <Icon name="chevron" size={16} stroke={2} style={{ transform: 'rotate(180deg)' }} />

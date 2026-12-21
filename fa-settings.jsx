@@ -48,19 +48,24 @@ function faDownload(filename, text, type) {
   } catch (e) { return false; }
 }
 
-// recurring calendar reminder (floating local time, 10 min, alarm at start)
+// recurring calendar reminder (floating local time, 10 min, alarm at start):
+// daily or weekly to write expenses down, monthly to look back on the last day
 function faReminderIcs(rem) {
   const parts = String(rem.time || '20:00').split(':');
   const h = parseInt(parts[0], 10) || 0, m = parseInt(parts[1], 10) || 0;
   const now = new Date();
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
-  if (start <= now) start.setDate(start.getDate() + 1);
+  const monthly = rem.freq === 'měsíčně';
+  if (monthly) {
+    start.setMonth(start.getMonth() + 1, 0);
+    if (start <= now) start.setMonth(start.getMonth() + 2, 0);
+  } else if (start <= now) start.setDate(start.getDate() + 1);
   const end = new Date(start.getTime() + 10 * 60000);
   const p = n => String(n).padStart(2, '0');
   const local = d => d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + 'T' + p(d.getHours()) + p(d.getMinutes()) + '00';
   const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
   const esc = s => String(s).replace(/\\/g, '\\\\').replace(/([,;])/g, '\\$1').replace(/\n/g, '\\n');
-  const title = esc(L('Zapsat výdaje do Vědomého utrácení'));
+  const title = esc(monthly ? L('Ohlédnout se za měsícem ve Vědomém utrácení') : L('Zapsat výdaje do Vědomého utrácení'));
   return [
     'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Vedome utraceni//CS', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH',
     'BEGIN:VEVENT',
@@ -68,9 +73,9 @@ function faReminderIcs(rem) {
     'DTSTAMP:' + stamp,
     'DTSTART:' + local(start),
     'DTEND:' + local(end),
-    'RRULE:FREQ=' + (rem.freq === 'týdně' ? 'WEEKLY' : 'DAILY'),
+    'RRULE:FREQ=' + (monthly ? 'MONTHLY;BYMONTHDAY=-1' : rem.freq === 'týdně' ? 'WEEKLY' : 'DAILY'),
     'SUMMARY:' + title,
-    'DESCRIPTION:' + esc(L('Pár minut na zápis výdajů. Žádný stres.')),
+    'DESCRIPTION:' + esc(monthly ? L('Pár otázek v Reflexi a pohled na plán příštího měsíce.') : L('Pár minut na zápis výdajů. Žádný stres.')),
     'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title, 'TRIGGER:PT0M', 'END:VALARM',
     'END:VEVENT', 'END:VCALENDAR',
   ].join('\r\n') + '\r\n';
@@ -239,7 +244,7 @@ function RemindersSheet({ open, onClose, onChanged }) {
   };
   const Seg = ({ value, options, onPick }) => (
     <div className="fa-lang">
-      {options.map(o => <button key={o.v} data-on={value === o.v} onClick={() => { onPick(o.v); setSaved(false); }}>{o.l}</button>)}
+      {options.map(o => <button key={o.v} data-on={value === o.v} aria-pressed={value === o.v} onClick={() => { onPick(o.v); setSaved(false); }}>{o.l}</button>)}
     </div>
   );
   return (
@@ -253,7 +258,8 @@ function RemindersSheet({ open, onClose, onChanged }) {
         </div>
         <div>
           <div className="fa-sheet-label">{L('Jak často')}</div>
-          <Seg value={rem.freq} onPick={v => update({ freq: v })} options={[{ v: 'denně', l: L('Denně') }, { v: 'týdně', l: L('Týdně') }]} />
+          <Seg value={rem.freq} onPick={v => update({ freq: v })} options={[{ v: 'denně', l: L('Denně') }, { v: 'týdně', l: L('Týdně') }, { v: 'měsíčně', l: L('Měsíčně') }]} />
+          {rem.freq === 'měsíčně' && <p className="fa-rem-note">{L('Poslední den v měsíci, na krátké ohlédnutí v Reflexi.')}</p>}
         </div>
         <div>
           <div className="fa-sheet-label">{L('V kolik hodin')}</div>
