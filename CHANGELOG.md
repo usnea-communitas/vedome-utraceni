@@ -4,6 +4,32 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
+## 2.2.0 — 2026-12-21 — change what you wrote, and see the months side by side
+
+A walk through the whole app, looking for what gets in the way in everyday use.
+
+New:
+
+- **Change an expense.** Tap an expense to change its amount, name, day or category; *Undo* brings the old one back. Until now a typing mistake meant deleting and writing it again.
+- **All expenses of a month.** The Overview shows the last four; *All expenses* opens the whole month by day, with a filter for each category and its total.
+- **Goals can change.** A goal's name and amount can be edited, money can be taken out of it (never more than it holds) and every deposit or withdrawal has its *Undo*. A withdrawal is recorded on its day, so *Future me* in that month goes down too.
+- **When you get there.** With deposits in at least two months, a goal says when it will be reached at the pace of the last three. It is arithmetic, not a promise: without a steady pace it says nothing.
+- **Recent months.** The Reflection shows up to six months side by side, *Need*, *Future me* and *Fun* in one column each, with the amounts in words; tapping a month switches to it, so last month can be reflected on in January.
+- **What is left for a day.** Under *Fun* in *Plan vs. actual*, the current month says how much a day the rest of the plan makes.
+- **A monthly reminder** on the last day of the month, for the reflection, beside the daily and weekly ones.
+- **New expense from the home screen.** Holding the installed app's icon offers *New expense* (`?add=1`), where the system supports it; a PIN still comes first.
+
+Fixed:
+
+- **"Left" in *New expense* was wrong.** It compared the 50 / 30 / 20 target with the plan, so a fully planned month said 0 Kč left before anything was spent. It is now the plan less what was spent, and it follows the amount as it is typed.
+- **Yearly income** counted a one-off income twelve times; it now counts once.
+- **The month turns while the app is open.** Left open over midnight on the last day, the app went on showing the old month as the current one.
+- A category with nothing in it no longer draws a dot in the money pie, and the pie is centred on narrow screens; a fifth income source has a colour.
+- The *Undo* message no longer covers the add button; *Add goal* and *Detail* are readable on the Magical theme's night sky.
+- Keyboard and screen reader: income columns are buttons, chosen options say they are chosen, fields in the plan have names, a sheet gives the focus back where it was opened, Enter moves the onboarding on and each step announces its heading.
+
+For contributors: `CHROMIUM_PATH` runs the browser tests with a Chromium that is already installed.
+
 ## 2.1.2 — 2026-12-01 — the keyboard stays in the sheet, and no plan says so
 
 Found by clicking through the live app.

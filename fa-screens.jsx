@@ -5,7 +5,7 @@ const { useState: useS2 } = React;
 // ════════════════════════════════════════════════════════════════════
 // CÍLE — reserves & savings goals, each a "growing plant"
 // ════════════════════════════════════════════════════════════════════
-function Cile({ go, month, setMonth, ratios, profile }) {
+function Cile({ go, month, setMonth, ratios, profile, onToast }) {
   const real = profile && !profile.demo;
   const [, bump] = useS2(0);
   const [adding, setAdding] = useS2(false);
@@ -16,12 +16,19 @@ function Cile({ go, month, setMonth, ratios, profile }) {
   const mutate = (fn) => { if (!real) return; saveFaGoals(fn(loadFaGoals())); faHydrate(ratios); bump(x => x + 1); };
   const addGoal = (g) => mutate(list => [...list, g]);
   const removeGoal = (id) => { mutate(list => list.filter(g => g.id !== id)); setOpenId(null); };
-  const deposit = (id, amount) => {
+  const editGoal = (id, patch) => mutate(list => list.map(g => g.id === id ? { ...g, ...patch } : g));
+  // puts money into a goal, or takes some out (amount below zero); Undo is on the toast
+  const deposit = (g, amount) => {
+    const id = g.id;
+    if (!real) return;
     // dated like an expense, so it counts towards "Future me" in the month shown
-    if (real) faAddDeposit(id, amount, faDefaultDay(APP.month));
-    mutate(list => list.map(g => g.id === id ? { ...g, saved: Math.max(0, (+g.saved || 0) + amount) } : g));
-    try { window.dispatchEvent(new CustomEvent('fa-goal-deposit', { detail: { id } })); } catch (e) {}
+    const entry = faMoveGoalMoney(id, amount, faDefaultDay(APP.month));
+    if (!entry) return;
+    faHydrate(ratios); bump(x => x + 1);
+    if (onToast) onToast({ kind: 'goal', entry, name: g.name, at: entry.ts });
+    if (amount > 0) try { window.dispatchEvent(new CustomEvent('fa-goal-deposit', { detail: { id } })); } catch (e) {}
   };
+  const deposits = real ? loadFaDeposits() : [];
   return (
     <div className="fa-screen">
       <ScreenHeader eyebrow={L('Rezervy a cíle')} title={L('Cíle')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
@@ -73,7 +80,9 @@ function Cile({ go, month, setMonth, ratios, profile }) {
           <GoalCard key={g.id || g.name} g={g} i={i} real={real}
             open={openId === (g.id || g.name)}
             onToggle={() => setOpenId(openId === (g.id || g.name) ? null : (g.id || g.name))}
-            onDeposit={(v) => deposit(g.id, v)}
+            pace={real ? faGoalPace(g, deposits, faCurrentMonth()) : null}
+            onDeposit={(v) => deposit(g, v)}
+            onEdit={(patch) => editGoal(g.id, patch)}
             onDelete={() => removeGoal(g.id)} />
         ))}
       </div>
@@ -113,14 +122,14 @@ function AddGoalForm({ onAdd, onClose }) {
       <h3 className="fa-cardtitle" style={{ fontSize: 17, marginBottom: 11 }}>{L('Nový cíl')}</h3>
       <div style={{ display: 'flex', gap: 7, flexWrap: 'wrap', marginBottom: 11 }}>
         {presets.map(g => (
-          <button key={g.key} className="fa-onb-chip" data-on={key === g.key} onClick={() => pick(g)}>{L(g.name)}</button>
+          <button key={g.key} className="fa-onb-chip" data-on={key === g.key} aria-pressed={key === g.key} onClick={() => pick(g)}>{L(g.name)}</button>
         ))}
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 9 }}>
-        <input className="fa-onb-input" type="text" value={name} maxLength={28} placeholder={L('Název cíle')}
+        <input className="fa-onb-input" type="text" value={name} maxLength={28} placeholder={L('Název cíle')} aria-label={L('Název cíle')}
           onChange={e => setName(e.target.value)} style={{ padding: '11px 13px', fontSize: 14.5 }} />
         <div className="fa-onb-money">
-          <input className="fa-onb-input" type="text" inputMode="decimal" value={target} placeholder={L('Cílová částka')}
+          <input className="fa-onb-input" type="text" inputMode="decimal" value={target} placeholder={L('Cílová částka')} aria-label={L('Cílová částka')}
             onChange={e => setTarget(e.target.value)} style={{ textAlign: 'right', padding: '11px 13px', fontSize: 14.5 }} />
           <span>Kč</span>
         </div>
@@ -133,12 +142,24 @@ function AddGoalForm({ onAdd, onClose }) {
   );
 }
 
-function GoalCard({ g, i, real, open, onToggle, onDeposit, onDelete }) {
+function GoalCard({ g, i, real, open, pace, onToggle, onDeposit, onEdit, onDelete }) {
   const pct = g.target > 0 ? Math.round(g.saved / g.target * 100) : 0;
   const [amt, setAmt] = useS2('');
   const [armed, setArmed] = useS2(false); // deleting a goal asks once more
-  React.useEffect(() => { if (!open) setArmed(false); }, [open]);
-  const commit = () => { const v = faAmount(amt); if (v > 0) { onDeposit(v); setAmt(''); } };
+  const [draft, setDraft] = useS2(null);   // { name, target } while the goal is being changed
+  React.useEffect(() => { if (!open) { setArmed(false); setDraft(null); } }, [open]);
+  const saved = Math.max(0, +g.saved || 0);
+  const v = faAmount(amt);
+  const commit = () => { if (v > 0) { onDeposit(v); setAmt(''); } };
+  const withdraw = () => { if (v > 0 && v <= saved) { onDeposit(-v); setAmt(''); } };
+  const draftOk = draft && draft.name.trim() && faAmount(draft.target) > 0;
+  const saveDraft = () => {
+    if (!draftOk) return;
+    // a name left as it was keeps its stored key, so it still follows the language
+    const name = draft.name.trim() === faDataLabel(g.name) ? g.name : draft.name.trim();
+    onEdit({ name, target: faAmount(draft.target) });
+    setDraft(null);
+  };
   return (
     <Card pad={16}>
       <div className="fa-goal-head" role={real ? 'button' : undefined} tabIndex={real ? 0 : undefined} aria-expanded={real ? !!open : undefined}
@@ -153,18 +174,41 @@ function GoalCard({ g, i, real, open, onToggle, onDeposit, onDelete }) {
         </div>
         <div style={{ textAlign: 'right' }}>
           <div style={{ fontFamily: 'var(--serif)', fontSize: 20, color: accentText(g.accent), lineHeight: 1 }}>{pct} %</div>
-          <div style={{ fontFamily: 'var(--sans)', fontSize: 10.5, color: 'var(--ink-faint)', marginTop: 4, whiteSpace: 'nowrap' }}>{Lf('zbývá {v}', { v: kc(Math.max(g.target - g.saved, 0)) })}</div>
+          <div style={{ fontFamily: 'var(--sans)', fontSize: 10.5, color: 'var(--ink-faint)', marginTop: 4, whiteSpace: 'nowrap' }}>{g.target > 0 && g.saved >= g.target ? L('splněno') : Lf('zbývá {v}', { v: kc(Math.max(g.target - g.saved, 0)) })}</div>
         </div>
       </div>
-      <Bar pct={pct} color={accentVar(g.accent)} delay={160 + i * 90} />
+      <Bar pct={Math.min(pct, 100)} color={accentVar(g.accent)} delay={160 + i * 90} />
+      {pace && <p className="fa-goal-pace">{Lf('Když budeš dál odkládat {v} měsíčně, vychází to na {m}.', { v: kc(pace.monthly), m: faMonthInText(pace.month) })}</p>}
       </div>
-      {real && open && (
-        <div style={{ display: 'flex', gap: 8, marginTop: 13, alignItems: 'center' }}>
-          <input className="fa-onb-input" type="text" inputMode="decimal" value={amt} placeholder={L('Částka v Kč')}
-            onChange={e => setAmt(e.target.value)} style={{ flex: 1, padding: '9px 12px', fontSize: 14, minWidth: 0 }} />
-          <button className="fa-ghostbtn" onClick={commit} style={{ flexShrink: 0 }}><Icon name="plus" size={14} stroke={2} /> {L('Vložit')}</button>
-          {!armed && <button className="fa-textbtn" onClick={() => setArmed(true)} style={{ color: 'var(--clay)', flexShrink: 0 }}>{L('Smazat')}</button>}
+      {real && open && !draft && (
+        <div className="fa-goal-money">
+          <input className="fa-onb-input" type="text" inputMode="decimal" value={amt} placeholder={L('Částka v Kč')} aria-label={L('Částka v Kč')}
+            onChange={e => setAmt(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') commit(); }} style={{ flex: '1 1 110px', padding: '9px 12px', fontSize: 14, minWidth: 0 }} />
+          <button className="fa-ghostbtn" onClick={commit}><Icon name="plus" size={14} stroke={2} /> {L('Vložit')}</button>
+          {saved > 0 && <button className="fa-ghostbtn" onClick={withdraw} aria-disabled={v > saved ? 'true' : undefined}>{L('Vybrat')}</button>}
+          {v > saved && saved > 0 && <p className="fa-goal-hint" role="status">{Lf('V cíli je {v}, víc z něj vybrat nejde.', { v: kc(saved) })}</p>}
         </div>
+      )}
+      {real && open && !draft && !armed && (
+        <div className="fa-goal-more">
+          <button className="fa-textbtn" onClick={() => setDraft({ name: faDataLabel(g.name), target: String(g.target) })}>{L('Upravit cíl')}</button>
+          <button className="fa-textbtn" onClick={() => setArmed(true)} style={{ color: 'var(--clay)' }}>{L('Smazat')}</button>
+        </div>
+      )}
+      {real && open && draft && (
+        <form className="fa-goal-edit" onSubmit={e => { e.preventDefault(); saveDraft(); }}>
+          <input className="fa-onb-input" type="text" autoFocus value={draft.name} maxLength={28} placeholder={L('Název cíle')} aria-label={L('Název cíle')}
+            onChange={e => setDraft({ ...draft, name: e.target.value })} style={{ padding: '10px 13px', fontSize: 14.5 }} />
+          <div className="fa-onb-money">
+            <input className="fa-onb-input" type="text" inputMode="decimal" value={draft.target} placeholder={L('Cílová částka')} aria-label={L('Cílová částka')}
+              onChange={e => setDraft({ ...draft, target: e.target.value })} style={{ textAlign: 'right', padding: '10px 13px', fontSize: 14.5 }} />
+            <span>Kč</span>
+          </div>
+          <div className="fa-goal-money" style={{ marginTop: 0 }}>
+            <button type="submit" className="fa-cta fa-cta-solid" style={{ flex: 1 }} disabled={!draftOk}>{L('Uložit změny')}</button>
+            <button type="button" className="fa-ghostbtn" onClick={() => setDraft(null)}>{L('Zrušit')}</button>
+          </div>
+        </form>
       )}
       {real && open && armed && (
         <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8, marginTop: 10 }}>
@@ -382,7 +426,62 @@ function reflexBand(score, max) {
   return REFLEX_RESULT.joy;
 }
 
-function Reflexe({ month }) {
+// ── the last six months side by side: what went where, and how each felt ──
+// One column per month, stacked by part (the parts keep their colours; the gold
+// one sits between the green and the plum, which look alike to some eyes). The
+// month shown has its numbers in words under the chart; tapping a column shows
+// another month. It appears once two months have something in them.
+function MonthsCard({ month, setMonth, expenses }) {
+  const list = faRecentMonths(expenses, loadFaDeposits(), loadFaReflexe(), faCurrentMonth(), 6);
+  const full = list.filter(m => m.total > 0 || m.answers.length);
+  if (full.length < 2) return null;
+  const rows = list.slice(list.indexOf(full[0])); // empty months before the first one stay out
+  const max = Math.max(...rows.map(m => m.total), 1);
+  const cats = ['nutne', 'budouci', 'radost'].map(k => APP.categories.find(c => c.key === k));
+  const felt = m => (m.answers.length === REFLEX_QUIZ.length
+    ? Math.round(m.answers.reduce((s, a) => s + (+a.s || 0), 0) / (REFLEX_QUIZ.length * 3) * 100) : null);
+  const inWords = m => cats.map(c => L(c.name) + ' ' + kc(m[c.key])).concat(felt(m) == null ? [] : [L('Reflexe') + ' ' + felt(m) + ' %']).join(', ');
+  const short = faDateFormat({ month: 'short' });
+  const name = key => { const p = faMonthParts(key); return short ? short.format(new Date(p.y, p.m - 1, 1)).replace(/\.$/, '') : String(p.m); };
+  const shown = rows.find(m => m.month === month);
+  return (
+    <Card style={{ marginBottom: 22 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
+        <Icon name="book" size={17} stroke={1.7} color="var(--brand)" />
+        <h2 className="fa-cardtitle" style={{ fontSize: 17 }}>{L('Poslední měsíce')}</h2>
+      </div>
+      <p className="fa-months-lead">{L('Kolik šlo kam. Klepni na měsíc a podívej se na něj zblízka.')}</p>
+      <div className="fa-months" role="group" aria-label={L('Poslední měsíce')}>
+        {rows.map(m => (
+          <button type="button" key={m.month} className="fa-month-col" aria-pressed={m.month === month} title={inWords(m)}
+            onClick={() => setMonth(m.month)}>
+            <span className="fa-month-stack">
+              {cats.map(c => m[c.key] > 0 && <span key={c.key} style={{ height: (m[c.key] / max * 100) + '%', background: accentVar(c.accent) }} />)}
+            </span>
+            <span className="fa-month-name">{name(m.month)}</span>
+            <span className="fa-sr"> – {faMonthLabel(m.month)}: {inWords(m)}</span>
+          </button>
+        ))}
+      </div>
+      <dl className="fa-months-legend">
+        {cats.map(c => (
+          <div key={c.key}>
+            <dt><span className="fa-exp-dot" style={{ background: accentVar(c.accent) }} />{L(c.name)}</dt>
+            <dd>{shown ? kc(shown[c.key]) : ''}</dd>
+          </div>
+        ))}
+        {shown && felt(shown) != null && (
+          <div>
+            <dt><span className="fa-exp-dot" />{L('Hodnocení z reflexe')}</dt>
+            <dd>{felt(shown)}&nbsp;%</dd>
+          </div>
+        )}
+      </dl>
+    </Card>
+  );
+}
+
+function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
   const mKey = month || APP.month;
   const [answers, setAnswersRaw] = useS2(() => { try { const s = loadFaReflexe(); return (s[mKey] && s[mKey].answers) || {}; } catch (e) { return {}; } });
   const setAnswers = (next) => { setAnswersRaw(next); const s = loadFaReflexe(); s[mKey] = { answers: next }; saveFaReflexe(s); };
@@ -395,24 +494,25 @@ function Reflexe({ month }) {
   const pct = Math.round(score / maxScore * 100);
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Konec měsíce')} title={L('Reflexe')} />
+      <ScreenHeader eyebrow={L('Konec měsíce')} title={L('Reflexe')} right={<MonthPill month={mKey} setMonth={setMonth} ratios={ratios} go={go} />} />
       <p className="fa-lede">{L('Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi.')}</p>
 
       {/* the month in numbers, the same card as on the Overview */}
-      <div style={{ marginTop: 10 }}><PlanActual /></div>
+      <div style={{ marginTop: 10 }}><PlanActual month={mKey} /></div>
+      <MonthsCard month={mKey} setMonth={setMonth} expenses={allExpenses} />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
         {REFLEX_QUIZ.map((q, qi) => (
           <Card key={qi} pad={18}>
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 13 }}>
               <Medallion icon={q.icon} accent={q.accent} size={38} />
-              <h2 style={{ fontFamily: 'var(--serif)', fontSize: 17.5, color: 'var(--ink)', fontWeight: 500, margin: '2px 0 0', lineHeight: 1.3 }}>{L(q.q)}</h2>
+              <h2 id={'fa-quiz-' + qi} style={{ fontFamily: 'var(--serif)', fontSize: 17.5, color: 'var(--ink)', fontWeight: 500, margin: '2px 0 0', lineHeight: 1.3 }}>{L(q.q)}</h2>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <div role="group" aria-labelledby={'fa-quiz-' + qi} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               {q.opts.map((o, oi) => {
                 const sel = answers[qi] && answers[qi].sel === oi;
                 return (
-                  <button key={oi} className="fa-quiz-opt" data-on={sel}
+                  <button key={oi} className="fa-quiz-opt" data-on={!!sel} aria-pressed={!!sel}
                     onClick={() => setAnswers({ ...answers, [qi]: { s: o.s, sel: oi } })}>
                     <span className="fa-quiz-letter">{'ABCD'[oi]}</span>
                     <span className="fa-quiz-text">{L(o.t)}</span>
@@ -492,7 +592,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
   const sec = loadFaSecurity();
   const rem = loadFaReminders();
   const secLabel = sec ? L('PIN kód') : L('Vypnuto');
-  const remLabel = rem.on ? `${L('V kalendáři')} · ${L(rem.freq === 'denně' ? 'Denně' : 'Týdně')}` : L('Vypnuto');
+  const remLabel = rem.on ? `${L('V kalendáři')} · ${L(rem.freq === 'denně' ? 'Denně' : rem.freq === 'měsíčně' ? 'Měsíčně' : 'Týdně')}` : L('Vypnuto');
   // backup / restore
   const fileRef = React.useRef(null);
   const [dataMsg, setDataMsg] = useS2('');
@@ -577,8 +677,8 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
         <SectionLabel>{L('Vzhled')}</SectionLabel>
         <Card pad={14}>
           <div className="fa-lang">
-            <button data-on={theme === 'lesní'} onClick={() => setTheme('lesní')}>{L('Lesní klid')}</button>
-            <button data-on={theme === 'kouzelnický'} onClick={() => setTheme('kouzelnický')}>{L('Kouzelnický')}</button>
+            <button data-on={theme === 'lesní'} aria-pressed={theme === 'lesní'} onClick={() => setTheme('lesní')}>{L('Lesní klid')}</button>
+            <button data-on={theme === 'kouzelnický'} aria-pressed={theme === 'kouzelnický'} onClick={() => setTheme('kouzelnický')}>{L('Kouzelnický')}</button>
           </div>
         </Card>
       </div>
@@ -593,7 +693,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
         <Card pad={14}>
           <div className="fa-lang">
             {FA_LANGS.map(l => (
-              <button key={l.code} data-on={lang === l.code} onClick={() => setLang(l.code)}>{l.name}</button>
+              <button key={l.code} lang={l.code} data-on={lang === l.code} aria-pressed={lang === l.code} onClick={() => setLang(l.code)}>{l.name}</button>
             ))}
           </div>
         </Card>

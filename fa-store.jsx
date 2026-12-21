@@ -113,11 +113,74 @@ function faRestorePlans(before) {
 
 // ── goal deposits, dated, so they count towards "Future me" in their month ──
 function loadFaDeposits() { return faList(faLoad('fa.deposits', [])); }
+// money taken back out of a goal is a deposit below zero; returns the entry for Undo
 function faAddDeposit(goal, amount, day) {
-  if (!(amount > 0)) return;
-  faSave('fa.deposits', loadFaDeposits().concat([{ goal, amount, day, ts: Date.now() }]));
+  if (!Number.isFinite(amount) || amount === 0) return null;
+  const entry = { goal, amount, day, ts: Date.now() };
+  faSave('fa.deposits', loadFaDeposits().concat([entry]));
+  return entry;
+}
+// moves money in a goal and dates it: more than the goal holds cannot leave it
+function faMoveGoalMoney(id, amount, day) {
+  const goal = loadFaGoals().find(g => g.id === id);
+  if (!goal) return null;
+  const saved = Math.max(0, +goal.saved || 0);
+  const entry = faAddDeposit(id, Math.max(amount, -saved), day);
+  if (entry) saveFaGoals(loadFaGoals().map(g => (g.id === id ? { ...g, saved: saved + entry.amount } : g)));
+  return entry;
+}
+// Undo: takes exactly that entry back, whatever happened to the goal since
+function faUndoGoalMoney(entry) {
+  const list = loadFaDeposits();
+  const i = list.findIndex(d => d && d.ts === entry.ts && d.goal === entry.goal && d.amount === entry.amount);
+  if (i < 0) return;
+  faSave('fa.deposits', list.filter((_, k) => k !== i));
+  saveFaGoals(loadFaGoals().map(g => (g.id === entry.goal ? { ...g, saved: Math.max(0, (+g.saved || 0) - entry.amount) } : g)));
 }
 function faDepositsIn(month) { return loadFaDeposits().filter(d => d && String(d.day).slice(0, 7) === month); }
+
+// ── months next to each other ───────────────────────────────────────────
+function faAddMonths(key, n) {
+  const p = faMonthParts(key);
+  return faMonthKey(new Date(p.y, p.m - 1 + n, 1));
+}
+
+// When a goal could be reached at the pace kept so far: the average of up to
+// three months (this one only once something was put in), counted from the
+// first deposit. One month is not a pace yet, so it says nothing (null).
+function faGoalPace(goal, deposits, current) {
+  const missing = (+goal.target || 0) - (+goal.saved || 0);
+  if (!(missing > 0)) return null;
+  const own = faList(deposits).filter(d => d && d.goal === goal.id && +d.amount && String(d.day).slice(0, 7) <= current);
+  const months = new Set(own.map(d => String(d.day).slice(0, 7)));
+  if (months.size < 2) return null;
+  const last = months.has(current) ? current : faAddMonths(current, -1);
+  const first = [...months].sort()[0];
+  let sum = 0, n = 0;
+  for (let k = last; k >= first && n < 3; k = faAddMonths(k, -1), n += 1) {
+    sum += own.reduce((s, d) => s + (String(d.day).slice(0, 7) === k ? +d.amount : 0), 0);
+  }
+  const monthly = n ? Math.round(sum / n) : 0;
+  if (!(monthly > 0)) return null;
+  const left = Math.ceil(missing / monthly);
+  return left > 600 ? null : { monthly, month: faAddMonths(last, left) };
+}
+
+// The last months up to the current one: what each used in the three parts
+// (goal deposits count as put aside) and the reflection's result, if answered.
+function faRecentMonths(expenses, deposits, reflexe, current, count) {
+  const out = [];
+  for (let i = (count || 6) - 1; i >= 0; i -= 1) {
+    const month = faAddMonths(current, -i);
+    const own = faList(expenses).filter(e => faExpenseMonth(e) === month);
+    const sum = k => own.reduce((s, e) => s + (e.cat === k ? +e.amount || 0 : 0), 0);
+    const saved = faList(deposits).reduce((s, d) => s + (d && String(d.day).slice(0, 7) === month ? +d.amount || 0 : 0), 0);
+    const parts = { nutne: sum('nutne'), radost: sum('radost'), budouci: Math.max(0, sum('budouci') + saved) };
+    const answers = Object.values((reflexe && reflexe[month] && reflexe[month].answers) || {});
+    out.push({ month, ...parts, total: parts.nutne + parts.radost + parts.budouci, answers });
+  }
+  return out;
+}
 
 // ── goals store (Cíle) ──────────────────────────────────────────────────
 function loadFaGoals() { return faLoad('fa.goals', []); }
@@ -215,7 +278,7 @@ function faHydrate(ratios, month) {
   const total = incomeList.reduce((s, x) => s + (+x.amount || 0), 0) || (+profile.income || 0);
   APP.income = total;
   APP.incomeSources = incomeList.map((x, i) => ({
-    name: x.name, amount: +x.amount || 0, accent: FA_SRC_ACCENTS[i % FA_SRC_ACCENTS.length],
+    name: x.name, amount: +x.amount || 0, recurring: x.recurring !== false, accent: FA_SRC_ACCENTS[i % FA_SRC_ACCENTS.length],
   }));
 
   // categories: targets from ratios, planned amounts from the plan items
@@ -275,7 +338,7 @@ const FA_BACKUP_CHECKS = {
   'fa.plans': v => faIsObj(v) && Object.keys(v).every(m => /^\d{4}-\d{2}$/.test(m) && faIsObj(v[m])
     && (v[m].income == null || (Array.isArray(v[m].income) && v[m].income.every(faIsItem)))
     && (v[m].items == null || FA_BACKUP_CHECKS['fa.plan.items'](v[m].items))),
-  'fa.deposits': v => Array.isArray(v) && v.every(d => faIsObj(d) && faIsNum(d.amount) && d.amount >= 0 && /^\d{4}-\d{2}-\d{2}$/.test(d.day)),
+  'fa.deposits': v => Array.isArray(v) && v.every(d => faIsObj(d) && faIsNum(d.amount) && /^\d{4}-\d{2}-\d{2}$/.test(d.day)),
   'fa.expenses': v => Array.isArray(v) && v.every(e => faIsObj(e) && typeof e.name === 'string' && faIsNum(e.amount) && e.amount >= 0
     && typeof e.cat === 'string' && faIsNum(e.ts) && (e.day == null || /^\d{4}-\d{2}-\d{2}$/.test(e.day))),
   'fa.goals': v => Array.isArray(v) && v.every(g => faIsObj(g) && typeof g.name === 'string' && faIsNum(g.target) && (g.saved == null || faIsNum(g.saved))),
@@ -488,7 +551,7 @@ function faDerive() {
 Object.assign(window, {
   faLoad, faSave, loadFaGoals, saveFaGoals, loadFaReflexe, saveFaReflexe,
   faResetAll, faSeedFreshUser, faLoadDemo, faHydrate, faDerive, faMigrateYearGoals, faMigratePlan,
-  faLoadPlans, faPlanFor, faSetPlanFor, loadFaDeposits, faAddDeposit, faDepositsIn,
+  faLoadPlans, faPlanFor, faSetPlanFor, loadFaDeposits, faAddDeposit, faDepositsIn, faMoveGoalMoney, faUndoGoalMoney, faAddMonths, faGoalPace, faRecentMonths,
   faRatioText, faSplitIncome, faDefaultPlanItems, faCanUseDefaultPlan, faApplyDefaultPlan, faRestorePlans,
   FA_BACKUP_KEYS, faExportData, faImportData, faBackupValueOk,
   FA_BACKUP_ROUNDS, FA_BACKUP_MIN_PASSWORD, faCanEncrypt, faExportEncrypted, faBackupKind, faImportEncrypted,

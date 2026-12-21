@@ -2,7 +2,7 @@
 // (income + balance + "Lesní koláč peněz" donut), then the three 50/30/20
 // category cards, reserves and extra-income cards.
 
-function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, profile, setProfile, onDefaultPlan }) {
+function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, onEditExpense, onAllExpenses, profile, setProfile, onDefaultPlan }) {
   const a = APP;
   // an empty plan: the split chosen in onboarding goes into it in one tap
   const offer = !!onDefaultPlan && !a.allocated && faCanUseDefaultPlan(month);
@@ -86,10 +86,10 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, pr
       </Card>
 
       {/* ── Plán a skutečnost: how much of each category's plan the month has used ── */}
-      <PlanActual />
+      <PlanActual month={month} />
 
       {/* ── Poslední výdaje (uživatelské one-off) ─────────────── */}
-      <RecentExpenses expenses={expenses} onDelete={deleteExpense} go={go} month={month} />
+      <RecentExpenses expenses={expenses} onDelete={deleteExpense} onEdit={onEditExpense} onAll={onAllExpenses} month={month} />
 
       {/* ── Mini strom cílů (odkaz na Cíle) ─────────────────────── */}
       <Card onClick={() => go('cile')} style={{ marginBottom: 22, paddingTop: 14, paddingBottom: 14 }}>
@@ -125,12 +125,9 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, pr
       <Card style={{ marginBottom: 22 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
           <span style={{ fontFamily: 'var(--sans)', fontSize: 12, color: 'var(--ink-soft)' }}>{L('Celkem')} · {L('ročně')}</span>
-          <span style={{ fontFamily: 'var(--title)', fontSize: 23, fontWeight: 600, color: 'var(--ink)' }}>{kc(a.income * 12)}</span>
+          <span style={{ fontFamily: 'var(--title)', fontSize: 23, fontWeight: 600, color: 'var(--ink)' }}>{kc(a.incomeSources.length ? a.incomeSources.reduce((s, x) => s + faYearly(x), 0) : a.income * 12)}</span>
         </div>
-        {(() => {
-          const maxA = Math.max(...a.incomeSources.map(s => s.amount));
-          return <SourceBars sources={a.incomeSources} maxA={maxA} />;
-        })()}
+        {a.incomeSources.length > 0 && <SourceBars sources={a.incomeSources} />}
       </Card>
 
       {/* ── Roční cíle (Year goals) — naplňující se „hadi" ──────── */}
@@ -144,8 +141,11 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, pr
 // Expenses use up the plan; for "Future me" the expenses and goal deposits are
 // what was put aside, and more than planned is good news, not a warning.
 // The Overview and the Reflection show this same card, so their numbers agree.
-function PlanActual() {
+function PlanActual({ month }) {
   const a = APP;
+  // the days left in the month shown, today included (only while it is the current one)
+  const today = new Date();
+  const daysLeft = month === faCurrentMonth() ? new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1 : 0;
   if (!a.allocated && !a.spentTotal) return null;
   return (
     <div className="fa-plan-actual" style={{ marginBottom: 22 }}>
@@ -177,6 +177,9 @@ function PlanActual() {
               <div className="fa-pa-used" style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 5 }}>
                 {future ? Lf('odloženo {a} z {b}', { a: kc(c.spent), b: kc(c.planned) }) : Lf('utraceno {a} z {b}', { a: kc(c.spent), b: kc(c.planned) })}
               </div>
+              {c.key === 'radost' && daysLeft > 1 && Math.floor(c.left / daysLeft) > 0 && (
+                <div className="fa-pa-day">{Lf('Do konce měsíce to vychází na {v} denně.', { v: kc(Math.floor(c.left / daysLeft)) })}</div>
+              )}
             </div>
           );
         })}
@@ -348,10 +351,10 @@ function YearGoals({ go, real, onChanged }) {
 
       {real && (adding ? (
         <div style={{ borderTop: goals.length ? '1px dashed var(--card-line)' : 'none', padding: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <input className="fa-input" autoFocus value={name} placeholder={L('Název cíle')}
+          <input className="fa-input" autoFocus value={name} placeholder={L('Název cíle')} aria-label={L('Název cíle')}
             onChange={e => setName(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} />
           <div style={{ display: 'flex', gap: 8 }}>
-            <input className="fa-input" type="text" inputMode="decimal" value={target} placeholder={L('Cílová částka (Kč)')}
+            <input className="fa-input" type="text" inputMode="decimal" value={target} placeholder={L('Cílová částka (Kč)')} aria-label={L('Cílová částka (Kč)')}
               onChange={e => setTarget(e.target.value)} onKeyDown={e => e.key === 'Enter' && commit()} style={{ flex: 1, minWidth: 0 }} />
             <button className="fa-input-btn" onClick={commit}>{L('Uložit')}</button>
             <button className="fa-input-btn ghost" onClick={() => { setAdding(false); setName(''); setTarget(''); }}>{L('Zrušit')}</button>
@@ -387,29 +390,32 @@ function GrowthMark({ pct }) {
 
 // ── income-source columns — tap a column to focus it (others dim) and see
 // the monthly amount; tap again to go back to yearly view ───────────────
-function SourceBars({ sources, maxA }) {
+// a repeating income counts twelve times a year, a one-off once
+const faYearly = s => s.amount * (s.recurring === false ? 1 : 12);
+function SourceBars({ sources }) {
   const [sel, setSel] = React.useState(null);
-  const tot = sources.reduce((s, x) => s + x.amount, 0) || 1;
+  const tot = sources.reduce((s, x) => s + faYearly(x), 0) || 1;
+  const max = Math.max(...sources.map(faYearly)) || 1;
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 12, height: 150, marginTop: 12, padding: '0 2px' }}>
       {sources.map((s, i) => {
-        const h = Math.round(26 + (s.amount / maxA) * 74);
+        const h = Math.round(26 + (faYearly(s) / max) * 74);
         const on = sel === i;
         return (
-          <div key={s.name} className="fa-bar-col" data-dim={sel != null && !on}
+          <button type="button" key={i} className="fa-bar-col" data-dim={sel != null && !on} aria-pressed={on}
             onClick={() => setSel(on ? null : i)}
-            style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}>
-            <span className="fa-bar-pct" style={on ? { color: 'var(--ink)', fontWeight: 700 } : null}>{Math.round(s.amount / tot * 100)}&nbsp;%</span>
-            <div className="fa-bar-track2">
-              <div className="fa-bar-fill" data-on={on} style={{ height: `${h}%`, ['--c']: `var(--src-${i + 1})` }}>
+            style={{ flex: 1, minWidth: 0 }}>
+            <span className="fa-bar-pct" style={on ? { color: 'var(--ink)', fontWeight: 700 } : null}>{Math.round(faYearly(s) / tot * 100)}&nbsp;%</span>
+            <span className="fa-bar-track2">
+              <span className="fa-bar-fill" data-on={on} style={{ height: `${h}%`, ['--c']: `var(--src-${i % 4 + 1})` }}>
                 <span className="fa-bar-cap" />
-              </div>
-            </div>
+              </span>
+            </span>
             <span className="fa-bar-name">{faDataLabel(s.name)}</span>
             <span className="fa-bar-amt" style={on ? { color: 'var(--brand)', fontWeight: 700 } : null}>
-              {on ? `${fmt(s.amount)}\u00A0${L('Kč/měs')}` : `${fmt(s.amount * 12)}\u00A0Kč`}
+              {on && s.recurring !== false ? `${fmt(s.amount)}\u00A0${L('Kč/měs')}` : `${fmt(faYearly(s))}\u00A0Kč`}
             </span>
-          </div>
+          </button>
         );
       })}
     </div>

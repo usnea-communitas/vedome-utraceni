@@ -52,6 +52,7 @@ const SHEETS = ['Měsíční příjem', 'Zabezpečení', 'Jemné připomínky', 
 
 const DAY = 24 * 60 * 60 * 1000;
 const thisMonth = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
+const monthsAgo = n => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - n); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
 // someone who uses the app, with longer names than most: a plan, spending, goals,
 // a reflection, a backup and a PIN
 const person = (lang, theme) => ({
@@ -68,7 +69,13 @@ const person = (lang, theme) => ({
     { name: 'Káva s kamarádkou', amount: 95, cat: 'radost', ts: 1, day: thisMonth() + '-01' },
     { name: 'Velký nákup na celý týden', amount: 2240, cat: 'nutne', ts: 2, day: thisMonth() + '-02' },
     { name: 'Měsíční jízdenka', amount: 550, cat: 'nutne', ts: 3, day: thisMonth() + '-03' },
+    { name: 'Kino a koncerty', amount: 480, cat: 'radost', ts: 4, day: thisMonth() + '-03' },
+    { name: 'Jídlo a drogerie', amount: 1310, cat: 'nutne', ts: 5, day: thisMonth() + '-03' },
+    { name: 'Nájem a zálohy na energie', amount: 14500, cat: 'nutne', ts: 6, day: monthsAgo(1) + '-05' },
+    { name: 'Kino a koncerty', amount: 1900, cat: 'radost', ts: 7, day: monthsAgo(2) + '-05' },
   ]),
+  'fa.deposits': JSON.stringify([1, 0].map(n => ({ goal: 1, amount: 2500, day: monthsAgo(n) + '-01', ts: 20 + n }))),
+  'fa.reflexe': JSON.stringify({ [thisMonth()]: { answers: { 0: { s: 2, sel: 2 }, 1: { s: 2, sel: 2 }, 2: { s: 3, sel: 3 }, 3: { s: 1, sel: 1 } } } }),
   'fa.goals': JSON.stringify([
     { id: 1, name: 'Nouzová rezerva', target: 115500, saved: 23100, kind: 'rezerva' },
     { id: 2, name: 'Dovolená u moře s rodinou', target: 48000, saved: 12000, kind: 'zazitek' },
@@ -207,11 +214,30 @@ for (const lang of LANGS) {
           await look(page, at, `tab ${i}`, found, reported);
         }
         const closeSheet = async () => { await page.keyboard.press('Escape'); await page.locator('.fa-sheet').waitFor({ state: 'detached' }); };
+        const closeSheetTo = async (selector) => { await page.keyboard.press('Escape'); await page.locator(selector).first().waitFor(); };
         await page.locator('.fa-fab').click();
         await page.locator('.fa-sheet').waitFor();
         await page.waitForTimeout(120);
         await look(page, at, `sheet: add expense`, found, reported);
         await closeSheet();
+        // every expense of the month, and one of them opened for a change
+        await tabs.nth(0).click();
+        await page.locator('.fa-exp-all').click();
+        await page.locator('.fa-exp-day').first().waitFor();
+        await page.waitForTimeout(120);
+        await look(page, at, `sheet: the month's expenses`, found, reported);
+        await page.locator('.fa-exp-day .fa-exp-edit').first().click();
+        await page.locator('.fa-amount').waitFor();
+        await look(page, at, `sheet: edit expense`, found, reported);
+        await closeSheetTo('.fa-exp-day');
+        await closeSheet();
+        // a goal opened: money in and out, then its name and amount
+        await tabs.nth(2).click();
+        await page.locator('.fa-goal-head').first().click();
+        await page.locator('.fa-goal-money input').fill('999999');
+        await look(page, at, `goal: money`, found, reported);
+        await page.locator('.fa-goal-more button').first().click();
+        await look(page, at, `goal: edit`, found, reported);
         await tabs.nth(5).click();
         for (const label of SHEETS) {
           await page.getByText(say(label, lang), { exact: true }).first().click();

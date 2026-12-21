@@ -47,6 +47,18 @@ function faFrameScale() {
   return Math.max(0.5, Math.floor(s * 1000) / 1000);
 }
 
+// ?add=1: read once, then dropped from the address, so a reload does not open the sheet again
+function faWantsAdd() {
+  try {
+    const params = new URLSearchParams(location.search);
+    if (params.get('add') !== '1' || FA_IN_WORKSHOP) return false;
+    params.delete('add');
+    const rest = params.toString();
+    history.replaceState(history.state, '', location.pathname + (rest ? '?' + rest : '') + location.hash);
+    return true;
+  } catch (e) { return false; }
+}
+
 function App() {
   const [t, setTweak] = useTweaks(TWEAK_DEFAULTS);
   // a workshop opens on its tasks; the demo, on the Overview of its story
@@ -77,8 +89,51 @@ function App() {
   const [addOpen, setAddOpen] = useA(false);
   // an expense the add sheet offers filled in (a workshop task), else null
   const [addPreset, setAddPreset] = useA(null);
-  const openAdd = (preset) => { setAddPreset(preset || null); setAddOpen(true); };
+  const [addEdit, setAddEdit] = useA(null);     // a recorded expense opened for a change, else null
+  const [listOpen, setListOpen] = useA(false);  // every expense of the month
+  const backToList = useAR(false);
+  // a closed sheet hands the keyboard focus back to what opened it
+  const sheetOpener = useAR(null);
+  const giveBack = () => {
+    const el = sheetOpener.current;
+    if (!el) return;
+    setTimeout(() => { try { (el.isConnected ? el : document.querySelector(el.dataset.edit ? `[data-edit="${el.dataset.edit}"]` : '.fa-exp-all') || document.body).focus(); } catch (e) {} }, 0);
+  };
+  // the month may have turned while the app stayed open in the background: whoever
+  // was looking at the current month keeps looking at the current month
+  const nowMonth = useAR(faCurrentMonth());
+  const catchUpMonth = () => {
+    const now = faCurrentMonth(), was = nowMonth.current;
+    if (now === was) return;
+    nowMonth.current = now;
+    setMonth(m => (m === was ? now : m));
+  };
+  useAE(() => {
+    const onShow = () => { if (!document.hidden) catchUpMonth(); };
+    document.addEventListener('visibilitychange', onShow);
+    window.addEventListener('focus', onShow);
+    return () => { document.removeEventListener('visibilitychange', onShow); window.removeEventListener('focus', onShow); };
+  }, []);
+  const openAdd = (preset) => { catchUpMonth(); sheetOpener.current = document.activeElement; setAddEdit(null); setAddPreset(preset || null); setAddOpen(true); };
+  const openEdit = (e) => {
+    if (!listOpen) sheetOpener.current = document.activeElement;
+    backToList.current = listOpen;
+    setListOpen(false); setAddPreset(null); setAddEdit(e); setAddOpen(true);
+  };
+  const closeAdd = () => {
+    setAddOpen(false);
+    if (backToList.current) { backToList.current = false; setListOpen(true); } else giveBack();
+  };
+  const openList = () => { sheetOpener.current = document.activeElement; setListOpen(true); };
+  const closeList = () => { setListOpen(false); giveBack(); };
   useAE(() => { saveFaExpenses(expenses); }, [expenses]);
+  const saveExpense = (e) => {
+    if (!addEdit) { addExpense(e); return; }
+    const before = expenses.find(x => x.ts === e.ts);
+    if (!before || JSON.stringify(before) === JSON.stringify(e)) return;
+    setExpenses(list => list.map(x => (x.ts === e.ts ? e : x)));
+    setToast({ kind: 'edited', expense: e, before, at: Date.now() });
+  };
   const addExpense = (e) => { setExpenses(list => [...list, e]); setToast({ kind: 'added', expense: e }); };
   // deleting offers Undo, which puts the exact expense back in its place
   const deleteExpense = (ts, fromKeyboard) => {
@@ -97,6 +152,7 @@ function App() {
     setToast({ kind: 'plan', month, ratios: { ...ratios }, before, at: Date.now(), focus: !!fromKeyboard });
   };
   const undoToast = (t) => {
+    if (t.kind === 'goal') { faUndoGoalMoney(t.entry); setPlanVersion(v => v + 1); return; }
     if (t.kind === 'plan') { faRestorePlans(t.before); setPlanVersion(v => v + 1); return; }
     setExpenses(list => faUndoExpense(list, t));
   };
@@ -135,6 +191,14 @@ function App() {
     window.addEventListener('fa-storage-error', onErr);
     return () => window.removeEventListener('fa-storage-error', onErr);
   }, []);
+  // the home-screen icon's shortcut (?add=1, manifest.webmanifest) opens a new
+  // expense, once the app is unlocked; the parameter then leaves the address
+  const wantsAdd = useAR(faWantsAdd());
+  useAE(() => {
+    if (!wantsAdd.current || !profile || locked) return;
+    wantsAdd.current = false;
+    openAdd(null);
+  }, [profile, locked]);
   useAE(() => { try { faStorage.set('fa.theme', theme); } catch (e) {} }, [theme]);
   useAE(() => {
     saveFaLang(lang);
@@ -257,7 +321,7 @@ function App() {
         <main ref={scrollRef} className="fa-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
           <div className="fa-content">
             <div key={screen + '|' + month + '|' + planVersion} className={'fa-stage' + (entered ? ' is-in' : '')}>
-              <Screen go={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} ratios={ratios} setRatios={setRatios} month={month} setMonth={setMonth} expenses={monthExpenses} deleteExpense={deleteExpense} profile={profile} setProfile={setProfile} resetAll={resetAll} onDefaultPlan={applyDefaultPlan} onAdd={openAdd} endWorkshop={endWorkshop} />
+              <Screen go={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} ratios={ratios} setRatios={setRatios} month={month} setMonth={setMonth} expenses={monthExpenses} deleteExpense={deleteExpense} allExpenses={expenses} onEditExpense={openEdit} onAllExpenses={openList} onToast={setToast} profile={profile} setProfile={setProfile} resetAll={resetAll} onDefaultPlan={applyDefaultPlan} onAdd={openAdd} endWorkshop={endWorkshop} />
             </div>
           </div>
           {/* sync APP.month so static reads stay in step */}
@@ -265,7 +329,8 @@ function App() {
         </main>
         {/* add expense: floating + button & sheet */}
         <AddFab onClick={() => openAdd(null)} />
-        <AddSheet open={addOpen} onClose={() => setAddOpen(false)} onSave={addExpense} expenses={expenses} month={month} preset={addPreset} />
+        <AddSheet open={addOpen} onClose={closeAdd} onSave={saveExpense} expenses={expenses} month={month} preset={addPreset} edit={addEdit} />
+        <MonthExpensesSheet open={listOpen} onClose={closeList} expenses={monthExpenses} month={month} onEdit={openEdit} onDelete={deleteExpense} />
         <FaToast toast={toast} onUndo={undoToast} onHide={() => setToast(null)} />
         {/* bottom nav */}
         <BottomNav items={FA_IN_WORKSHOP ? NAV_WORKSHOP : NAV} active={screen} go={go} lang={lang} />

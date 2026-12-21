@@ -71,7 +71,9 @@ export const plain = v => JSON.parse(JSON.stringify(v));
 export const ENGINE = process.env.BROWSER || 'chromium';
 export async function launchBrowser() {
   const playwright = await import('playwright');
-  const browser = await playwright[ENGINE].launch();
+  // CHROMIUM_PATH: a Chromium already on the machine, where Playwright's own cannot be downloaded
+  const executablePath = ENGINE === 'chromium' ? process.env.CHROMIUM_PATH : undefined;
+  const browser = await playwright[ENGINE].launch(executablePath ? { executablePath } : {});
   if (ENGINE === 'firefox') {
     const newContext = browser.newContext.bind(browser);
     browser.newContext = ({ isMobile, ...options } = {}) => newContext(options);

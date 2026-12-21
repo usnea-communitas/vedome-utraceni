@@ -169,7 +169,7 @@ function InvestSim() {
           <div style={{ fontFamily: 'var(--sans)', fontSize: 12.5, color: 'var(--ink-soft)', marginBottom: 7 }}>{L('Očekávaný roční výnos')}</div>
           <div className="fa-seg">
             {rateOpts.map(o => (
-              <button key={o.k} data-on={rateKey === o.k} onClick={() => setRateKey(o.k)}>
+              <button key={o.k} data-on={rateKey === o.k} aria-pressed={rateKey === o.k} onClick={() => setRateKey(o.k)}>
                 {o.label}<span style={{ display: 'block', fontSize: 10.5, fontWeight: 700 }}>{o.pct}</span>
               </button>
             ))}

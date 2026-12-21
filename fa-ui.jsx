@@ -103,10 +103,11 @@ function Donut({ segments, size = 168, thickness = 22, centerTop, centerMain, ce
   const gap = 0.012 * c; // small gap between arcs
   const active = sel != null ? segments[sel] : null;
   return (
-    <div style={{ position: 'relative', width: size, height: size }} onClick={() => setSel(null)}>
+    <div style={{ position: 'relative', width: size, height: size, margin: '0 auto' }} onClick={() => setSel(null)}>
       <svg width={size} height={size} style={{ transform: 'rotate(-90deg)', overflow: 'visible' }}>
         <circle cx={size/2} cy={size/2} r={r} fill="none" stroke="var(--bar-track)" strokeWidth={thickness} />
         {segments.map((s, i) => {
+          if (!(s.value > 0)) return null; // round line ends would draw an empty part as a dot
           const frac = s.value / total;
           const len = Math.max(frac * c - gap, 0);
           const dash = `${grow ? len : 0} ${c}`;
