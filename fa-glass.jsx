@@ -124,6 +124,7 @@ function GoalForest({ goals, height = 2.6, wide, onPick }) {
             aria-label={faDataLabel(g.name) + ': ' + Math.round(faGoalFill(g) * 100) + ' %'} onClick={() => onPick(g)} />
         ))}
       </div>
+      {!shown.length && wide && <div className="fa-glass-labels" style={{ height: 26 }} aria-hidden="true" />}
       {shown.length > 0 && (
         <div className="fa-glass-labels" aria-hidden="true">
           {shown.map((g, i) => (
