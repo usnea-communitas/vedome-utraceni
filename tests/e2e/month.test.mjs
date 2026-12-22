@@ -140,7 +140,8 @@ test('money pours from one vessel to another, for this month only', async () => 
 test('a new expense: today by default, no name needed, straight into a goal, or onto the shelf', async () => {
   const { page, done } = await open({}, 360);
   await page.locator('.fa-fab').click();
-  assert.equal(await page.locator('.fa-date').inputValue(), '2027-01-03');
+  // the sheet is filled in just after it opens
+  await page.waitForFunction(() => document.querySelector('.fa-date')?.value === '2027-01-03');
   await page.locator('.fa-amount').fill('120');
   await page.locator('.fa-catpick button').nth(1).click();
   await page.locator('.fa-sheet .fa-cta').click();
