@@ -28,7 +28,7 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 |---|---|---|---|---|
 | 1 | Vítej ve Vědomém utrácení | Welcome to Mindful Spending | Te damos la bienvenida a Gasto Consciente | fa-onboard.jsx:78 |
 | 2 | Žádné odříkání — jen jasný plán: co je potřeba, co tě těší a co posíláš svému budoucímu já. | No deprivation — just a clear plan: what you need, what brings you joy, and what you send to your future self. | Sin privaciones: solo un plan claro de lo que necesitas, lo que te alegra y lo que envías a tu yo futuro. | fa-onboard.jsx:79 |
-| 3 | Začít | Start | Empezar | fa-onboard.jsx:72 |
+| 3 | Začít | Start | Empezar | fa-onboard.jsx:73 |
 | 4 | Pokračovat | Continue | Continuar | fa-onboard.jsx:92 |
 | 5 | Dokončit | Finish | Terminar | fa-onboard.jsx:197 |
 | 6 | Jak ti máme říkat? | What should we call you? | ¿Cómo te llamamos? | fa-onboard.jsx:95 |
@@ -57,20 +57,20 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 29 | Hlavní příjem | Main income | Ingreso principal | fa-store.jsx:10 |
 | 30 | Zasaď svůj první cíl | Plant your first goal | Planta tu primera meta | fa-screens.jsx:48 |
 | 31 | Zasaď první cíl a strom začne růst. | Plant your first goal and the tree starts growing. | Planta tu primera meta y el árbol empezará a crecer. | fa-prehled.jsx:320 |
-| 32 | Nový cíl | New goal | Nueva meta | fa-screens.jsx:126 |
-| 33 | Vložit | Deposit | Ingresar | fa-screens.jsx:191 |
+| 32 | Nový cíl | New goal | Nueva meta | fa-screens.jsx:127 |
+| 33 | Vložit | Deposit | Ingresar | fa-screens.jsx:192 |
 | 34 | Částka v Kč | Amount in CZK | Importe en Kč | fa-add.jsx:209 |
-| 35 | Bez jména | No name | Sin nombre | fa-screens.jsx:625 |
-| 36 | Data | Data | Datos | fa-screens.jsx:707 |
-| 37 | Smazat všechna data | Delete all data | Borrar todos los datos | fa-screens.jsx:731 |
+| 35 | Bez jména | No name | Sin nombre | fa-screens.jsx:627 |
+| 36 | Data | Data | Datos | fa-screens.jsx:711 |
+| 37 | Smazat všechna data | Delete all data | Borrar todos los datos | fa-screens.jsx:735 |
 | 38 | Opravdu smazat? Nejde vrátit | Really delete? Cannot be undone | ¿Seguro que quieres borrarlo? No se puede deshacer | fa-app.jsx:500 |
-| 39 | Nerozděleno | Unallocated | Sin asignar | fa-flow.jsx:84 |
+| 39 | Nerozděleno | Unallocated | Sin asignar | fa-flow.jsx:86 |
 | 40 | zatím bez plánu | no plan yet | aún sin plan | fa-glass.jsx:22 |
 | 41 | nad plán | over plan | sobre el plan | fa-prehled.jsx:101 |
-| 42 | Vypnuto | Off | Desactivado | fa-screens.jsx:579 |
+| 42 | Vypnuto | Off | Desactivado | fa-screens.jsx:581 |
 | 43 | Bez zámku | No lock | Sin bloqueo | fa-settings.jsx:211 |
 | 44 | Aplikace se otevře rovnou | The app opens right away | La app se abre directamente | fa-settings.jsx:211 |
-| 45 | PIN kód | PIN code | Código PIN | fa-screens.jsx:579 |
+| 45 | PIN kód | PIN code | Código PIN | fa-screens.jsx:581 |
 | 46 | 4místný kód při spuštění | 4-digit code at launch | Código de 4 dígitos al abrir | fa-settings.jsx:212 |
 | 47 | Nastaven · klepni pro změnu | Set · tap to change | Configurado · toca para cambiar | fa-settings.jsx:212 |
 | 48 | Zadej nový PIN | Enter a new PIN | Introduce un PIN nuevo | fa-settings.jsx:220 |
@@ -84,8 +84,8 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 56 | Ověřuji… | Verifying… | Verificando… |  |
 | 57 | Připomínat zápis výdajů | Remind me to log spending | Recuérdame registrar gastos |  |
 | 58 | Jak často | How often | Con qué frecuencia | fa-settings.jsx:260 |
-| 59 | Denně | Daily | A diario | fa-screens.jsx:580 |
-| 60 | Týdně | Weekly | Semanal | fa-screens.jsx:580 |
+| 59 | Denně | Daily | A diario | fa-screens.jsx:582 |
+| 60 | Týdně | Weekly | Semanal | fa-screens.jsx:582 |
 | 61 | V kolik hodin | At what time | A qué hora | fa-settings.jsx:265 |
 | 62 | Ráno | Morning | Mañana | fa-settings.jsx:266 |
 | 63 | Večer | Evening | Tarde | fa-settings.jsx:266 |
@@ -109,7 +109,7 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 81 | Cílová částka (Kč) | Target amount (Kč) | Importe objetivo (Kč) | fa-prehled.jsx:346 |
 | 82 | Zrušit | Cancel | Cancelar | fa-add.jsx:203 |
 | 83 | Uložit | Save | Guardar | fa-prehled.jsx:348 |
-| 84 | Laskavé rady | Gentle advice | Consejos amables | fa-screens.jsx:272 |
+| 84 | Laskavé rady | Gentle advice | Consejos amables | fa-screens.jsx:273 |
 | 85 | Měsíční rozhodnutí | Monthly decisions | Decisiones del mes |  |
 | 86 | Červen 2026 | June 2026 | Junio 2026 | fa-core.jsx:53 |
 | 87 | Leden | January | Enero | fa-core.jsx:48 |
@@ -129,7 +129,7 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 101 | Rozděleno | Allocated | Asignado | fa-prehled.jsx:44 |
 | 102 | Zbývá rozdělit | Left to allocate | Por asignar | fa-prehled.jsx:45 |
 | 103 | Upravit měsíční plán | Edit monthly plan | Editar plan mensual | fa-prehled.jsx:61 |
-| 104 | Nejdřív doplň příjem měsíce. | First add this month’s income. | Primero añade los ingresos del mes. | fa-plan.jsx:98 |
+| 104 | Nejdřív doplň příjem měsíce. | First add this month’s income. | Primero añade los ingresos del mes. | fa-plan.jsx:99 |
 | 105 | Tvůj měsíc ve skle | Your month in glass | Tu mes en cristal | fa-prehled.jsx:36 |
 | 106 | Lektvary měsíce | Potions of the month | Pociones del mes | fa-prehled.jsx:36 |
 | 107 | Šířka nádoby je podíl z příjmu, hladina to, co zbývá. Budoucí já se naopak plní. | A vessel is as wide as its share of your income and as full as what is left. Future me fills up instead. | El ancho del recipiente es su parte de tus ingresos; el nivel, lo que queda. Mi yo futuro, al revés, se va llenando. | fa-prehled.jsx:40 |
@@ -140,22 +140,22 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 112 | Upravit | Edit | Editar |  |
 | 113 | Detail | Detail | Detalle | fa-prehled.jsx:319 |
 | 114 | Investice | Investments | Inversiones | fa-add.jsx:23 |
-| 115 | Mimořádné příjmy | Extra income | Ingresos extra | fa-screens.jsx:95 |
+| 115 | Mimořádné příjmy | Extra income | Ingresos extra | fa-screens.jsx:96 |
 | 116 | Zdroje příjmu | Income sources | Fuentes de ingreso | fa-prehled.jsx:80 |
 | 117 | Naspořeno | Saved | Ahorrado | fa-prehled.jsx:320 |
 | 118 | ročně | per year | al año | fa-prehled.jsx:83 |
-| 119 | Celkem | Total | Total | fa-add.jsx:383 |
-| 120 | Poměry kategorií | Category ratios | Proporciones | fa-screens.jsx:672 |
-| 121 | Obnovit 50 / 30 / 20 | Reset to 50 / 30 / 20 | Restablecer 50 / 30 / 20 | fa-screens.jsx:814 |
-| 122 | Celkový příjem | Total income | Ingreso total | fa-plan.jsx:114 |
-| 123 | Přidat příjem | Add income | Añadir ingreso | fa-plan.jsx:121 |
-| 124 | Přidat položku | Add item | Añadir partida | fa-plan.jsx:164 |
-| 125 | Název položky | Item name | Nombre de la partida | fa-plan.jsx:269 |
-| 126 | Částka (Kč) | Amount (Kč) | Importe (Kč) | fa-plan.jsx:270 |
-| 127 | Částka – {n} | Amount – {n} | Importe – {n} | fa-plan.jsx:252 |
-| 128 | Smazat – {n} | Delete – {n} | Borrar – {n} | fa-add.jsx:319 |
-| 129 | Snížit – {n} | Decrease – {n} | Reducir – {n} | fa-screens.jsx:803 |
-| 130 | Zvýšit – {n} | Increase – {n} | Aumentar – {n} | fa-screens.jsx:805 |
+| 119 | Celkem | Total | Total | fa-add.jsx:384 |
+| 120 | Poměry kategorií | Category ratios | Proporciones | fa-screens.jsx:676 |
+| 121 | Obnovit 50 / 30 / 20 | Reset to 50 / 30 / 20 | Restablecer 50 / 30 / 20 | fa-screens.jsx:819 |
+| 122 | Celkový příjem | Total income | Ingreso total | fa-plan.jsx:115 |
+| 123 | Přidat příjem | Add income | Añadir ingreso | fa-plan.jsx:122 |
+| 124 | Přidat položku | Add item | Añadir partida | fa-plan.jsx:165 |
+| 125 | Název položky | Item name | Nombre de la partida | fa-plan.jsx:270 |
+| 126 | Částka (Kč) | Amount (Kč) | Importe (Kč) | fa-plan.jsx:271 |
+| 127 | Částka – {n} | Amount – {n} | Importe – {n} | fa-plan.jsx:253 |
+| 128 | Smazat – {n} | Delete – {n} | Borrar – {n} | fa-add.jsx:320 |
+| 129 | Snížit – {n} | Decrease – {n} | Reducir – {n} | fa-screens.jsx:808 |
+| 130 | Zvýšit – {n} | Increase – {n} | Aumentar – {n} | fa-screens.jsx:810 |
 | 131 | Hlavní navigace | Main navigation | Navegación principal | fa-app.jsx:408 |
 | 132 | Záloha je poškozená nebo upravená. Data zůstala beze změny. | This backup is damaged or was edited. Your data was left unchanged. | Esta copia está dañada o fue modificada. Tus datos no han cambiado. | fa-app.jsx:460 |
 | 133 | Něco se pokazilo | Something went wrong | Algo salió mal | fa-app.jsx:488 |
@@ -165,31 +165,31 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 137 | Nepamatuješ si PIN? | Forgot your PIN? | ¿Olvidaste tu PIN? | fa-settings.jsx:393 |
 | 138 | PIN nejde obnovit. Můžeš smazat všechna data v tomto prohlížeči a začít znovu — plán, výdaje, cíle i reflexe zmizí. Pokud máš zálohu, obnovíš ji potom ve Více → Data. | The PIN cannot be recovered. You can delete all data in this browser and start over — your plan, expenses, goals and reflections will be gone. If you have a backup file, restore it afterwards in More → Data. | El PIN no se puede recuperar. Puedes borrar todos los datos de este navegador y empezar de nuevo: el plan, los gastos, las metas y las reflexiones desaparecerán. Si tienes una copia de seguridad, restáurala después en Más → Datos. | fa-settings.jsx:383 |
 | 139 | Zpět k PINu | Back to PIN | Volver al PIN | fa-settings.jsx:385 |
-| 140 | Opakuje se měsíčně | Repeats monthly | Se repite cada mes | fa-plan.jsx:248 |
+| 140 | Opakuje se měsíčně | Repeats monthly | Se repite cada mes | fa-plan.jsx:249 |
 | 141 | Návrhy | Suggestions | Sugerencias | fa-add.jsx:278 |
-| 142 | Co rozdělit | What to split | Qué repartir | fa-plan.jsx:80 |
-| 143 | cíl | target | meta | fa-plan.jsx:147 |
+| 142 | Co rozdělit | What to split | Qué repartir | fa-plan.jsx:81 |
+| 143 | cíl | target | meta | fa-plan.jsx:148 |
 | 144 | cíl {p} % | target {p} % | meta {p} % |  |
-| 145 | Přidat | Add | Añadir | fa-plan.jsx:271 |
-| 146 | Tři kategorie, tři role | Three categories, three roles | Tres categorías, tres papeles | fa-screens.jsx:281 |
-| 147 | Pevný základ života. Patří sem nájem, energie, jídlo, doprava — výdaje, které se opakují a drží tě v bezpečí. Pravidlo 50 / 30 / 20 jim dává polovinu příjmu; když potřebují výrazně víc, podívej se, kde uvolnit tlak. | The solid base of life: rent, utilities, food, transport — recurring costs that keep you safe. The 50 / 30 / 20 rule gives them half of your income; if they need much more, look for where to ease the pressure. | La base sólida de la vida: alquiler, servicios, comida, transporte — gastos recurrentes que te dan seguridad. La regla 50 / 30 / 20 les asigna la mitad de tus ingresos; si necesitan mucho más, busca dónde aliviar la presión. | fa-screens.jsx:248 |
-| 148 | Tvoje budoucí svoboda. Spoření, rezerva a investice, které dnes odkládáš pro sebe zítra. Díky složenému úročení může s časem růst i malá částka — jak, ukáže simulátor. | Your future freedom: savings, a reserve and investments you set aside today for tomorrow’s you. With compounding, even a small amount can grow over time — the simulator shows how. | Tu libertad futura: ahorro, una reserva e inversiones que apartas hoy para tu yo de mañana. Con el interés compuesto, incluso una cantidad pequeña puede crecer con el tiempo: el simulador muestra cómo. | fa-screens.jsx:249 |
+| 145 | Přidat | Add | Añadir | fa-plan.jsx:272 |
+| 146 | Tři kategorie, tři role | Three categories, three roles | Tres categorías, tres papeles | fa-screens.jsx:282 |
+| 147 | Pevný základ života. Patří sem nájem, energie, jídlo, doprava — výdaje, které se opakují a drží tě v bezpečí. Pravidlo 50 / 30 / 20 jim dává polovinu příjmu; když potřebují výrazně víc, podívej se, kde uvolnit tlak. | The solid base of life: rent, utilities, food, transport — recurring costs that keep you safe. The 50 / 30 / 20 rule gives them half of your income; if they need much more, look for where to ease the pressure. | La base sólida de la vida: alquiler, servicios, comida, transporte — gastos recurrentes que te dan seguridad. La regla 50 / 30 / 20 les asigna la mitad de tus ingresos; si necesitan mucho más, busca dónde aliviar la presión. | fa-screens.jsx:249 |
+| 148 | Tvoje budoucí svoboda. Spoření, rezerva a investice, které dnes odkládáš pro sebe zítra. Díky složenému úročení může s časem růst i malá částka — jak, ukáže simulátor. | Your future freedom: savings, a reserve and investments you set aside today for tomorrow’s you. With compounding, even a small amount can grow over time — the simulator shows how. | Tu libertad futura: ahorro, una reserva e inversiones que apartas hoy para tu yo de mañana. Con el interés compuesto, incluso una cantidad pequeña puede crecer con el tiempo: el simulador muestra cómo. | fa-screens.jsx:250 |
 | 149 | Proč na tom záleží | Why it matters | Por qué importa |  |
-| 150 | z příjmu | of income | del ingreso | fa-screens.jsx:289 |
+| 150 | z příjmu | of income | del ingreso | fa-screens.jsx:290 |
 | 151 | Nájem, energie a jídlo — základ, bez kterého se neobejdeš. | Rent, utilities and food — the basics you can’t do without. | Alquiler, servicios y comida — lo básico imprescindible. | fa-plan.jsx:33 |
 | 152 | Spoření a investice, které pěstuješ pro sebe. | Savings and investments you grow for yourself. | Ahorros e inversiones que cultivas para ti. | fa-core.jsx:136 |
 | 153 | Kavárny, výlety a drobnosti, co tě těší. | Cafés, trips and little things that bring you joy. | Cafés, viajes y pequeños gustos que te alegran. | fa-core.jsx:130 |
 | 154 | Nájem | Rent | Alquiler | fa-plan.jsx:20 |
 | 155 | Energie | Utilities | Servicios | fa-plan.jsx:20 |
-| 156 | Jídlo | Food | Comida | fa-flow.jsx:11 |
-| 157 | Doprava | Transport | Transporte | fa-flow.jsx:11 |
+| 156 | Jídlo | Food | Comida | fa-flow.jsx:12 |
+| 157 | Doprava | Transport | Transporte | fa-flow.jsx:12 |
 | 158 | Telefon a internet | Phone & internet | Teléfono e internet | fa-plan.jsx:25 |
 | 159 | Spoření | Savings | Ahorro | fa-add.jsx:24 |
 | 160 | Rezerva | Reserve | Reserva | fa-plan.jsx:26 |
-| 161 | Kavárna | Café | Café | fa-flow.jsx:11 |
-| 162 | Výlety | Trips | Viajes | fa-flow.jsx:11 |
-| 163 | Předplatné | Subscriptions | Suscripciones | fa-plan.jsx:22 |
-| 164 | Dárky | Gifts | Regalos | fa-flow.jsx:11 |
+| 161 | Kavárna | Café | Café | fa-plan.jsx:22 |
+| 162 | Výlety | Trips | Viajes | fa-plan.jsx:22 |
+| 163 | Předplatné | Subscriptions | Suscripciones | fa-flow.jsx:16 |
+| 164 | Dárky | Gifts | Regalos | fa-plan.jsx:27 |
 | 165 | Hlavní práce | Main job | Trabajo principal | fa-core.jsx:114 |
 | 166 | Coaching | Coaching | Coaching | fa-core.jsx:115 |
 | 167 | Podpora | Benefits | Subsidio | fa-core.jsx:116 |
@@ -207,12 +207,12 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 179 | Přidat výdaj | Add expense | Añadir gasto | fa-add.jsx:88 |
 | 180 | Za co to bylo? | What was it for? | ¿En qué fue? | fa-add.jsx:224 |
 | 181 | Opakované | Repeated | Repetidos | fa-add.jsx:268 |
-| 182 | Poslední výdaje | Recent expenses | Gastos recientes | fa-add.jsx:332 |
-| 183 | Smazat | Delete | Eliminar | fa-screens.jsx:200 |
-| 184 | Celkem tento měsíc {v} | Total this month {v} | Total este mes {v} | fa-add.jsx:338 |
+| 182 | Poslední výdaje | Recent expenses | Gastos recientes | fa-add.jsx:333 |
+| 183 | Smazat | Delete | Eliminar | fa-screens.jsx:201 |
+| 184 | Celkem tento měsíc {v} | Total this month {v} | Total este mes {v} | fa-add.jsx:339 |
 | 185 | Zpět | Back | Atrás | fa-onboard.jsx:241 |
-| 186 | Vrátit zpět | Undo | Deshacer | fa-add.jsx:459 |
-| 187 | Smazáno: {n} | Deleted: {n} | Eliminado: {n} | fa-add.jsx:450 |
+| 186 | Vrátit zpět | Undo | Deshacer | fa-add.jsx:460 |
+| 187 | Smazáno: {n} | Deleted: {n} | Eliminado: {n} | fa-add.jsx:451 |
 | 188 | Pokračovat půjde, až cíl dostane název a částku. | You can continue once the goal has a name and an amount. | Podrás continuar cuando la meta tenga nombre e importe. | fa-onboard.jsx:187 |
 | 189 | utraceno {v} | {v} spent | gastado {v} | fa-glass.jsx:22 |
 | 190 | zbývá {v} | {v} left | quedan {v} | fa-add.jsx:193 |
@@ -226,15 +226,15 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 198 | Cíl {p} % · {v} | Target {p} % · {v} | Meta {p} % · {v} | fa-prehled.jsx:181 |
 | 199 | {p} % z příjmu | {p} % of income | {p} % del ingreso | fa-prehled.jsx:185 |
 | 200 | {v} z příjmu · cíl {p} % | {v} of income · target {p} % | {v} del ingreso · meta {p} % |  |
-| 201 | Ještě zbývá rozdělit {v}. | {v} still to allocate. | Aún quedan {v} por asignar. | fa-plan.jsx:98 |
+| 201 | Ještě zbývá rozdělit {v}. | {v} still to allocate. | Aún quedan {v} por asignar. | fa-plan.jsx:99 |
 | 202 | Zbývá splnit {v} | {v} to go | Faltan {v} |  |
-| 203 | Měsíční příjem | Monthly income | Ingreso mensual | fa-screens.jsx:626 |
+| 203 | Měsíční příjem | Monthly income | Ingreso mensual | fa-screens.jsx:628 |
 | 204 | Příjem | Income | Ingreso |  |
 | 205 | Volné | Free | Libre | fa-plan.jsx:65 |
-| 206 | Rozděl podle 50 / 30 / 20 | Split by 50 / 30 / 20 | Divide en 50 / 30 / 20 | fa-plan.jsx:133 |
+| 206 | Rozděl podle 50 / 30 / 20 | Split by 50 / 30 / 20 | Divide en 50 / 30 / 20 | fa-plan.jsx:134 |
 | 207 | Uložit plán | Save plan | Guardar plan |  |
-| 208 | Vše rozděleno — krásně vyvážené. | All allocated — beautifully balanced. | Todo asignado — bellamente equilibrado. | fa-plan.jsx:98 |
-| 209 | Překročeno o {v} | Over by {v} | Excedido en {v} | fa-plan.jsx:98 |
+| 208 | Vše rozděleno — krásně vyvážené. | All allocated — beautifully balanced. | Todo asignado — bellamente equilibrado. | fa-plan.jsx:99 |
+| 209 | Překročeno o {v} | Over by {v} | Excedido en {v} | fa-plan.jsx:99 |
 | 210 | Nad cílem o {v} | Over target by {v} | Sobre la meta en {v} |  |
 | 211 | Pod cílem o {v} | Under target by {v} | Bajo la meta en {v} |  |
 | 212 | V rámci cíle | Within target | Dentro de la meta |  |
@@ -252,9 +252,9 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 224 | Investice · ETF | Investments · ETF | Inversiones · ETF | fa-core.jsx:143 |
 | 225 | Dovolená · Toskánsko | Holiday · Tuscany | Vacaciones · Toscana | fa-core.jsx:144 |
 | 226 | Nový notebook | New laptop | Portátil nuevo | fa-core.jsx:145 |
-| 227 | Malé návyky s penězi. Klepni na kartu a otoč ji — čeká tě malá zajímavost. | Small habits with money. Tap a card and flip it — a little fact awaits. | Pequeños hábitos con el dinero. Toca una tarjeta y gírala — te espera una curiosidad. | fa-screens.jsx:273 |
-| 228 | Otoč pro zajímavost | Flip for a fact | Gira para un dato | fa-screens.jsx:325 |
-| 229 | Zpět na tip | Back to tip | Volver al consejo | fa-screens.jsx:336 |
+| 227 | Malé návyky s penězi. Klepni na kartu a otoč ji — čeká tě malá zajímavost. | Small habits with money. Tap a card and flip it — a little fact awaits. | Pequeños hábitos con el dinero. Toca una tarjeta y gírala — te espera una curiosidad. | fa-screens.jsx:274 |
+| 228 | Otoč pro zajímavost | Flip for a fact | Gira para un dato | fa-screens.jsx:326 |
+| 229 | Zpět na tip | Back to tip | Volver al consejo | fa-screens.jsx:337 |
 | 230 | Pravidlo 24 hodin | The 24-hour rule | La regla de 24 horas | fa-core.jsx:165 |
 | 231 | Zaplať nejdřív budoucí já | Pay your future self first | Págate primero a tu yo futuro | fa-core.jsx:168 |
 | 232 | Hned po výplatě odlož 20 % stranou, než se peníze „rozkutálí". | Right after payday, set aside 20% before the money "rolls away". | Justo tras cobrar, aparta el 20 % antes de que el dinero "se escurra". | fa-core.jsx:168 |
@@ -263,8 +263,8 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 235 | Věděla jsi? | Did you know? | ¿Sabías que? |  |
 | 236 | Zážitky > věci | Experiences > things | Experiencias > cosas | fa-core.jsx:172 |
 | 237 | Síla jména | The power of a name | El poder de un nombre | fa-core.jsx:175 |
-| 238 | Síla složeného úročení | The power of compounding | El poder del interés compuesto | fa-screens.jsx:258 |
-| 239 | Kouzlo složeného úročení | The magic of compounding | La magia del interés compuesto | fa-screens.jsx:258 |
+| 238 | Síla složeného úročení | The power of compounding | El poder del interés compuesto | fa-screens.jsx:259 |
+| 239 | Kouzlo složeného úročení | The magic of compounding | La magia del interés compuesto | fa-screens.jsx:259 |
 | 240 | Za {y} let by sis naspořila | In {y} years you would save | En {y} años ahorrarías |  |
 | 241 | z toho výnos + {v} Kč | of which gains + {v} Kč | de ello ganancia + {v} Kč | fa-invest.jsx:97 |
 | 242 | dnes | today | hoy | fa-invest.jsx:117 |
@@ -279,41 +279,41 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 251 | Průměr | Average | Promedio | fa-invest.jsx:71 |
 | 252 | Odvážný | Bold | Audaz | fa-invest.jsx:72 |
 | 253 | Jak ti bylo s penězi? | How did money feel? | ¿Cómo te fue con el dinero? |  |
-| 254 | Stísněně | Tense | Tenso | fa-screens.jsx:376 |
-| 255 | V rovnováze | Balanced | En equilibrio | fa-screens.jsx:377 |
-| 256 | S radostí | Joyful | Con alegría | fa-screens.jsx:378 |
+| 254 | Stísněně | Tense | Tenso | fa-screens.jsx:377 |
+| 255 | V rovnováze | Balanced | En equilibrio | fa-screens.jsx:378 |
+| 256 | S radostí | Joyful | Con alegría | fa-screens.jsx:379 |
 | 257 | Otázky měsíce | Questions of the month | Preguntas del mes |  |
-| 258 | Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi. | Answer a few questions and see how money felt this month. | Responde unas preguntas y mira cómo te fue con el dinero este mes. | fa-screens.jsx:475 |
-| 259 | Shrnutí měsíce | Month summary | Resumen del mes | fa-screens.jsx:520 |
+| 258 | Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi. | Answer a few questions and see how money felt this month. | Responde unas preguntas y mira cómo te fue con el dinero este mes. | fa-screens.jsx:476 |
+| 259 | Shrnutí měsíce | Month summary | Resumen del mes | fa-screens.jsx:521 |
 | 260 | odpovězeno | answered | respondidas |  |
 | 261 | Odpověz na všechny otázky a ukáže se tvé hodnocení i tip na příští měsíc. | Answer all the questions to reveal your score and a tip for next month. | Responde todas las preguntas para ver tu valoración y un consejo para el próximo mes. |  |
 | 262 | Hodnocení | Score | Valoración |  |
 | 263 | Tento měsíc: | This month: | Este mes: | fa-month.jsx:148 |
-| 264 | Tip na příští měsíc | Tip for next month | Consejo para el próximo mes | fa-screens.jsx:538 |
-| 265 | Vyplnit znovu | Retake | Rehacer | fa-screens.jsx:543 |
-| 266 | Když tento měsíc přišly peníze, co se dělo? | When money came in this month, what happened? | Cuando llegó el dinero este mes, ¿qué pasó? | fa-screens.jsx:349 |
-| 267 | Hned se rozkutálely, ani nevím kam | They scattered at once, I don’t even know where | Se esfumaron enseguida, ni sé adónde | fa-screens.jsx:350 |
+| 264 | Tip na příští měsíc | Tip for next month | Consejo para el próximo mes | fa-screens.jsx:539 |
+| 265 | Vyplnit znovu | Retake | Rehacer | fa-screens.jsx:544 |
+| 266 | Když tento měsíc přišly peníze, co se dělo? | When money came in this month, what happened? | Cuando llegó el dinero este mes, ¿qué pasó? | fa-screens.jsx:350 |
+| 267 | Hned se rozkutálely, ani nevím kam | They scattered at once, I don’t even know where | Se esfumaron enseguida, ni sé adónde | fa-screens.jsx:351 |
 | 268 | Něco jsem utratila, něco zůstalo náhodou | I spent some, some stayed by chance | Gasté algo, quedó algo por casualidad |  |
 | 269 | Většinu jsem rozdělila podle plánu | I split most of it by plan | Repartí la mayoría según el plan |  |
 | 270 | Nejdřív jsem odložila pro budoucí já, pak utrácela | I set aside for future me first, then spent | Primero aparté para mi yo futuro, luego gasté |  |
 | 271 | Jak ses cítila u větších výdajů? | How did you feel about bigger purchases? | ¿Cómo te sentiste con los gastos grandes? |  |
-| 272 | S úzkostí, často je lituju | Anxious, I often regret them | Con ansiedad, suelo arrepentirme | fa-screens.jsx:356 |
-| 273 | Napětí, ale nějak to šlo | Tense, but it worked out | Tensa, pero salió bien | fa-screens.jsx:357 |
-| 274 | Klidně — byly promyšlené | Calm — they were thought through | Tranquila — fueron pensados | fa-screens.jsx:358 |
+| 272 | S úzkostí, často je lituju | Anxious, I often regret them | Con ansiedad, suelo arrepentirme | fa-screens.jsx:357 |
+| 273 | Napětí, ale nějak to šlo | Tense, but it worked out | Tensa, pero salió bien | fa-screens.jsx:358 |
+| 274 | Klidně — byly promyšlené | Calm — they were thought through | Tranquila — fueron pensados | fa-screens.jsx:359 |
 | 275 | S radostí, věděla jsem, že si je můžu dovolit | Joyfully, I knew I could afford them | Con alegría, sabía que podía permitírmelos |  |
-| 276 | Kolik šlo do „Budoucí já" (spoření a investice)? | How much went to "Future me" (savings & investments)? | ¿Cuánto fue a "Mi yo futuro" (ahorro e inversión)? | fa-screens.jsx:361 |
-| 277 | Nic, nezbylo | Nothing, none left | Nada, no sobró | fa-screens.jsx:362 |
-| 278 | Pár korun na konci měsíce | A few coins at month’s end | Unas monedas a fin de mes | fa-screens.jsx:363 |
-| 279 | Skoro podle cíle | Almost on target | Casi según la meta | fa-screens.jsx:364 |
-| 280 | Celý cíl, hned po výplatě | The full target, right after payday | La meta entera, justo tras cobrar | fa-screens.jsx:365 |
-| 281 | Jak to bylo s radostí a drobným potěšením? | How was it with joy and little pleasures? | ¿Cómo fue con la alegría y los pequeños gustos? | fa-screens.jsx:367 |
-| 282 | Buď vina, nebo úplné odříkání | Either guilt or total denial | O culpa o privación total | fa-screens.jsx:368 |
-| 283 | Náhodně, bez plánu | Randomly, without a plan | Al azar, sin plan | fa-screens.jsx:369 |
-| 284 | Občas naplánované | Sometimes planned | A veces planeados | fa-screens.jsx:370 |
-| 285 | Vědomě naplánovaná, bez výčitek | Consciously planned, guilt-free | Planeados a conciencia, sin culpa | fa-screens.jsx:371 |
-| 286 | Zkus jedinou změnu: hned po výplatě odlož 10 % stranou, než cokoli utratíš. V příští reflexi uvidíš, jak to šlo. | Try one change: right after payday set aside 10% before spending anything. Next reflection will show you how it went. | Prueba un cambio: justo tras cobrar aparta el 10 % antes de gastar. En la próxima reflexión verás cómo te fue. | fa-screens.jsx:376 |
-| 287 | Máš pevný základ. Tento měsíc zkus pojmenovat jeden konkrétní cíl a posílat na něj pravidelnou částku. V příští reflexi uvidíš, kam se cíl posunul. | You have a solid base. This month, name one concrete goal and send it a regular amount. Next reflection will show you how far the goal has moved. | Tienes una base sólida. Este mes, nombra una meta concreta y envíale una cantidad regular. En la próxima reflexión verás cuánto ha avanzado la meta. | fa-screens.jsx:377 |
-| 288 | Krásná práce. Udrž si to: zautomatizuj spoření a dopřej si bez výčitek jednu naplánovanou radost. Můžeš zvážit i mírné zvýšení investic. | Beautiful work. Keep it up: automate saving and treat yourself to one planned joy, guilt-free. You might even raise your investments a little. | Buen trabajo. Sigue así: automatiza el ahorro y date un gusto planeado sin culpa. Incluso podrías subir un poco las inversiones. | fa-screens.jsx:378 |
+| 276 | Kolik šlo do „Budoucí já" (spoření a investice)? | How much went to "Future me" (savings & investments)? | ¿Cuánto fue a "Mi yo futuro" (ahorro e inversión)? | fa-screens.jsx:362 |
+| 277 | Nic, nezbylo | Nothing, none left | Nada, no sobró | fa-screens.jsx:363 |
+| 278 | Pár korun na konci měsíce | A few coins at month’s end | Unas monedas a fin de mes | fa-screens.jsx:364 |
+| 279 | Skoro podle cíle | Almost on target | Casi según la meta | fa-screens.jsx:365 |
+| 280 | Celý cíl, hned po výplatě | The full target, right after payday | La meta entera, justo tras cobrar | fa-screens.jsx:366 |
+| 281 | Jak to bylo s radostí a drobným potěšením? | How was it with joy and little pleasures? | ¿Cómo fue con la alegría y los pequeños gustos? | fa-screens.jsx:368 |
+| 282 | Buď vina, nebo úplné odříkání | Either guilt or total denial | O culpa o privación total | fa-screens.jsx:369 |
+| 283 | Náhodně, bez plánu | Randomly, without a plan | Al azar, sin plan | fa-screens.jsx:370 |
+| 284 | Občas naplánované | Sometimes planned | A veces planeados | fa-screens.jsx:371 |
+| 285 | Vědomě naplánovaná, bez výčitek | Consciously planned, guilt-free | Planeados a conciencia, sin culpa | fa-screens.jsx:372 |
+| 286 | Zkus jedinou změnu: hned po výplatě odlož 10 % stranou, než cokoli utratíš. V příští reflexi uvidíš, jak to šlo. | Try one change: right after payday set aside 10% before spending anything. Next reflection will show you how it went. | Prueba un cambio: justo tras cobrar aparta el 10 % antes de gastar. En la próxima reflexión verás cómo te fue. | fa-screens.jsx:377 |
+| 287 | Máš pevný základ. Tento měsíc zkus pojmenovat jeden konkrétní cíl a posílat na něj pravidelnou částku. V příští reflexi uvidíš, kam se cíl posunul. | You have a solid base. This month, name one concrete goal and send it a regular amount. Next reflection will show you how far the goal has moved. | Tienes una base sólida. Este mes, nombra una meta concreta y envíale una cantidad regular. En la próxima reflexión verás cuánto ha avanzado la meta. | fa-screens.jsx:378 |
+| 288 | Krásná práce. Udrž si to: zautomatizuj spoření a dopřej si bez výčitek jednu naplánovanou radost. Můžeš zvážit i mírné zvýšení investic. | Beautiful work. Keep it up: automate saving and treat yourself to one planned joy, guilt-free. You might even raise your investments a little. | Buen trabajo. Sigue así: automatiza el ahorro y date un gusto planeado sin culpa. Incluso podrías subir un poco las inversiones. | fa-screens.jsx:379 |
 | 289 | Co mě tento měsíc nejvíc tlačilo — a šlo by to příště zmírnit? | What pressed on me most this month — and could it be eased next time? | ¿Qué me agobió más este mes — y podría aliviarse la próxima vez? |  |
 | 290 | Kdy jsem utrácela ze stresu nebo úzkosti, ne z potřeby? | When did I spend from stress or anxiety, not need? | ¿Cuándo gasté por estrés o ansiedad, no por necesidad? |  |
 | 291 | Který jediný výdaj mi vzal nejvíc klidu? | Which single expense cost me the most peace? | ¿Qué único gasto me quitó más tranquilidad? |  |
@@ -332,26 +332,26 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 304 | Napiš pár vět jen pro sebe… | Write a few lines just for yourself… | Escribe unas líneas solo para ti… |  |
 | 305 | Co mi tento měsíc udělalo radost — a stálo to méně, než bych čekala? | What brought me joy this month — and cost less than I expected? | ¿Qué me dio alegría este mes — y costó menos de lo que esperaba? |  |
 | 306 | Který výdaj se mi teď zdá zbytečný — a co bych za ty peníze raději měla? | Which expense now seems pointless — and what would I rather have for that money? | ¿Qué gasto me parece ahora innecesario — y qué preferiría por ese dinero? |  |
-| 307 | Účet | Account | Cuenta | fa-screens.jsx:624 |
+| 307 | Účet | Account | Cuenta | fa-screens.jsx:626 |
 | 308 | Osobní profil | Personal profile | Perfil personal |  |
-| 309 | Zabezpečení | Security | Seguridad | fa-screens.jsx:627 |
+| 309 | Zabezpečení | Security | Seguridad | fa-screens.jsx:629 |
 | 310 | Pravidlo 50 / 30 / 20 | 50 / 30 / 20 rule | Regla 50 / 30 / 20 |  |
 | 311 | Upravit poměry | Edit ratios | Editar proporciones |  |
-| 312 | Jemné připomínky | Gentle reminders | Recordatorios suaves | fa-screens.jsx:630 |
-| 313 | Vědomé utrácení | Mindful Spending | Gasto Consciente | fa-screens.jsx:629 |
+| 312 | Jemné připomínky | Gentle reminders | Recordatorios suaves | fa-screens.jsx:634 |
+| 313 | Vědomé utrácení | Mindful Spending | Gasto Consciente | fa-screens.jsx:631 |
 | 314 | Zapnuto | On | Activado |  |
-| 315 | Vzhled | Appearance | Apariencia | fa-screens.jsx:662 |
+| 315 | Vzhled | Appearance | Apariencia | fa-screens.jsx:666 |
 | 316 | Jazyk | Language | Idioma | fa-onboard.jsx:81 |
 | 317 | Lesní klid | Forest Calm | Calma del bosque | fa-onboard.jsx:206 |
 | 318 | Kouzelnický | Wizardly | Mágico | fa-onboard.jsx:211 |
-| 319 | verze {v} | version {v} | versión {v} | fa-screens.jsx:747 |
+| 319 | verze {v} | version {v} | versión {v} | fa-screens.jsx:751 |
 | 320 | Datum | Date | Fecha | fa-add.jsx:233 |
-| 321 | Celkem za {m}: {v} | Total for {m}: {v} | Total de {m}: {v} | fa-add.jsx:337 |
+| 321 | Celkem za {m}: {v} | Total for {m}: {v} | Total de {m}: {v} | fa-add.jsx:338 |
 | 322 | Další krok: v Plánu rozepiš, co patří do Potřebných — nájem, energie, jídlo. | Next step: in Plan, list what belongs to Need — rent, energy, food. | Siguiente paso: en el Plan detalla lo que va a Esenciales — alquiler, energía, comida. | fa-prehled.jsx:56 |
 | 323 | Rozepsat měsíční plán | Break down the monthly plan | Detallar el plan mensual | fa-prehled.jsx:61 |
 | 324 | Plán na {m} je zatím prázdný. Začni svým rozdělením — po položkách ho rozepíšeš později. | The plan for {m} is still empty. Start with your split and break it down item by item later. | El plan de {m} aún está vacío. Empieza con tu reparto y detállalo partida a partida más tarde. | fa-prehled.jsx:49 |
-| 325 | Zapsat {r} do plánu | Put {r} into the plan | Pasar {r} al plan | fa-plan.jsx:103 |
-| 326 | V plánu: {r} | In the plan: {r} | En el plan: {r} | fa-add.jsx:445 |
+| 325 | Zapsat {r} do plánu | Put {r} into the plan | Pasar {r} al plan | fa-plan.jsx:104 |
+| 326 | V plánu: {r} | In the plan: {r} | En el plan: {r} | fa-add.jsx:446 |
 | 327 | Zatím vcelku | Not split yet | Sin desglosar | fa-store.jsx:70 |
 | 328 | Vyber měsíc | Choose a month | Elige un mes | fa-prehled.jsx:247 |
 | 329 | Předchozí rok | Previous year | Año anterior | fa-prehled.jsx:249 |
@@ -364,11 +364,11 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 336 | Přidat do kalendáře | Add to calendar | Añadir al calendario | fa-settings.jsx:268 |
 | 337 | Soubor s připomínkou se stáhl. Otevři ho a potvrď přidání do kalendáře. | The reminder file has downloaded. Open it and confirm adding it to your calendar. | Se ha descargado el archivo del recordatorio. Ábrelo y confirma que se añada al calendario. | fa-settings.jsx:271 |
 | 338 | Označit jako vypnuté | Mark as off | Marcar como desactivado | fa-settings.jsx:276 |
-| 339 | V kalendáři | In calendar | En el calendario | fa-screens.jsx:580 |
+| 339 | V kalendáři | In calendar | En el calendario | fa-screens.jsx:582 |
 | 340 | Zálohovat data do souboru | Back up data to a file | Guardar copia de seguridad en un archivo | fa-app.jsx:434 |
 | 341 | Data jsou jen v tomto prohlížeči. Záloha je pojistka i cesta na jiné zařízení. | Your data lives only in this browser. A backup keeps it safe and lets you move to another device. | Tus datos solo están en este navegador. La copia es un seguro y la forma de pasarlos a otro dispositivo. | fa-prehled.jsx:441 |
 | 342 | Obnovit ze zálohy | Restore from backup | Restaurar desde copia | fa-app.jsx:491 |
-| 343 | Nahradí současná data obsahem souboru | Replaces the current data with the file's contents | Sustituye los datos actuales por el contenido del archivo | fa-screens.jsx:714 |
+| 343 | Nahradí současná data obsahem souboru | Replaces the current data with the file's contents | Sustituye los datos actuales por el contenido del archivo | fa-screens.jsx:718 |
 | 344 | Záloha se stáhla. Ulož si ji na bezpečné místo. | The backup has downloaded. Keep it somewhere safe. | Se ha descargado la copia. Guárdala en un lugar seguro. | fa-app.jsx:434 |
 | 345 | Zálohu se nepodařilo vytvořit. | The backup could not be created. | No se pudo crear la copia. | fa-app.jsx:434 |
 | 346 | Data obnovena. Načítám… | Data restored. Loading… | Datos restaurados. Cargando… | fa-app.jsx:458 |
@@ -377,11 +377,11 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 349 | Zajímavost | Fun fact | Dato curioso | fa-core.jsx:166 |
 | 350 | Za {y} let můžeš mít naspořeno | In {y} years you could have saved | En {y} años podrías tener ahorrado | fa-invest.jsx:91 |
 | 351 | Výnos | Gains | Ganancia | fa-invest.jsx:161 |
-| 352 | Něco se utratilo, něco zůstalo náhodou | Some got spent, some was left by chance | Algo se gastó y algo quedó por casualidad | fa-screens.jsx:351 |
-| 353 | Většina šla podle plánu | Most of it went to plan | Casi todo fue según el plan | fa-screens.jsx:352 |
-| 354 | Nejdřív stranou pro budoucí já, pak zbytek | Future self first, then the rest | Primero apartado para mi yo futuro, luego el resto | fa-screens.jsx:353 |
-| 355 | Jaké to bylo u větších výdajů? | How did bigger purchases feel? | ¿Cómo fueron los gastos grandes? | fa-screens.jsx:355 |
-| 356 | S radostí — bylo jasné, že si je můžu dovolit | Joyful — it was clear I could afford them | Con alegría: estaba claro que podía permitírmelos | fa-screens.jsx:359 |
+| 352 | Něco se utratilo, něco zůstalo náhodou | Some got spent, some was left by chance | Algo se gastó y algo quedó por casualidad | fa-screens.jsx:352 |
+| 353 | Většina šla podle plánu | Most of it went to plan | Casi todo fue según el plan | fa-screens.jsx:353 |
+| 354 | Nejdřív stranou pro budoucí já, pak zbytek | Future self first, then the rest | Primero apartado para mi yo futuro, luego el resto | fa-screens.jsx:354 |
+| 355 | Jaké to bylo u větších výdajů? | How did bigger purchases feel? | ¿Cómo fueron los gastos grandes? | fa-screens.jsx:356 |
+| 356 | S radostí — bylo jasné, že si je můžu dovolit | Joyful — it was clear I could afford them | Con alegría: estaba claro que podía permitírmelos | fa-screens.jsx:360 |
 | 357 | Co mi tento měsíc udělalo radost, i když to stálo málo? | What brought me joy this month even though it cost little? | ¿Qué me dio alegría este mes aunque costó poco? | fa-core.jsx:157 |
 | 358 | Který výdaj se mi teď zdá zbytečný — a co by mi za ty peníze udělalo větší radost? | Which expense now seems pointless — and what would have made me happier for that money? | ¿Qué gasto me parece ahora innecesario y qué me habría alegrado más con ese dinero? | fa-core.jsx:158 |
 | 359 | Co dobrého se tento měsíc povedlo pro mé „budoucí já"? | What good did this month bring my "future self"? | ¿Qué salió bien este mes para mi «yo futuro»? |  |
@@ -397,22 +397,22 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 369 | Data (náhled) | Data (preview) | Datos (vista previa) | fa-app.jsx:388 |
 | 370 | Načíst ukázková data | Load sample data | Cargar datos de ejemplo | fa-app.jsx:389 |
 | 371 | Smazat data → onboarding | Delete data → onboarding | Borrar datos → onboarding | fa-app.jsx:390 |
-| 372 | Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál. | Plan carried over from {m}. If you change it, the change applies from this month on. | Plan traído de {m}. Si lo cambias, el cambio vale desde este mes en adelante. | fa-plan.jsx:128 |
-| 373 | Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci. | The plan carries over to the next months until you change it. An item that does not repeat counts only this month. | El plan pasa a los meses siguientes hasta que lo cambies. Una partida que no se repite cuenta solo este mes. | fa-plan.jsx:129 |
+| 372 | Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál. | Plan carried over from {m}. If you change it, the change applies from this month on. | Plan traído de {m}. Si lo cambias, el cambio vale desde este mes en adelante. | fa-plan.jsx:129 |
+| 373 | Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci. | The plan carries over to the next months until you change it. An item that does not repeat counts only this month. | El plan pasa a los meses siguientes hasta que lo cambies. Una partida que no se repite cuenta solo este mes. | fa-plan.jsx:130 |
 | 374 | v plánu | on plan | según el plan | fa-prehled.jsx:101 |
-| 375 | jen tento měsíc | this month only | solo este mes | fa-plan.jsx:246 |
-| 376 | Opakuje se měsíčně – {n} | Repeats monthly – {n} | Se repite cada mes – {n} | fa-plan.jsx:248 |
+| 375 | jen tento měsíc | this month only | solo este mes | fa-plan.jsx:247 |
+| 376 | Opakuje se měsíčně – {n} | Repeats monthly – {n} | Se repite cada mes – {n} | fa-plan.jsx:249 |
 | 377 | Plán a skutečnost | Plan vs. actual | Plan y realidad | fa-prehled.jsx:115 |
 | 378 | utraceno {a} z {b} | spent {a} of {b} | gastado {a} de {b} | fa-prehled.jsx:148 |
 | 379 | odloženo {a} z {b} | put aside {a} of {b} | apartado {a} de {b} | fa-glass.jsx:36 |
 | 380 | přes plán o {v} | {v} over plan | {v} por encima del plan | fa-glass.jsx:25 |
 | 381 | o {v} víc | {v} more | {v} más | fa-add.jsx:191 |
 | 382 | Workshop | Workshop | Taller | fa-app.jsx:15 |
-| 383 | Příběh z workshopu | Workshop story | Historia del taller | fa-screens.jsx:625 |
-| 384 | Pro lektora | For the facilitator | Para quien facilita | fa-screens.jsx:699 |
-| 385 | Odkaz, QR kód, časový plán a otázky | Link, QR code, timing and questions | Enlace, código QR, horario y preguntas | fa-screens.jsx:699 |
-| 386 | Ukončit a smazat | End and delete | Terminar y borrar | fa-screens.jsx:701 |
-| 387 | Opravdu smazat workshop? | Really delete the workshop? | ¿Seguro que quieres borrar el taller? | fa-screens.jsx:701 |
+| 383 | Příběh z workshopu | Workshop story | Historia del taller | fa-screens.jsx:627 |
+| 384 | Pro lektora | For the facilitator | Para quien facilita | fa-screens.jsx:703 |
+| 385 | Odkaz, QR kód, časový plán a otázky | Link, QR code, timing and questions | Enlace, código QR, horario y preguntas | fa-screens.jsx:703 |
+| 386 | Ukončit a smazat | End and delete | Terminar y borrar | fa-screens.jsx:705 |
+| 387 | Opravdu smazat workshop? | Really delete the workshop? | ¿Seguro que quieres borrar el taller? | fa-screens.jsx:705 |
 | 388 | Workshop Vědomého utrácení | Mindful Spending workshop | Taller de Gasto Consciente | fa-workshop.jsx:166 |
 | 389 | Vyber si příběh a projdi s ním pět krátkých úkolů. Postava i peníze jsou smyšlené, tak klidně zkoušej, co tě napadne. | Pick a story and work through five short tasks with it. The person and the money are made up, so feel free to try anything. | Elige una historia y haz con ella cinco tareas cortas. La persona y el dinero son inventados, así que prueba lo que se te ocurra. | fa-workshop.jsx:167 |
 | 390 | Všechno zůstane jen v tomhle prohlížeči, odděleně od tvých vlastních dat, a na konci to jedním tlačítkem smažeš. | Everything stays in this browser only, apart from your own data, and at the end you delete it with one button. | Todo se queda solo en este navegador, separado de tus propios datos, y al final lo borras con un solo botón. | fa-workshop.jsx:168 |
@@ -499,19 +499,19 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 471 | Ze které části jste výdaj zaplatili a čemu pak peníze chyběly? | Which part paid for the expense, and what was then short of money? | ¿Con qué parte pagasteis el gasto y para qué faltó luego dinero? | fa-workshop.jsx:96 |
 | 472 | Jak velká rezerva by na takové překvapení stačila? | How big a cushion would cover a surprise like that? | ¿Qué colchón haría falta para una sorpresa así? | fa-workshop.jsx:96 |
 | 473 | Co z příběhu platí i pro vás? | What in the story is true for you as well? | ¿Qué de la historia vale también para vosotros? | fa-workshop.jsx:97 |
-| 474 | Soukromí | Privacy | Privacidad | fa-screens.jsx:688 |
-| 475 | Jak chráníme tvoje data | How we protect your data | Cómo protegemos tus datos | fa-screens.jsx:690 |
-| 476 | Kde tvoje data jsou a co se nikam neposílá | Where your data lives and what is never sent anywhere | Dónde están tus datos y qué nunca se envía | fa-screens.jsx:691 |
-| 477 | Zálohovat s heslem | Back up with a password | Guardar copia con contraseña | fa-screens.jsx:711 |
-| 478 | Zašifrovaná záloha, třeba do e-mailu nebo na sdílený disk | An encrypted backup, fine for email or a shared drive | Una copia cifrada, apta para el correo o una unidad compartida | fa-screens.jsx:712 |
-| 479 | Výdaje do tabulky | Expenses as a spreadsheet | Gastos en una hoja de cálculo | fa-screens.jsx:716 |
-| 480 | Soubor CSV pro Excel, Numbers nebo LibreOffice | A CSV file for Excel, Numbers or LibreOffice | Un archivo CSV para Excel, Numbers o LibreOffice | fa-screens.jsx:717 |
-| 481 | Zatím tu nejsou žádné výdaje. Až nějaké zapíšeš, půjdou stáhnout jako tabulka. | There are no expenses yet. Once you note some down, you can download them as a spreadsheet. | Todavía no hay gastos. Cuando anotes alguno, podrás descargarlos como hoja de cálculo. | fa-screens.jsx:617 |
-| 482 | Tabulka výdajů se stáhla. Otevřeš ji v Excelu, Numbers nebo LibreOffice. | The expenses spreadsheet has downloaded. Open it in Excel, Numbers or LibreOffice. | Se ha descargado la hoja de gastos. Ábrela en Excel, Numbers o LibreOffice. | fa-screens.jsx:619 |
-| 483 | Tabulku se nepodařilo vytvořit. | The spreadsheet could not be created. | No se pudo crear la hoja de cálculo. | fa-screens.jsx:619 |
-| 484 | Název | Name | Nombre | fa-store.jsx:555 |
+| 474 | Soukromí | Privacy | Privacidad | fa-screens.jsx:692 |
+| 475 | Jak chráníme tvoje data | How we protect your data | Cómo protegemos tus datos | fa-screens.jsx:694 |
+| 476 | Kde tvoje data jsou a co se nikam neposílá | Where your data lives and what is never sent anywhere | Dónde están tus datos y qué nunca se envía | fa-screens.jsx:695 |
+| 477 | Zálohovat s heslem | Back up with a password | Guardar copia con contraseña | fa-screens.jsx:715 |
+| 478 | Zašifrovaná záloha, třeba do e-mailu nebo na sdílený disk | An encrypted backup, fine for email or a shared drive | Una copia cifrada, apta para el correo o una unidad compartida | fa-screens.jsx:716 |
+| 479 | Výdaje do tabulky | Expenses as a spreadsheet | Gastos en una hoja de cálculo | fa-screens.jsx:720 |
+| 480 | Soubor CSV pro Excel, Numbers nebo LibreOffice | A CSV file for Excel, Numbers or LibreOffice | Un archivo CSV para Excel, Numbers o LibreOffice | fa-screens.jsx:721 |
+| 481 | Zatím tu nejsou žádné výdaje. Až nějaké zapíšeš, půjdou stáhnout jako tabulka. | There are no expenses yet. Once you note some down, you can download them as a spreadsheet. | Todavía no hay gastos. Cuando anotes alguno, podrás descargarlos como hoja de cálculo. | fa-screens.jsx:619 |
+| 482 | Tabulka výdajů se stáhla. Otevřeš ji v Excelu, Numbers nebo LibreOffice. | The expenses spreadsheet has downloaded. Open it in Excel, Numbers or LibreOffice. | Se ha descargado la hoja de gastos. Ábrela en Excel, Numbers o LibreOffice. | fa-screens.jsx:621 |
+| 483 | Tabulku se nepodařilo vytvořit. | The spreadsheet could not be created. | No se pudo crear la hoja de cálculo. | fa-screens.jsx:621 |
+| 484 | Název | Name | Nombre | fa-store.jsx:556 |
 | 485 | Kategorie | Category | Categoría | fa-add.jsx:238 |
-| 486 | Tento prohlížeč šifrování neumí. Zkus zálohu obnovit v jiném prohlížeči. | This browser doesn’t support encryption. Try restoring the backup in another browser. | Este navegador no admite el cifrado. Prueba a restaurar la copia en otro navegador. | fa-screens.jsx:601 |
+| 486 | Tento prohlížeč šifrování neumí. Zkus zálohu obnovit v jiném prohlížeči. | This browser doesn’t support encryption. Try restoring the backup in another browser. | Este navegador no admite el cifrado. Prueba a restaurar la copia en otro navegador. | fa-screens.jsx:603 |
 | 487 | Skrýt | Hide | Ocultar | fa-settings.jsx:434 |
 | 488 | Ukázat | Show | Mostrar | fa-settings.jsx:434 |
 | 489 | Heslo | Password | Contraseña | fa-settings.jsx:489 |
@@ -551,8 +551,8 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 523 | Pracuje s vymyšlenými příběhy uloženými zvlášť. Tvoje vlastní data nečte ani nemění. | It uses made-up stories kept separately. It never reads or changes your own data. | Usa historias inventadas guardadas aparte. No lee ni cambia tus propios datos. | fa-settings.jsx:591 |
 | 524 | Kód aplikace je otevřený (licence MIT), takže to může kdokoli ověřit. | The app’s code is open (MIT licence), so anyone can check this. | El código de la app es abierto (licencia MIT), así que cualquiera puede comprobarlo. | fa-settings.jsx:616 |
 | 525 | Na plochu telefonu | Add to home screen | Pantalla de inicio | fa-prehled.jsx:444 |
-| 526 | Návod | Guide | Guía | fa-screens.jsx:631 |
-| 527 | Na ploše | Installed | Instalada | fa-screens.jsx:631 |
+| 526 | Návod | Guide | Guía | fa-screens.jsx:635 |
+| 527 | Na ploše | Installed | Instalada | fa-screens.jsx:635 |
 | 528 | Aplikaci už máš na ploše a právě běží odtud. | The app is already on your home screen and running from there. | La app ya está en tu pantalla de inicio y ahora mismo funciona desde ahí. | fa-settings.jsx:661 |
 | 529 | Otevře se přes celou obrazovku jako běžná aplikace a funguje i bez připojení. | It opens full screen like a regular app and works offline too. | Se abre a pantalla completa como una app normal y funciona también sin conexión. | fa-settings.jsx:661 |
 | 530 | iPhone a iPad | iPhone and iPad | iPhone y iPad | fa-settings.jsx:664 |
@@ -574,8 +574,8 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 546 | Radost z koupeného zážitku časem spíš roste, radost z nové věci rychle vyprchá. | Joy from a bought experience tends to grow over time; joy from a new thing fades quickly. | La alegría de una experiencia comprada suele crecer con el tiempo; la de una cosa nueva se esfuma pronto. | fa-core.jsx:172 |
 | 547 | Dej spoření jméno a částku, třeba „Toskánsko, 30 000 Kč“. S jasným cílem víš, proč odkládáš. | Give your savings a name and an amount, like “Tuscany, 30,000 Kč”. With a clear goal you know why you are setting money aside. | Ponle a tu ahorro un nombre y una cantidad, como «Toscana, 30 000 Kč». Con una meta clara sabes por qué apartas dinero. | fa-core.jsx:174 |
 | 548 | Finanční cíl si stanovuje 41 % Čechů. Z nich 69 % kvůli němu začalo spořit a 64 % si udělalo plán. | 41 % of Czechs set themselves a financial goal. Of those, 69 % started saving for it and 64 % made a plan. | El 41 % de los checos se fija una meta financiera. De ellos, el 69 % empezó a ahorrar para ella y el 64 % hizo un plan. | fa-core.jsx:175 |
-| 549 | Tvoje dnešní radost. Kavárny, výlety, koníčky a drobnosti, co ti dělají život hezčí. Když má radost v plánu své místo, víš, kolik si na ni můžeš dovolit. | Your joy today: cafés, trips, hobbies and little things that make life nicer. When joy has its place in the plan, you know how much you can spend on it. | Tu alegría de hoy: cafés, viajes, aficiones y detalles que hacen la vida más bonita. Cuando la alegría tiene su sitio en el plan, sabes cuánto puedes gastar en ella. | fa-screens.jsx:250 |
-| 550 | Složené úročení znamená, že výnosy samy vydělávají další výnosy. Americký index S&P 500 vynesl s reinvesticí dividend v letech 1928–2025 průměrně asi 10 % ročně, před započtením inflace. Graf je zjednodušená ilustrace: minulé výnosy nezaručují budoucí a nejde o investiční doporučení. | Compounding means returns earn further returns. With dividends reinvested, the US S&P 500 index returned about 10 % a year on average from 1928 to 2025, before inflation. The chart is a simplified illustration: past returns do not guarantee future ones, and this is not investment advice. | El interés compuesto significa que las ganancias generan más ganancias. Reinvirtiendo dividendos, el índice estadounidense S&P 500 rindió de media un 10 % anual entre 1928 y 2025, antes de la inflación. El gráfico es una ilustración simplificada: las rentabilidades pasadas no garantizan las futuras y no es una recomendación de inversión. | fa-screens.jsx:263 |
+| 549 | Tvoje dnešní radost. Kavárny, výlety, koníčky a drobnosti, co ti dělají život hezčí. Když má radost v plánu své místo, víš, kolik si na ni můžeš dovolit. | Your joy today: cafés, trips, hobbies and little things that make life nicer. When joy has its place in the plan, you know how much you can spend on it. | Tu alegría de hoy: cafés, viajes, aficiones y detalles que hacen la vida más bonita. Cuando la alegría tiene su sitio en el plan, sabes cuánto puedes gastar en ella. | fa-screens.jsx:251 |
+| 550 | Složené úročení znamená, že výnosy samy vydělávají další výnosy. Americký index S&P 500 vynesl s reinvesticí dividend v letech 1928–2025 průměrně asi 10 % ročně, před započtením inflace. Graf je zjednodušená ilustrace: minulé výnosy nezaručují budoucí a nejde o investiční doporučení. | Compounding means returns earn further returns. With dividends reinvested, the US S&P 500 index returned about 10 % a year on average from 1928 to 2025, before inflation. The chart is a simplified illustration: past returns do not guarantee future ones, and this is not investment advice. | El interés compuesto significa que las ganancias generan más ganancias. Reinvirtiendo dividendos, el índice estadounidense S&P 500 rindió de media un 10 % anual entre 1928 y 2025, antes de la inflación. El gráfico es una ilustración simplificada: las rentabilidades pasadas no garantizan las futuras y no es una recomendación de inversión. | fa-screens.jsx:264 |
 | 551 | Ukázat v dnešních penězích | Show in today’s money | Mostrar en dinero de hoy | fa-invest.jsx:180 |
 | 552 | Počítá s inflací 2 % ročně. | Assumes 2 % inflation a year. | Supone una inflación del 2 % anual. | fa-invest.jsx:181 |
 | 553 | v dnešních penězích | in today’s money | en dinero de hoy | fa-invest.jsx:91 |
@@ -584,15 +584,15 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 556 | Zdroje | Sources | Fuentes | fa-ui.jsx:190 |
 | 557 | ověřeno {d} | checked {d} | comprobado el {d} | fa-ui.jsx:206 |
 | 558 | otevře se v nové kartě | opens in a new tab | se abre en una pestaña nueva | fa-ui.jsx:200 |
-| 559 | Vědomé utrácení je vzdělávací pomůcka, ne finanční poradenství. | Mindful Spending is a learning aid, not financial advice. | Gasto Consciente es una herramienta para aprender, no asesoramiento financiero. | fa-screens.jsx:300 |
-| 560 | U každého tipu je zdroj a den, kdy jsme ho naposledy ověřili. | Every tip names its source and the day we last checked it. | Cada consejo indica su fuente y el día en que la comprobamos por última vez. | fa-screens.jsx:300 |
+| 559 | Vědomé utrácení je vzdělávací pomůcka, ne finanční poradenství. | Mindful Spending is a learning aid, not financial advice. | Gasto Consciente es una herramienta para aprender, no asesoramiento financiero. | fa-screens.jsx:301 |
+| 560 | U každého tipu je zdroj a den, kdy jsme ho naposledy ověřili. | Every tip names its source and the day we last checked it. | Cada consejo indica su fuente y el día en que la comprobamos por última vez. | fa-screens.jsx:301 |
 | 561 | Zatím nemáš zálohu | No backup yet | Aún no tienes copia de seguridad | fa-prehled.jsx:438 |
 | 562 | Naposledy zálohováno před {n} dny | Last backup {n} days ago | Última copia de seguridad hace {n} días | fa-prehled.jsx:438 |
 | 563 | Safari může data webu smazat, když ho sedm dní neotevřeš. Záloha a aplikace na ploše je ochrání. | Safari may delete a site's data if you do not open it for seven days. A backup and the app on your home screen keep it safe. | Safari puede borrar los datos de un sitio si no lo abres durante siete días. Una copia de seguridad y la app en la pantalla de inicio los protegen. | fa-prehled.jsx:440 |
 | 564 | Zálohovat | Back up | Hacer copia | fa-prehled.jsx:443 |
 | 565 | Skrýt připomínku zálohy | Hide the backup reminder | Ocultar el recordatorio de copia | fa-prehled.jsx:447 |
-| 566 | Připomínat zálohu | Remind me to back up | Recordarme hacer copia | fa-screens.jsx:721 |
-| 567 | Na Přehledu, když záloha chybí nebo je starší než 30 dní | On the Overview, when there is no backup or it is older than 30 days | En el Resumen, cuando no hay copia o tiene más de 30 días | fa-screens.jsx:722 |
+| 566 | Připomínat zálohu | Remind me to back up | Recordarme hacer copia | fa-screens.jsx:725 |
+| 567 | Na Přehledu, když záloha chybí nebo je starší než 30 dní | On the Overview, when there is no backup or it is older than 30 days | En el Resumen, cuando no hay copia o tiene más de 30 días | fa-screens.jsx:726 |
 | 568 | Prohlížeč slíbil, že data tohoto webu bez tebe nesmaže. | Your browser has promised not to delete this site's data without you. | Tu navegador ha prometido no borrar los datos de este sitio sin ti. | fa-settings.jsx:561 |
 | 569 | Tento prohlížeč neříká, jestli data drží natrvalo. Dělej si zálohy. | This browser does not say whether it keeps the data for good. Make backups. | Este navegador no indica si guarda los datos de forma permanente. Haz copias de seguridad. | fa-settings.jsx:562 |
 | 570 | Prohlížeč žádost nepřijal. Data může smazat, když mu dojde místo, proto si dělej zálohy. | The browser did not accept the request. It may delete the data when it runs out of space, so make backups. | El navegador no aceptó la solicitud. Puede borrar los datos cuando le falte espacio, así que haz copias de seguridad. | fa-settings.jsx:563 |
@@ -607,23 +607,23 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 579 | Upravit výdaj | Edit expense | Editar gasto | fa-add.jsx:184 |
 | 580 | Uložit změny | Save changes | Guardar cambios | fa-add.jsx:290 |
 | 581 | zbude {v} | leaves {v} | quedarán {v} | fa-add.jsx:193 |
-| 582 | Všechny výdaje ({n}) | All expenses ({n}) | Todos los gastos ({n}) | fa-add.jsx:339 |
-| 583 | Výdaje: {m} | Expenses: {m} | Gastos: {m} | fa-add.jsx:373 |
-| 584 | Vše | All | Todo | fa-add.jsx:376 |
-| 585 | Tady zatím žádný výdaj není. | No expense here yet. | Aquí todavía no hay ningún gasto. | fa-add.jsx:390 |
-| 586 | Upraveno: {n} | Changed: {n} | Editado: {n} | fa-add.jsx:449 |
-| 587 | Vloženo: {n} | Deposited: {n} | Ingresado: {n} | fa-add.jsx:448 |
-| 588 | Vybráno: {n} | Withdrawn: {n} | Retirado: {n} | fa-add.jsx:448 |
-| 589 | Vybrat | Withdraw | Retirar | fa-screens.jsx:192 |
-| 590 | V cíli je {v}, víc z něj vybrat nejde. | The goal holds {v}; you cannot take out more. | La meta tiene {v}; no se puede retirar más. | fa-screens.jsx:193 |
-| 591 | Upravit cíl | Edit goal | Editar meta | fa-screens.jsx:199 |
-| 592 | splněno | reached | conseguida | fa-screens.jsx:181 |
-| 593 | Když budeš dál odkládat {v} měsíčně, vychází to na {m}. | If you keep putting aside {v} a month, you get there in {m}. | Si sigues apartando {v} al mes, lo consigues en {m}. | fa-screens.jsx:185 |
+| 582 | Všechny výdaje ({n}) | All expenses ({n}) | Todos los gastos ({n}) | fa-add.jsx:340 |
+| 583 | Výdaje: {m} | Expenses: {m} | Gastos: {m} | fa-add.jsx:374 |
+| 584 | Vše | All | Todo | fa-add.jsx:377 |
+| 585 | Tady zatím žádný výdaj není. | No expense here yet. | Aquí todavía no hay ningún gasto. | fa-add.jsx:391 |
+| 586 | Upraveno: {n} | Changed: {n} | Editado: {n} | fa-add.jsx:450 |
+| 587 | Vloženo: {n} | Deposited: {n} | Ingresado: {n} | fa-add.jsx:449 |
+| 588 | Vybráno: {n} | Withdrawn: {n} | Retirado: {n} | fa-add.jsx:449 |
+| 589 | Vybrat | Withdraw | Retirar | fa-screens.jsx:193 |
+| 590 | V cíli je {v}, víc z něj vybrat nejde. | The goal holds {v}; you cannot take out more. | La meta tiene {v}; no se puede retirar más. | fa-screens.jsx:194 |
+| 591 | Upravit cíl | Edit goal | Editar meta | fa-screens.jsx:200 |
+| 592 | splněno | reached | conseguida | fa-screens.jsx:182 |
+| 593 | Když budeš dál odkládat {v} měsíčně, vychází to na {m}. | If you keep putting aside {v} a month, you get there in {m}. | Si sigues apartando {v} al mes, lo consigues en {m}. | fa-screens.jsx:186 |
 | 594 | Do konce měsíce to vychází na {v} denně. | That is {v} a day until the end of the month. | Son {v} al día hasta fin de mes. | fa-prehled.jsx:154 |
-| 595 | Poslední měsíce | Recent months | Últimos meses | fa-screens.jsx:409 |
-| 596 | Kolik šlo kam. Klepni na měsíc a podívej se na něj zblízka. | How much went where. Tap a month for a closer look. | Cuánto fue a cada parte. Toca un mes para verlo de cerca. | fa-screens.jsx:411 |
+| 595 | Poslední měsíce | Recent months | Últimos meses | fa-screens.jsx:410 |
+| 596 | Kolik šlo kam. Klepni na měsíc a podívej se na něj zblízka. | How much went where. Tap a month for a closer look. | Cuánto fue a cada parte. Toca un mes para verlo de cerca. | fa-screens.jsx:412 |
 | 597 | Hodnocení z reflexe | Reflection score | Valoración de la reflexión |  |
-| 598 | Měsíčně | Monthly | Mensual | fa-screens.jsx:580 |
+| 598 | Měsíčně | Monthly | Mensual | fa-screens.jsx:582 |
 | 599 | Poslední den v měsíci, na krátké ohlédnutí v Reflexi. | On the last day of the month, for a short look back in Reflection. | El último día del mes, para una breve mirada atrás en Reflexión. | fa-settings.jsx:262 |
 | 600 | Ohlédnout se za měsícem ve Vědomém utrácení | Look back on the month in Mindful Spending | Mirar atrás al mes en Gasto Consciente | fa-settings.jsx:68 |
 | 601 | Pár otázek v Reflexi a pohled na plán příštího měsíce. | A few questions in Reflection and a look at next month's plan. | Unas preguntas en Reflexión y un vistazo al plan del mes que viene. | fa-settings.jsx:78 |
@@ -658,37 +658,37 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 630 | Otevřít znovu | Reopen | Volver a abrir | fa-month.jsx:149 |
 | 631 | Nic se tím nezamkne, zápisy půjdou dál měnit. | Nothing gets locked; you can still change your records. | No se bloquea nada: podrás seguir cambiando tus apuntes. | fa-month.jsx:154 |
 | 632 | Zavřít půjde od {d}. | You can close it from {d}. | Podrás cerrarlo a partir del {d}. | fa-month.jsx:156 |
-| 633 | Rok v letokruzích | The year in tree rings | El año en anillos | fa-month.jsx:193 |
-| 634 | Každý zavřený měsíc je jeden kruh. Čím širší, tím víc dostalo Budoucí já. | Every closed month is one ring. The wider it is, the more Future me got. | Cada mes cerrado es un anillo. Cuanto más ancho, más recibió el yo futuro. | fa-month.jsx:194 |
-| 635 | Díváš se na měsíc {m}. | You are looking at {m}. | Estás viendo {m}. | fa-month.jsx:225 |
-| 636 | Zpět na dnešek | Back to today | Volver a hoy | fa-month.jsx:226 |
-| 637 | Vybrat platby | Choose payments | Elegir pagos | fa-flow.jsx:45 |
-| 638 | Pravidelné platby | Regular payments | Pagos fijos | fa-flow.jsx:45 |
-| 639 | Které položky plánu platíš najednou? Ty ti tu každý měsíc nabídneme k zapsání. | Which items of the plan do you pay in one go? They will be offered here every month, ready to record. | ¿Qué partidas del plan pagas de una vez? Cada mes te las ofreceremos aquí para anotarlas. | fa-flow.jsx:49 |
-| 640 | Zapsat | Log | Anotar | fa-flow.jsx:58 |
-| 641 | Zapsat platbu: {n}, {v} | Log the payment: {n}, {v} | Anotar el pago: {n}, {v} | fa-flow.jsx:58 |
-| 642 | Přelito | Poured | Vertido | fa-flow.jsx:12 |
-| 643 | Přelít mezi nádobami | Pour between vessels | Verter entre recipientes | fa-flow.jsx:111 |
-| 644 | Kam | Into | Hacia | fa-flow.jsx:113 |
-| 645 | Odkud | From | Desde | fa-flow.jsx:114 |
-| 646 | Kolik přelít | How much to pour | Cuánto verter | fa-flow.jsx:118 |
-| 647 | Přelít {v} | Pour {v} | Verter {v} | fa-flow.jsx:122 |
-| 648 | Platí jen pro tento měsíc. Příští začne zase podle plánu. | This month only. The next one starts by the plan again. | Solo vale para este mes. El siguiente empezará otra vez según el plan. | fa-flow.jsx:123 |
-| 649 | Není odkud brát: v ostatních nádobách už nic nezbývá. | There is nowhere to take it from: the other vessels are empty. | No hay de dónde sacar: en los demás recipientes ya no queda nada. | fa-flow.jsx:125 |
-| 650 | Rozmysli si to | Sleep on it | Consúltalo con la almohada | fa-flow.jsx:144 |
-| 651 | Den uplynul. Pořád to chceš? | A day has passed. Do you still want it? | Ha pasado un día. ¿Todavía lo quieres? | fa-flow.jsx:149 |
-| 652 | Nech to do zítřka uležet. | Let it rest until tomorrow. | Déjalo reposar hasta mañana. | fa-flow.jsx:149 |
-| 653 | Nechat být | Let it go | Dejarlo pasar | fa-flow.jsx:151 |
-| 654 | Pořídit | Get it | Comprarlo | fa-flow.jsx:152 |
-| 655 | Letos necháno být: {v} | Let go this year: {v} | Dejado pasar este año: {v} | fa-flow.jsx:156 |
-| 656 | Cíl je splněný | Goal reached | Meta conseguida | fa-flow.jsx:165 |
-| 657 | Strom dorostl a kvete. Peníze jsou tvoje: s klidem je použij na to, na co byly. Strom zůstane v háji, ať víš, co se ti povedlo. | The tree has grown up and is in bloom. The money is yours: use it calmly for what it was meant for. The tree will stay in the grove, so you can see what you have achieved. | El árbol ha crecido y está en flor. El dinero es tuyo: úsalo con calma para lo que era. El árbol se quedará en la arboleda para que veas lo que has logrado. | fa-flow.jsx:169 |
-| 658 | Přesadit do háje | Move it to the grove | Pasarlo a la arboleda | fa-flow.jsx:170 |
-| 659 | Nechat mezi cíli | Keep it among the goals | Dejarlo entre las metas | fa-flow.jsx:171 |
-| 660 | Háj splněných cílů | The grove of reached goals | La arboleda de metas conseguidas | fa-flow.jsx:180 |
-| 661 | Síň splněných cílů | The hall of reached goals | El salón de metas conseguidas | fa-flow.jsx:180 |
-| 662 | Vrátit mezi cíle | Return to the goals | Devolver a las metas | fa-flow.jsx:186 |
-| 663 | Vrátit | Return | Devolver | fa-flow.jsx:186 |
+| 633 | Rok v letokruzích | The year in tree rings | El año en anillos | fa-month.jsx:214 |
+| 634 | Každý zavřený měsíc je jeden kruh. Čím širší, tím víc dostalo Budoucí já. | Every closed month is one ring. The wider it is, the more Future me got. | Cada mes cerrado es un anillo. Cuanto más ancho, más recibió el yo futuro. | fa-month.jsx:215 |
+| 635 | Díváš se na měsíc {m}. | You are looking at {m}. | Estás viendo {m}. | fa-month.jsx:231 |
+| 636 | Zpět na dnešek | Back to today | Volver a hoy | fa-month.jsx:232 |
+| 637 | Vybrat platby | Choose payments | Elegir pagos | fa-flow.jsx:46 |
+| 638 | Pravidelné platby | Regular payments | Pagos fijos | fa-flow.jsx:46 |
+| 639 | Které položky plánu platíš najednou? Ty ti tu každý měsíc nabídneme k zapsání. | Which items of the plan do you pay in one go? They will be offered here every month, ready to record. | ¿Qué partidas del plan pagas de una vez? Cada mes te las ofreceremos aquí para anotarlas. | fa-flow.jsx:51 |
+| 640 | Zapsat | Log | Anotar | fa-flow.jsx:60 |
+| 641 | Zapsat platbu: {n}, {v} | Log the payment: {n}, {v} | Anotar el pago: {n}, {v} | fa-flow.jsx:60 |
+| 642 | Přelito | Poured | Vertido | fa-flow.jsx:13 |
+| 643 | Přelít mezi nádobami | Pour between vessels | Verter entre recipientes | fa-flow.jsx:113 |
+| 644 | Kam | Into | Hacia | fa-flow.jsx:116 |
+| 645 | Odkud | From | Desde | fa-flow.jsx:117 |
+| 646 | Kolik přelít | How much to pour | Cuánto verter | fa-flow.jsx:121 |
+| 647 | Přelít {v} | Pour {v} | Verter {v} | fa-flow.jsx:125 |
+| 648 | Platí jen pro tento měsíc. Příští začne zase podle plánu. | This month only. The next one starts by the plan again. | Solo vale para este mes. El siguiente empezará otra vez según el plan. | fa-flow.jsx:126 |
+| 649 | Není odkud brát: v ostatních nádobách už nic nezbývá. | There is nowhere to take it from: the other vessels are empty. | No hay de dónde sacar: en los demás recipientes ya no queda nada. | fa-flow.jsx:128 |
+| 650 | Rozmysli si to | Sleep on it | Consúltalo con la almohada | fa-flow.jsx:147 |
+| 651 | Den uplynul. Pořád to chceš? | A day has passed. Do you still want it? | Ha pasado un día. ¿Todavía lo quieres? | fa-flow.jsx:153 |
+| 652 | Nech to do zítřka uležet. | Let it rest until tomorrow. | Déjalo reposar hasta mañana. | fa-flow.jsx:153 |
+| 653 | Nechat být | Let it go | Dejarlo pasar | fa-flow.jsx:155 |
+| 654 | Pořídit | Get it | Comprarlo | fa-flow.jsx:156 |
+| 655 | Letos necháno být: {v} | Let go this year: {v} | Dejado pasar este año: {v} | fa-flow.jsx:160 |
+| 656 | Cíl je splněný | Goal reached | Meta conseguida | fa-flow.jsx:169 |
+| 657 | Strom dorostl a kvete. Peníze jsou tvoje: s klidem je použij na to, na co byly. Strom zůstane v háji, ať víš, co se ti povedlo. | The tree has grown up and is in bloom. The money is yours: use it calmly for what it was meant for. The tree will stay in the grove, so you can see what you have achieved. | El árbol ha crecido y está en flor. El dinero es tuyo: úsalo con calma para lo que era. El árbol se quedará en la arboleda para que veas lo que has logrado. | fa-flow.jsx:173 |
+| 658 | Přesadit do háje | Move it to the grove | Pasarlo a la arboleda | fa-flow.jsx:174 |
+| 659 | Nechat mezi cíli | Keep it among the goals | Dejarlo entre las metas | fa-flow.jsx:175 |
+| 660 | Háj splněných cílů | The grove of reached goals | La arboleda de metas conseguidas | fa-flow.jsx:184 |
+| 661 | Síň splněných cílů | The hall of reached goals | El salón de metas conseguidas | fa-flow.jsx:184 |
+| 662 | Vrátit mezi cíle | Return to the goals | Devolver a las metas | fa-flow.jsx:191 |
+| 663 | Vrátit | Return | Devolver | fa-flow.jsx:191 |
 | 664 | zůstalo {v} | {v} stayed | quedaron {v} | fa-glass.jsx:24 |
 | 665 | Tady ještě nic není | Nothing here yet | Aquí todavía no hay nada | fa-prehled.jsx:12 |
 | 666 | Začínáš měsícem {m}. Starší výdaj sem dostaneš, když mu v zápisu změníš datum. | You start with {m}. To put an older expense here, change its date when you record it. | Empiezas en {m}. Para poner aquí un gasto anterior, cámbiale la fecha al anotarlo. | fa-prehled.jsx:13 |
@@ -700,16 +700,62 @@ A second reading on 13 November 2026 compared every Spanish text with the Czech 
 | 672 | Do kterého cíle? | Into which goal? | ¿A qué meta? | fa-add.jsx:255 |
 | 673 | Vložit do cíle | Put into the goal | Ingresar en la meta | fa-add.jsx:290 |
 | 674 | Ještě to nemám, rozmyslím si to | I have not bought it yet, let me sleep on it | Aún no lo tengo, me lo pienso | fa-add.jsx:293 |
-| 675 | Hledat | Search | Buscar | fa-add.jsx:340 |
-| 676 | Výdaje: všechny měsíce | Expenses: every month | Gastos: todos los meses | fa-add.jsx:373 |
-| 677 | Hledat ve všech měsících | Search every month | Buscar en todos los meses | fa-add.jsx:374 |
-| 678 | Nalezeno {n}×, dohromady | Found {n}×, in all | Encontrados: {n}, en total | fa-add.jsx:383 |
-| 679 | Přelito: {n} | Poured: {n} | Vertido: {n} | fa-add.jsx:446 |
-| 680 | Na poličce: {n} | On the shelf: {n} | En el estante: {n} | fa-add.jsx:447 |
-| 681 | Pocit z reflexe | Feeling from the reflection | Sensación de la reflexión | fa-screens.jsx:433 |
-| 682 | Co říkají čísla | What the numbers say | Lo que dicen los números | fa-screens.jsx:482 |
-| 683 | Odpověz na všechny otázky a ukáže se, jak ti s penězi bylo, i tip na příští měsíc. | Answer all the questions to see how money felt this month, and a tip for the next one. | Responde a todas las preguntas y verás cómo te has sentido con el dinero, además de un consejo para el mes que viene. | fa-screens.jsx:523 |
-| 684 | Změnit jméno | Change name | Cambiar nombre | fa-screens.jsx:625 |
+| 675 | Hledat | Search | Buscar | fa-add.jsx:341 |
+| 676 | Výdaje: všechny měsíce | Expenses: every month | Gastos: todos los meses | fa-add.jsx:374 |
+| 677 | Hledat ve všech měsících | Search every month | Buscar en todos los meses | fa-add.jsx:375 |
+| 678 | Nalezeno {n}×, dohromady | Found {n}×, in all | Encontrados: {n}, en total | fa-add.jsx:384 |
+| 679 | Přelito: {n} | Poured: {n} | Vertido: {n} | fa-add.jsx:447 |
+| 680 | Na poličce: {n} | On the shelf: {n} | En el estante: {n} | fa-add.jsx:448 |
+| 681 | Pocit z reflexe | Feeling from the reflection | Sensación de la reflexión | fa-screens.jsx:434 |
+| 682 | Co říkají čísla | What the numbers say | Lo que dicen los números | fa-screens.jsx:483 |
+| 683 | Odpověz na všechny otázky a ukáže se, jak ti s penězi bylo, i tip na příští měsíc. | Answer all the questions to see how money felt this month, and a tip for the next one. | Responde a todas las preguntas y verás cómo te has sentido con el dinero, además de un consejo para el mes que viene. | fa-screens.jsx:524 |
+| 684 | Změnit jméno | Change name | Cambiar nombre | fa-screens.jsx:627 |
 | 685 | Podepíšeme tak vzkazy, které si budeš psát z měsíce na měsíc. Klidně přeskoč. | It signs the notes you will write to yourself from month to month. Feel free to skip. | Firmará las notas que te escribirás de un mes a otro. Puedes saltártelo. | fa-onboard.jsx:96 |
-| 686 | Hotovo | Done | Listo | fa-flow.jsx:45 |
+| 686 | Hotovo | Done | Listo | fa-flow.jsx:46 |
 | 687 | chybělo {v} | {v} short | faltaron {v} | fa-glass.jsx:24 |
+| 688 | Jak to funguje | How it works | Cómo funciona | fa-guide.jsx:143 |
+| 689 | Vysvětlení | Explained | Explicado | fa-screens.jsx:632 |
+| 690 | Rozumím | Got it | Entendido | fa-guide.jsx:131 |
+| 691 | Najdeš to i v nabídce Více: Jak to funguje. | You will also find it under More: How it works. | También lo tienes en Más: Cómo funciona. | fa-guide.jsx:132 |
+| 692 | Tohle jsou tvoje nádoby | These are your vessels | Estos son tus recipientes | fa-guide.jsx:71 |
+| 693 | Každá část příjmu má svou. Čím víc peněz dostane v plánu, tím je širší. | Each part of your income has one. The more money the plan gives it, the wider it is. | Cada parte de tus ingresos tiene el suyo. Cuanto más dinero le da el plan, más ancho es. | fa-guide.jsx:72 |
+| 694 | Hladina ukazuje, co v ní ještě zbývá. Budoucí já se naopak plní tím, co odložíš. | The level shows what is left in it. Future me works the other way: it fills with what you put aside. | El nivel muestra lo que queda. Mi yo futuro va al revés: se llena con lo que apartas. | fa-guide.jsx:73 |
+| 695 | Prázdná nádoba spí. Když je výdajů víc než v plánu, jen vykulí oči, nic zlého se neděje. | An empty vessel sleeps. When more is spent than planned, it only looks surprised; nothing bad has happened. | Un recipiente vacío duerme. Si se gasta más de lo planeado, solo abre mucho los ojos; no pasa nada malo. | fa-guide.jsx:74 |
+| 696 | Posuň měsícem | Move through the month | Avanza por el mes | fa-guide.jsx:28 |
+| 697 | Radost je přes plán a budoucí já plné. | Fun is over its plan and Future me is full. | Alegría supera el plan y Mi yo futuro está lleno. | fa-guide.jsx:29 |
+| 698 | Radost je skoro prázdná, budoucí já skoro plné. | Fun is almost empty, Future me almost full. | Alegría está casi vacío y Mi yo futuro casi lleno. | fa-guide.jsx:29 |
+| 699 | Začátek měsíce: Radost je plná, budoucí já čeká. | The month begins: Fun is full, Future me is waiting. | Empieza el mes: Alegría está lleno y Mi yo futuro espera. | fa-guide.jsx:29 |
+| 700 | Radosti ubývá, budoucí já se plní. | Fun goes down, Future me fills up. | Alegría baja y Mi yo futuro se llena. | fa-guide.jsx:29 |
+| 701 | Zapsat výdaj stačí ve dvou krocích | Writing down an expense takes two steps | Apuntar un gasto son solo dos pasos | fa-guide.jsx:75 |
+| 702 | Napiš částku a klepni na nádobu, ze které šla. Název ani datum vyplňovat nemusíš. | Type the amount and tap the vessel it came from. The name and the date are optional. | Escribe el importe y toca el recipiente del que salió. El nombre y la fecha son opcionales. | fa-guide.jsx:76 |
+| 703 | Hladina hned klesne. Kdyby to byl omyl, dole se na chvíli ukáže Vrátit zpět. | The level drops at once. If it was a mistake, Undo appears at the bottom for a moment. | El nivel baja al momento. Si fue un error, abajo aparece un rato Deshacer. | fa-guide.jsx:77 |
+| 704 | Plán určuje, jak jsou nádoby široké | The plan decides how wide the vessels are | El plan decide el ancho de los recipientes | fa-guide.jsx:78 |
+| 705 | Rozděl příjem mezi Potřebné, Radost a Budoucí já. Součet každé části dá její nádobě šířku. | Split your income between Need, Fun and Future me. The total of each part gives its vessel its width. | Reparte tus ingresos entre Esenciales, Alegría y Mi yo futuro. El total de cada parte da el ancho a su recipiente. | fa-guide.jsx:79 |
+| 706 | Položky, které se opakují, se samy přenesou do dalšího měsíce. | Repeating items carry over to the next month by themselves. | Las partidas que se repiten pasan solas al mes siguiente. | fa-guide.jsx:80 |
+| 707 | Přidej nebo uber Radosti | Give Fun more or less | Dale más o menos a Alegría | fa-guide.jsx:37 |
+| 708 | Radost dostane {p} % příjmu. | Fun gets {p}% of the income. | Alegría recibe el {p} % de los ingresos. | fa-guide.jsx:37 |
+| 709 | Pravidelné platby na jedno klepnutí | Regular payments in one tap | Pagos fijos con un toque | fa-guide.jsx:81 |
+| 710 | Nájem a další položky plánu, které platíš najednou, tu čekají, dokud je nezapíšeš. | Rent and other planned items you pay in one go wait here until you write them down. | El alquiler y otras partidas que pagas de una vez esperan aquí hasta que las apuntes. | fa-guide.jsx:82 |
+| 711 | Které to jsou, si upravíš přes Vybrat platby. | Choose payments lets you decide which ones they are. | Con Elegir pagos decides cuáles son. | fa-guide.jsx:83 |
+| 712 | Když jedna nádoba nestačí, přelij z jiné | When one vessel runs short, pour from another | Si un recipiente no alcanza, vierte de otro | fa-guide.jsx:84 |
+| 713 | Vyber kam, odkud a kolik. Jedna nádoba se rozšíří, druhá zúží a součet zůstane stejný. | Choose where to, where from and how much. One vessel widens, the other narrows and the total stays the same. | Elige adónde, de dónde y cuánto. Un recipiente se ensancha, el otro se estrecha y el total no cambia. | fa-guide.jsx:85 |
+| 714 | Příští měsíc začne zase podle původního plánu. | The next month starts from the original plan again. | El mes que viene empieza otra vez con el plan original. | fa-guide.jsx:86 |
+| 715 | Zkus přelít | Try pouring | Prueba a verter | fa-guide.jsx:45 |
+| 716 | Radosti chybí. Vezmi jí kousek z Potřebného. | Fun is short. Give it a little from Need. | A Alegría le falta. Dale un poco de Esenciales. | fa-guide.jsx:45 |
+| 717 | Radost se vešla a součet zůstal stejný. | Fun fits now and the total stayed the same. | Alegría ya cabe y el total no ha cambiado. | fa-guide.jsx:45 |
+| 718 | Přání si tu do zítřka odpočine | A wish rests here until tomorrow | Un deseo descansa aquí hasta mañana | fa-guide.jsx:87 |
+| 719 | Co nespěchá, nech den uležet. Pak se rozhodneš, jestli to pořídit, nebo nechat být. | Let anything that can wait rest for a day. Then decide whether to buy it or let it go. | Lo que no corre prisa, déjalo reposar un día. Luego decides si comprarlo o dejarlo. | fa-guide.jsx:88 |
+| 720 | Všechno, co necháš být, se ti za celý rok sečte. | Everything you let go is added up for the whole year. | Todo lo que dejas pasar se va sumando durante el año. | fa-guide.jsx:89 |
+| 721 | Takhle roste strom tvého cíle | This is how the tree of your goal grows | Así crece el árbol de tu meta | fa-guide.jsx:90 |
+| 722 | Tyč vedle stromu je celá cílová částka. Strom je vždycky tak vysoký, kolik z ní už máš. | The stake beside the tree is the whole target. The tree is always as tall as the part you already have. | La vara junto al árbol es el importe completo. El árbol siempre mide lo que ya tienes de él. | fa-guide.jsx:91 |
+| 723 | S každým vkladem povyroste, a když dosáhne vrcholu tyče, rozkvete. | It grows with every deposit, and when it reaches the top of the stake, it blooms. | Crece con cada aporte y, cuando llega a lo alto de la vara, florece. | fa-guide.jsx:92 |
+| 724 | Zkus přikládat | Try adding money | Prueba a aportar | fa-guide.jsx:53 |
+| 725 | Cíl je splněný a strom kvete. | The goal is reached and the tree is in bloom. | La meta está cumplida y el árbol florece. | fa-guide.jsx:53 |
+| 726 | Naspořeno {p} % cíle. | {p}% of the goal is saved. | Tienes ahorrado el {p} % de la meta. | fa-guide.jsx:53 |
+| 727 | Háj pamatuje, co se povedlo | The grove remembers what worked out | La arboleda recuerda lo logrado | fa-guide.jsx:93 |
+| 728 | Splněný cíl sem přesadíš, aby uvolnil místo novým. Kdykoliv ho můžeš vrátit. | Move a finished goal here to make room for new ones. You can return it at any time. | Pasa aquí una meta cumplida para dejar sitio a otras. Puedes devolverla cuando quieras. | fa-guide.jsx:94 |
+| 729 | Každý zavřený měsíc je jeden letokruh | Every closed month is one tree ring | Cada mes cerrado es un anillo del árbol | fa-guide.jsx:95 |
+| 730 | Na konci měsíce se ohlédneš, napíšeš si vzkaz na příště a měsíc zavřeš. Nic se tím nezamkne. | At the end of the month you look back, leave yourself a note and close it. Nothing gets locked. | Al final del mes miras atrás, te dejas una nota y lo cierras. No se bloquea nada. | fa-guide.jsx:96 |
+| 731 | Čím víc dostalo Budoucí já, tím je kruh širší. Barva připomíná, jak ti ten měsíc bylo. | The more Future me got, the wider the ring. Its colour recalls how the month felt. | Cuanto más recibió Mi yo futuro, más ancho es el anillo. El color recuerda cómo te sentiste ese mes. | fa-guide.jsx:97 |
+| 732 | Zavírej měsíce | Close the months | Cierra los meses | fa-guide.jsx:63 |
+| 733 | Zavřené měsíce: {n} | Closed months: {n} | Meses cerrados: {n} | fa-guide.jsx:63 |

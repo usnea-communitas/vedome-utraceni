@@ -4,6 +4,21 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
+## 3.2.0 — 2026-12-22 — jars with faces
+
+New:
+
+- **The vessels are little characters now.** Round glass jars on small feet, each with a face and something on its head: two leaves for *Need*, a flower for *Fun*, an acorn cap for *Future me*, and pointed hats in the Wizard theme. They look content while there is something in them, fall asleep when empty and are only surprised, never cross, when more was spent than planned. Their widths and levels mean exactly what they did before.
+- **Every feature explains itself.** The first time you meet one, two or three sentences beside it say how it works, and several can be tried right there on made-up numbers: move through a month and watch the jars, grow a goal's tree to the top of its stake, close months and see the rings. *Got it* puts an explanation away for good; one screen never shows more than one.
+- **More → How it works** keeps all the explanations together.
+
+Changed:
+
+- The jars are drawn with smooth edges on every screen. On some phones the finished picture had jagged edges, cloudy empty glass and a base that looked cut off.
+- Without 3D, the flat jars have the same shape, faces and hats.
+- A narrow vessel shows its share with the percent sign.
+- The welcome screen on a phone introduces the three jars.
+
 ## 3.1.0 — 2026-12-22 — a year in rings
 
 The app now lives with the month as it turns: it helps to close it, keeps a line for next time, and lets money move when plans change.
