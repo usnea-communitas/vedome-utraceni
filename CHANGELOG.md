@@ -4,6 +4,29 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
+## 3.0.0 — 2026-12-22 — your month in glass
+
+The app now has things in it, not only charts of them. Everything it did before works as before, and an expense takes the same number of taps.
+
+New:
+
+- **The month in glass.** The Overview opens on glass vessels standing on their card. Each is as wide as its part of the plan and as full as what is left of it; *Future me* fills up instead. An expense makes the level drop, the plan in one tap pours the vessels full, and an empty clear one holds what is not allocated yet. The depth is drawn so that the front never foreshortens: equal areas are equal money. A tap on a vessel lists its expenses.
+- **Goals are trees.** Every goal is a tree of its own kind beside a stake, and reaches as high up the stake as the goal is full. A deposit makes it grow, branch by branch; a finished goal blooms. The same tree stands beside the goal's name.
+- **A real place.** *Forest Calm* stands in a beech wood in the morning, *Wizard* in an astronomer's study at night. The tabs are places in one wide picture: moving between them moves the view the same way, and the new screen comes from its own side.
+- **A window of its own on a computer.** No picture of a phone any more: the scene fills the window, the app is a column in it, and the month or the goals stand large beside it.
+- **The categories of a new expense are small vessels too:** the tint drops while the amount is being typed.
+
+Changed:
+
+- One card on the Overview holds what two said before (the split, and the plan against the reality), and the goals have one card instead of two.
+- Section titles are ordinary titles, without small capitals above them.
+- A month without any income says to add it first, instead of praising a balanced plan.
+
+Under the hood:
+
+- The 3D is about 500 lines of plain WebGL 2 (`fa-3d.jsx`), no library. It draws only while something moves and then stops; without WebGL 2, or on a computer without a graphics card, the same vessels and the goal tree are drawn flat by the page. With reduced motion everything stands still in its final state.
+- The looping background video (0.6 MB, decoded all the time) is gone; the picture of the scene is about 0.25 MB on a phone and only a 2 kB preview with *Save data* on.
+
 ## 2.2.0 — 2026-12-21 — change what you wrote, and see the months side by side
 
 A walk through the whole app, looking for what gets in the way in everyday use.
