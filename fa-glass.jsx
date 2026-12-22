@@ -33,7 +33,7 @@ function faMonthGlass() {
     share: plan ? c.planned : c.targetPct, pct: plan ? c.incomePct : c.targetPct,
     level: !plan ? 0 : Math.max(0, Math.min(1, (c.key === 'budouci' ? c.spent : c.left) / c.planned)),
     note: c.key === 'budouci' && plan ? Lf('odloženo {a} z {b}', { a: kc(c.spent), b: kc(c.planned) }) : faLeftNote(c),
-    brief: c.key === 'budouci' && plan ? Lf('odloženo {v}', { v: kc(c.spent) }) : null,
+    brief: !plan && !c.spent ? '' : c.key === 'budouci' && plan ? Lf('odloženo {v}', { v: kc(c.spent) }) : null,
     over: plan && c.key !== 'budouci' && c.spent > c.planned,
   }));
   if (plan && APP.remaining > 0) parts.push({ key: 'free', name: L('Nerozděleno'), share: APP.remaining, pct: Math.round(APP.remaining / (APP.income || 1) * 100), level: 0, note: kc(APP.remaining) });
@@ -79,7 +79,7 @@ function MoneyGlass({ parts, wide, onPick }) {
           <span key={p.key} style={{ left, width }} data-free={p.key === 'free'} data-over={!!p.over}>
             {wide && <b>{p.pct >= 9 ? p.name : ''}</b>}
             {p.pct >= 7 ? p.pct + '\u00A0%' : ''}
-            {wide && p.pct >= 9 && <em>{p.brief || p.note}</em>}
+            {wide && p.pct >= 9 && <em>{p.brief ?? p.note}</em>}
           </span>
         ))}
       </div>
