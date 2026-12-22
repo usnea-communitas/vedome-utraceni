@@ -16,37 +16,23 @@ const NAV_WORKSHOP = [{ key: 'workshop', label: 'Workshop', icon: 'tasks' }].con
 
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
   "theme": "lesní",
-  "scene": "video",
   "motion": "gentle",
-  "depth": "cream",
   "card": "layered",
   "accent": "classic"
 }/*EDITMODE-END*/;
 
-const FOREST_VIDEO = 'assets/forest-ambient.mp4';
-
-// Desktop preview: the phone frame (402 × 874) is scaled down to fit the window,
-// keeping the page's 28 px padding around it, so the whole app stays reachable
-// on laptop screens (1366 × 768, 1280 × 720).
-const FRAME_W = 402, FRAME_H = 874;
-
-// "Reduce motion" and Save-Data both turn the ambient background into a still
-// scene: no 0.6 MB video, no floating animation. Both are read live.
+// "Reduce motion" and Save-Data both keep the backdrop still; with Save-Data only
+// its tiny preview loads. Both are read live.
 function faMotionPrefs() {
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const saveData = !!(navigator.connection && navigator.connection.saveData);
   return { reduce, saveData };
 }
-// a real phone, or the app installed to the home screen: no device frame
+// a phone, a narrow window or the installed app: the app fills the window
 function faIsBare() {
   const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
-  return mq('(display-mode: standalone)') || window.navigator.standalone === true || mq('(max-width: 620px) and (pointer: coarse)');
+  return mq('(display-mode: standalone)') || window.navigator.standalone === true || mq('(max-width: 620px)');
 }
-function faFrameScale() {
-  const s = Math.min(1, (window.innerHeight - 56) / FRAME_H, (window.innerWidth - 56) / FRAME_W);
-  return Math.max(0.5, Math.floor(s * 1000) / 1000);
-}
-
 // ?add=1: read once, then dropped from the address, so a reload does not open the sheet again
 function faWantsAdd() {
   try {
@@ -68,12 +54,9 @@ function App() {
   const [entered, setEntered] = useA(false);
   const scrollRef = useAR(null);
 
-  // On a real phone (or installed to home screen) drop the device bezel and
-  // fill the viewport natively — avoids a double status bar and a clipped nav.
-  // decided before the first render, so a phone never draws the frame first
-  // and then the app again without it (that moved the page and the largest paint)
+  // A phone gets the whole window; a larger one gets the app as a column in the scene.
+  // Decided before the first render, so nothing is drawn twice.
   const [bare, setBare] = useA(faIsBare);
-  const [frameScale, setFrameScale] = useA(faFrameScale);
   const [profile, setProfile] = useA(() => {
     faMigrateYearGoals(); faMigratePlan();
     // the demo starts its story at once (only into the workshop's own data)
@@ -124,7 +107,7 @@ function App() {
     setAddOpen(false);
     if (backToList.current) { backToList.current = false; setListOpen(true); } else giveBack();
   };
-  const openList = () => { sheetOpener.current = document.activeElement; setListOpen(true); };
+  const openList = (cat) => { sheetOpener.current = document.activeElement; setListOpen(typeof cat === 'string' ? cat : true); };
   const closeList = () => { setListOpen(false); giveBack(); };
   useAE(() => { saveFaExpenses(expenses); }, [expenses]);
   const saveExpense = (e) => {
@@ -220,7 +203,6 @@ function App() {
   useAE(() => {
     const check = () => {
       setBare(faIsBare());
-      setFrameScale(faFrameScale());
     };
     check();
     window.addEventListener('resize', check);
@@ -236,7 +218,17 @@ function App() {
     return () => clearTimeout(id);
   }, [screen]);
 
-  const go = (key) => { if (key !== screen) setScreen(key); };
+  // the tabs lie side by side in the scene: the new screen comes from its own side
+  const tabs = (FA_IN_WORKSHOP ? NAV_WORKSHOP : NAV).map(n => n.key);
+  const dir = useAR(0);
+  const place = useAR(0);
+  const go = (key) => {
+    if (key === screen) return;
+    dir.current = Math.sign(tabs.indexOf(key) - tabs.indexOf(screen));
+    setScreen(key);
+  };
+  if (tabs.includes(screen)) place.current = tabs.indexOf(screen) / (tabs.length - 1);
+  const wide = useFaWide();
 
   // ── onboarding / data-mode handlers ──
   const finishOnboarding = (p) => {
@@ -278,10 +270,6 @@ function App() {
 
   const isWizard = theme === 'kouzelnický';
   const still = prefs.reduce || prefs.saveData;
-  const motion = still ? 'off' : t.motion;
-  // the forest video loads only after onboarding and never in the still scene;
-  // the scene attribute follows what is shown (the video scene lightens the titles)
-  const scene = t.scene === 'video' && profile && !still ? 'video' : 'les';
   // apply editable 50/30/20 ratios onto the shared data model before render
   const targets = faSplitIncome(APP.income, ratios);
   APP.categories.forEach(c => { if (ratios[c.key] != null) { c.targetPct = ratios[c.key]; c.target = targets[c.key]; } });
@@ -297,21 +285,17 @@ function App() {
   // apply theme tweaks to the root
   const rootAttrs = {
     'data-theme': isWizard ? 'wizard' : 'forest',
-    'data-scene': isWizard ? 'video' : scene,
-    'data-depth': t.depth, 'data-card': t.card, 'data-accent': t.accent,
+    'data-card': t.card, 'data-accent': t.accent,
   };
 
   const Screen = { prehled: Prehled, plan: Plan, cile: Cile, tipy: Tipy, reflexe: Reflexe, vice: Vice, workshop: Workshop, lektor: WorkshopGuideScreen }[screen] || Prehled;
 
   const inner = (
     <div style={{ position: 'absolute', inset: 0 }}>
-      {isWizard
-        ? <WizardBackground motion={motion} />
-        : <ForestBackground motion={motion} videoSrc={scene === 'video' ? FOREST_VIDEO : null} />}
       {!profile && FA_IN_WORKSHOP ? (
         <WorkshopWelcome lang={lang} setLang={setLang} onStart={startWorkshop} />
       ) : !profile ? (
-        <Onboarding onFinish={finishOnboarding} defaultRatios={ratios} initialTheme={theme} lang={lang} setLang={setLang} />
+        <Onboarding onTheme={setTheme} onFinish={finishOnboarding} defaultRatios={ratios} initialTheme={theme} lang={lang} setLang={setLang} />
       ) : (
       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', zIndex: 1 }}
         {...(locked ? { inert: '', 'aria-hidden': 'true' } : {})}>
@@ -320,7 +304,7 @@ function App() {
         {/* scrollable content */}
         <main ref={scrollRef} className="fa-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
           <div className="fa-content">
-            <div key={screen + '|' + month + '|' + planVersion} className={'fa-stage' + (entered ? ' is-in' : '')}>
+            <div key={screen + '|' + month + '|' + planVersion} className={'fa-stage' + (entered ? ' is-in' : '')} data-dir={dir.current}>
               <Screen go={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} ratios={ratios} setRatios={setRatios} month={month} setMonth={setMonth} expenses={monthExpenses} deleteExpense={deleteExpense} allExpenses={expenses} onEditExpense={openEdit} onAllExpenses={openList} onToast={setToast} profile={profile} setProfile={setProfile} resetAll={resetAll} onDefaultPlan={applyDefaultPlan} onAdd={openAdd} endWorkshop={endWorkshop} />
             </div>
           </div>
@@ -345,25 +329,23 @@ function App() {
 
   return (
     <div className="fa-root" data-bare={bare ? 'true' : 'false'} {...rootAttrs}>
-      {bare
-        ? <div className="fa-bare">{inner}</div>
-        : (
-          <div style={{ width: FRAME_W * frameScale, height: FRAME_H * frameScale }}>
-            <div style={{ width: FRAME_W, transform: frameScale < 1 ? `scale(${frameScale})` : undefined, transformOrigin: '0 0' }}>
-              <IOSDevice dark={isWizard}>{inner}</IOSDevice>
-            </div>
-          </div>
-        )}
+      <SceneBackground wizard={isWizard} still={still || t.motion === 'off'} saveData={prefs.saveData} at={place.current} />
+      {/* on a wide window the month (or the goals) stands large beside the app */}
+      {wide && !locked && (
+        <div className="fa-stage3d" id="fa-stage3d">
+          {!profile ? <MoneyGlass wide parts={APP.categories.map(c => ({ key: c.key, name: L(c.name), accent: c.accent, share: c.targetPct, pct: c.targetPct, level: 1, note: '' }))} />
+            : !['prehled', 'plan', 'cile'].includes(screen) && <MoneyGlass wide parts={faMonthGlass()} onPick={k => (k === 'free' ? go('plan') : openList(k))} />}
+        </div>
+      )}
+      <div className={bare ? 'fa-bare' : 'fa-column'}>{inner}</div>
 
       <TweaksPanel>
         <TweakSection label={L('Téma')} />
         <TweakRadio label={L('Styl')} value={theme} options={['lesní', 'kouzelnický']} onChange={v => { setTheme(v); setTweak('theme', v); }} />
         <TweakSection label={L('Pozadí')} />
-        {!isWizard && <TweakRadio label={L('Scéna')} value={t.scene} options={['video', 'les']} onChange={v => setTweak('scene', v)} />}
-        <TweakRadio label={L('Pohyb')} value={t.motion} options={['off', 'barely', 'gentle', 'living']} onChange={v => setTweak('motion', v)} />
+        <TweakRadio label={L('Pohyb')} value={t.motion} options={['off', 'gentle']} onChange={v => setTweak('motion', v)} />
         <TweakSection label={L('Atmosféra')} />
         <TweakRadio label={L('Karty')} value={t.card} options={['soft', 'layered']} onChange={v => setTweak('card', v)} />
-        {!isWizard && <TweakRadio label={L('Hloubka')} value={t.depth} options={['cream', 'moss']} onChange={v => setTweak('depth', v)} />}
         {!isWizard && <TweakRadio label={L('Akcent')} value={t.accent} options={['classic', 'blossom', 'amber']} onChange={v => setTweak('accent', v)} />}
         <TweakSection label={L('Data (náhled)')} />
         <TweakButton label={L('Načíst ukázková data')} onClick={loadDemo} />
@@ -373,10 +355,21 @@ function App() {
   );
 }
 
-function BottomNav({ items, active, go }) {
+function BottomNav({ items, active, go, lang }) {
+  // one marker slides under the active tab, so the eye follows where the app went
+  const box = useAR(null);
+  const [mark, setMark] = useA(null);
+  React.useLayoutEffect(() => {
+    const put = () => { const el = box.current && box.current.querySelector('[data-on="true"] .fa-tab-ico'); setMark(el ? el.offsetLeft : null); };
+    put();
+    window.addEventListener('resize', put);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(put);
+    return () => window.removeEventListener('resize', put);
+  }, [active, lang]);
   return (
     <nav className="fa-nav" aria-label={L('Hlavní navigace')}>
-      <div className="fa-nav-inner">
+      <div className="fa-nav-inner" ref={box}>
+        {mark != null && <span className="fa-tab-mark" style={{ transform: `translateX(${mark}px)` }} />}
         {items.map(n => {
           const on = active === n.key;
           return (

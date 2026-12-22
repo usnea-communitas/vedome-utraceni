@@ -59,45 +59,33 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
   // nothing planned yet: the split chosen in onboarding goes in with one tap
   const offer = !!onDefaultPlan && allocated === 0 && incomeTotal > 0 && !(profile && profile.demo);
 
-  // dark labels on the light segments (honey, unallocated), white on the dark ones
-  const segs = cats.map(c => ({ value: catTotal(c.key), color: accentVar(c.accent), ink: c.accent === 'honey' }));
-  if (remaining > 0) segs.push({ value: remaining, color: 'var(--unalloc)', ink: true });
+  const share = v => Math.round(v / (incomeTotal || 1) * 100);
+  // the split as vessels poured full; what is not allocated yet stays an empty one
+  const glass = cats.map(c => ({ key: c.key, name: L(c.name), accent: c.accent, share: catTotal(c.key), pct: share(catTotal(c.key)), level: 1, note: kc(catTotal(c.key)) })).filter(p => p.share > 0);
+  if (remaining > 0) glass.push({ key: 'free', name: L('Volné'), share: remaining, pct: share(remaining), level: 0, note: kc(remaining) });
+  // no income yet: the chosen split, still empty
+  if (!glass.length) cats.forEach(c => glass.push({ key: c.key, name: L(c.name), accent: c.accent, share: c.targetPct, pct: c.targetPct, level: 0, note: kc(0) }));
 
   const setCatItems = (k, next) => change(p => ({ items: { ...p.items, [k]: next } }));
 
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Měsíční plán')} title={L('Plán')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
-      <p className="fa-plan-note">
-        {plan.from && !plan.own
-          ? Lf('Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál.', { m: faMonthInText(plan.from) })
-          : L('Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci.')}
-      </p>
-
+      <ScreenHeader title={L('Plán')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
       {/* ── Hero: the split graph is the priority ── */}
-      <Card pad={0} style={{ overflow: 'hidden', marginBottom: 18 }}>
-        <div style={{ position: 'relative', padding: '18px 18px 14px' }}>
-          <div className="fa-hero-glow" />
-          <div style={{ position: 'relative' }}>
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 }}>
-              <h2 className="fa-cardtitle" style={{ fontSize: 18, whiteSpace: 'nowrap' }}>{L('Co rozdělit')}</h2>
-              <span style={{ fontFamily: 'var(--title)', fontSize: 22, fontWeight: 600, color: 'var(--ink)' }}>{Math.round(allocated / (incomeTotal || 1) * 100)}&nbsp;%</span>
-            </div>
-            <PlanRibbon segments={segs} h={18} />
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', marginTop: 12 }}>
-              {cats.map(c => (
-                <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 2.5, background: accentVar(c.accent) }} />
-                  <span style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>{L(c.name)} {Math.round(catTotal(c.key) / (incomeTotal || 1) * 100)} %</span>
-                </div>
-              ))}
-              {remaining > 0 && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span style={{ width: 8, height: 8, borderRadius: 2.5, background: 'var(--unalloc)' }} />
-                  <span style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>{L('Volné')} {Math.round(remaining / (incomeTotal || 1) * 100)} %</span>
-                </div>
-              )}
-            </div>
+      <FaStageSlot>{wide => <MoneyGlass parts={glass} wide={wide} />}</FaStageSlot>
+      <Card pad={0} className="fa-slab fa-slab-hero" style={{ overflow: 'hidden', marginBottom: 14 }}>
+        <div style={{ padding: '16px 18px 14px' }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <h2 className="fa-cardtitle" style={{ fontSize: 20 }}>{L('Co rozdělit')}</h2>
+            <span style={{ fontFamily: 'var(--title)', fontSize: 24, fontWeight: 600, color: 'var(--ink)' }}>{share(allocated)}&nbsp;%</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 14px', marginTop: 10 }}>
+            {[...cats.map(c => ({ key: c.key, name: L(c.name), color: accentVar(c.accent), pct: share(catTotal(c.key)) })), ...(remaining > 0 ? [{ key: 'free', name: L('Volné'), color: 'var(--unalloc)', pct: share(remaining) }] : [])].map(p => (
+              <div key={p.key} style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span style={{ width: 9, height: 9, borderRadius: 3, background: p.color }} />
+                <span style={{ fontFamily: 'var(--sans)', fontSize: 12, color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>{p.name} {p.pct} %</span>
+              </div>
+            ))}
           </div>
         </div>
 
@@ -106,7 +94,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
           <span style={{ flex: '1 1 170px', display: 'flex', alignItems: 'center', gap: 9 }}>
             <Icon name={remaining < 0 ? 'alert' : remaining === 0 ? 'check' : 'leaf'} size={16} stroke={1.8} color={remaining < 0 ? 'var(--clay)' : remaining === 0 ? 'var(--moss-deep)' : 'var(--honey-deep)'} />
             <span style={{ fontFamily: 'var(--sans)', fontSize: 12.5, fontWeight: 500, color: remaining < 0 ? 'var(--clay)' : remaining === 0 ? 'var(--moss-deep)' : 'var(--honey-deep)' }}>
-              {remaining < 0 ? Lf('Překročeno o {v}', { v: kc(-remaining) }) : remaining === 0 ? L('Vše rozděleno — krásně vyvážené.') : Lf('Ještě zbývá rozdělit {v}.', { v: kc(remaining) })}
+              {remaining < 0 ? Lf('Překročeno o {v}', { v: kc(-remaining) }) : remaining === 0 ? !incomeTotal ? L('Nejdřív doplň příjem měsíce.') : L('Vše rozděleno — krásně vyvážené.') : Lf('Ještě zbývá rozdělit {v}.', { v: kc(remaining) })}
             </span>
           </span>
           {offer && (
@@ -130,6 +118,12 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
           </div>
         )}
       </Card>
+
+      <p className="fa-plan-note">
+        {plan.from && !plan.own
+          ? Lf('Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál.', { m: faMonthInText(plan.from) })
+          : L('Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci.')}
+      </p>
 
       {/* ── Categories ── */}
       <SectionLabel>{L('Rozděl podle 50 / 30 / 20')}</SectionLabel>
@@ -197,29 +191,6 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
       </div>
 
       <button className="fa-cta fa-cta-solid" style={{ marginTop: 18 }} onClick={() => go('prehled')}>{L('Uložit plán')}</button>
-    </div>
-  );
-}
-
-// ── stacked allocation ribbon — shows % inside segments wide enough ──
-function PlanRibbon({ segments, h = 16 }) {
-  const total = segments.reduce((s, x) => s + x.value, 0) || 1;
-  return (
-    <div style={{ display: 'flex', gap: 3, height: h, borderRadius: 999, overflow: 'hidden', background: 'var(--bar-track)' }}>
-      {segments.map((s, i) => {
-        const pct = Math.round(s.value / total * 100);
-        return (
-          <div key={i} style={{
-            flex: Math.max(s.value, 0.0001), background: s.color, borderRadius: 999,
-            transition: 'flex .6s cubic-bezier(.2,.8,.2,1)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center', minWidth: 0, overflow: 'hidden',
-          }}>
-            {pct >= 14 && (
-              <span style={{ fontFamily: 'var(--sans)', fontSize: 9.5, fontWeight: 700, color: s.ink ? 'var(--ink)' : '#fff', whiteSpace: 'nowrap' }}>{pct} %</span>
-            )}
-          </div>
-        );
-      })}
     </div>
   );
 }
@@ -350,4 +321,4 @@ function PlanAmount({ value, label, onChange }) {
   );
 }
 
-Object.assign(window, { Plan, PlanRibbon, StructureBar, ItemEditor });
+Object.assign(window, { Plan, StructureBar, ItemEditor });

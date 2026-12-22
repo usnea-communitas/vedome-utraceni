@@ -267,7 +267,7 @@ for (const lang of ['en', 'cs']) {
     assert.ok((await card.innerText()).includes(T.onPlan));
     assert.equal(await page.locator('.fa-toast span').innerText(), T.toast);
     const overview = await page.locator('.fa-screen').innerText();
-    for (const n of [16166, 9700, 6467]) assert.ok(overview.includes(`${money(lang, n)} ${lang === 'cs' ? 'z' : 'of'} ${money(lang, n)}`), `${money(lang, n)} planned`);
+    for (const n of [16166, 9700, 6467]) assert.ok(overview.includes(`${money(lang, 0)} ${lang === 'cs' ? 'z' : 'of'} ${money(lang, n)}`), `${money(lang, n)} planned`);
     assert.deepEqual(await overflowing(page), []);
 
     // Undo leaves the plan empty again and brings the offer back
@@ -450,15 +450,14 @@ test('the overview legend stays inside its card from 360 to 430 px', async () =>
 // The welcome screen is drawn before the costly part of the backdrop (its blurred light
 // and grain join once the page has loaded), and its heading has a font of its own, so
 // the whole serif family arrives with the first step that shows more of it.
-test('the welcome screen comes first: blurred backdrop after the load, the serif family with the income step', async () => {
+test('the welcome screen comes first: the picture of the wood fades in behind it, the serif family with the income step', async () => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const fonts = [];
   page.on('request', r => { if (r.url().includes('/fonts/')) fonts.push(r.url().split('/fonts/')[1]); });
   await page.goto(base);
   await page.locator('.fa-onb-h').waitFor();
-  assert.equal(await page.locator('.fa-ambient-in').count(), 0);
-  await page.waitForFunction(() => document.querySelectorAll('.fa-ambient-in').length >= 3, null, { timeout: 5000 });
+  await page.waitForFunction(() => document.querySelector('.fa-scene-img[data-ready="true"]'), null, { timeout: 5000 });
   assert.deepEqual(fonts.filter(f => f.startsWith('newsreader')), ['newsreader-heading-latin.woff2']);
 
   const next = page.locator('.fa-onb .fa-cta');

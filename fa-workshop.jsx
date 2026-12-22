@@ -220,7 +220,7 @@ function Workshop({ go, profile, onAdd, endWorkshop }) {
   };
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Vědomé utrácení')} title={L('Workshop')} />
+      <ScreenHeader title={L('Workshop')} />
 
       <Card style={{ marginBottom: 22 }}>
         <div className="fa-ws-head">
@@ -321,7 +321,7 @@ function WorkshopGuide({ inCard, onBack }) {
       </button>
       {inCard
         ? <h1 className="fa-onb-h">{L('Pro lektora')}</h1>
-        : <ScreenHeader eyebrow={L('Workshop')} title={L('Pro lektora')} />}
+        : <ScreenHeader title={L('Pro lektora')} />}
 
       <GuidePart inCard={inCard}>
         <h2 className="fa-ws-h2">{L('Jak začít')}</h2>

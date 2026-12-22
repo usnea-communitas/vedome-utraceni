@@ -29,36 +29,35 @@ function Cile({ go, month, setMonth, ratios, profile, onToast }) {
     if (amount > 0) try { window.dispatchEvent(new CustomEvent('fa-goal-deposit', { detail: { id } })); } catch (e) {}
   };
   const deposits = real ? loadFaDeposits() : [];
+  // a tap on a tree opens its card and brings it into view
+  const toGoal = (g) => {
+    const id = g.id || g.name;
+    if (real) setOpenId(id);
+    setTimeout(() => { const el = document.querySelector('[data-goal="' + id + '"]'); if (el) { el.scrollIntoView({ block: 'center', behavior: faStill() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } }, 30);
+  };
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Rezervy a cíle')} title={L('Cíle')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
+      <ScreenHeader title={L('Cíle')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
 
+      <FaStageSlot>{wide => <GoalForest goals={r.goals} wide={wide} height={empty ? 1.7 : 2.6} onPick={toGoal} />}</FaStageSlot>
       {empty ? (
-      <Card pad={0} style={{ overflow: 'hidden', marginBottom: 20 }}>
-        <div style={{ position: 'relative', padding: '26px 22px 24px', textAlign: 'center' }}>
-          <div className="fa-hero-glow" />
-          <div style={{ position: 'relative' }}>
-            <GoalTree goals={[]} size={150} />
-            <h2 className="fa-cardtitle" style={{ marginTop: 8 }}>{L('Zasaď svůj první cíl')}</h2>
-            <p style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--ink-soft)', margin: '8px auto 0', maxWidth: 250, lineHeight: 1.5 }}>{L('Každý cíl je větev tvého stromu. S každou naspořenou korunou poroste.')}</p>
-            {real && !adding && (
-              <button className="fa-cta fa-cta-solid" style={{ marginTop: 16 }} onClick={() => setAdding(true)}>
-                {L('Přidat cíl')} <Icon name="chevron" size={16} stroke={2} />
-              </button>
-            )}
-          </div>
+      <Card pad={0} className="fa-slab fa-slab-hero" style={{ overflow: 'hidden', marginBottom: 20 }}>
+        <div style={{ padding: '22px 22px 24px', textAlign: 'center' }}>
+          <h2 className="fa-cardtitle">{L('Zasaď svůj první cíl')}</h2>
+          <p style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--ink-soft)', margin: '8px auto 0', maxWidth: 260, lineHeight: 1.5 }}>{L('Každý cíl je strom. Poroste s každou naspořenou korunou, až dosáhne vrcholu své tyče.')}</p>
+          {real && !adding && (
+            <button className="fa-cta fa-cta-solid" style={{ marginTop: 16 }} onClick={() => setAdding(true)}>
+              {L('Přidat cíl')} <Icon name="chevron" size={16} stroke={2} />
+            </button>
+          )}
         </div>
       </Card>
       ) : (
-      <Card pad={0} style={{ overflow: 'hidden', marginBottom: 20 }}>
-        <div style={{ position: 'relative', padding: '22px 20px 20px', textAlign: 'center' }}>
-          <div className="fa-hero-glow" />
-          <div style={{ position: 'relative' }}>
-            <GoalTree goals={r.goals} size={232} />
-            <div style={{ fontFamily: 'var(--title)', fontSize: 40, color: 'var(--ink)', fontWeight: 600, lineHeight: 1, marginTop: 6 }}>{fmt(r.total)}<span style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 600, color: 'var(--ink-soft)' }}> Kč</span></div>
-            <div style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--ink-soft)', marginTop: 6 }}>{Lf('z cíle {v}', { v: kc(r.goalTotal) })}</div>
-            <div style={{ marginTop: 15 }}><Bar pct={totalPct} color="var(--brand)" h={11} /></div>
-          </div>
+      <Card pad={0} className="fa-slab fa-slab-hero" style={{ overflow: 'hidden', marginBottom: 20 }}>
+        <div style={{ padding: '14px 20px 18px', textAlign: 'center' }}>
+          <div style={{ fontFamily: 'var(--title)', fontSize: 40, color: 'var(--ink)', fontWeight: 600, lineHeight: 1 }}>{fmt(r.total)}<span style={{ fontFamily: 'var(--serif)', fontSize: 22, fontWeight: 600, color: 'var(--ink-soft)' }}> Kč</span></div>
+          <div style={{ fontFamily: 'var(--sans)', fontSize: 13, color: 'var(--ink-soft)', margin: '6px 0 14px' }}>{Lf('z cíle {v}', { v: kc(r.goalTotal) })}</div>
+          <Bar pct={totalPct} color="var(--brand)" h={11} />
         </div>
         <div style={{ height: 1, margin: '0 20px', background: 'linear-gradient(90deg, transparent, var(--card-line) 18%, var(--card-line) 82%, transparent)' }} />
         <div style={{ display: 'flex', padding: '14px 8px' }}>
@@ -162,12 +161,12 @@ function GoalCard({ g, i, real, open, pace, onToggle, onDeposit, onEdit, onDelet
   };
   return (
     <Card pad={16}>
-      <div className="fa-goal-head" role={real ? 'button' : undefined} tabIndex={real ? 0 : undefined} aria-expanded={real ? !!open : undefined}
+      <div className="fa-goal-head" data-goal={g.id || g.name} role={real ? 'button' : undefined} tabIndex={real ? 0 : undefined} aria-expanded={real ? !!open : undefined}
         onClick={real ? onToggle : undefined}
         onKeyDown={real ? (e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onToggle(); } }) : undefined}
         style={{ cursor: real ? 'pointer' : 'default' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-        <PlantStage pct={pct} accent={g.accent} icon={g.icon} />
+        <GoalSprout g={g} />
         <div style={{ flex: 1, minWidth: 0 }}>
           <h3 style={{ fontFamily: 'var(--serif)', fontSize: 18, color: 'var(--ink)', fontWeight: 500, margin: 0 }}>{faDataLabel(g.name)}</h3>
           <div style={{ fontFamily: 'var(--sans)', fontSize: 12, color: 'var(--ink-soft)', marginTop: 2 }}>{Lf('{a} z {b}', { a: kc(g.saved), b: kc(g.target) })}</div>
@@ -230,53 +229,6 @@ function HeroStat({ label, value, accent }) {
   );
 }
 
-// little plant in a soft pot — stage grows with progress
-function PlantStage({ pct, accent, icon }) {
-  return (
-    <div style={{
-      width: 46, height: 46, borderRadius: '38%', flexShrink: 0, position: 'relative', overflow: 'hidden',
-      display: 'flex', alignItems: 'flex-end', justifyContent: 'center',
-      background: accentSoft(accent),
-      boxShadow: 'inset 0 0 0 1px color-mix(in oklab, ' + accentVar(accent) + ', transparent 80%)',
-    }}>
-      <div style={{
-        position: 'absolute', left: 0, right: 0, bottom: 0,
-        height: `${30 + pct * 0.5}%`,
-        background: 'color-mix(in oklab, ' + accentVar(accent) + ', transparent 80%)',
-        transition: 'height 1s cubic-bezier(.2,.8,.2,1)',
-      }} />
-      <div style={{ position: 'relative', marginBottom: 6 }}>
-        <Icon name={icon} size={24} stroke={1.7} color={accentVar(accent)} />
-      </div>
-    </div>
-  );
-}
-
-// big centerpiece: stylised growing tree (rings) for the reserves hero
-function GrowthScene({ pct }) {
-  const rings = [
-    { r: 46, c: 'var(--grow-ring-outer)' },
-    { r: 34, c: 'var(--grow-ring-mid)' },
-    { r: 22, c: 'var(--grow-ring-in)' },
-  ];
-  const show = Math.ceil(pct / 100 * rings.length) || 1;
-  return (
-    <div style={{ width: 116, height: 116, margin: '0 auto', position: 'relative' }}>
-      <svg width="116" height="116" viewBox="0 0 116 116">
-        {rings.map((ring, i) => (
-          <circle key={i} cx="58" cy="58" r={ring.r} fill="none" stroke={ring.c}
-            strokeWidth={i === rings.length - 1 ? 0 : 8}
-            opacity={i < show ? 1 : 0.25}
-            style={{ transition: `opacity .8s ease ${i*0.15}s` }} />
-        ))}
-      </svg>
-      <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name="sprout" size={46} stroke={1.5} color="var(--grow-mark)" />
-      </div>
-    </div>
-  );
-}
-
 // ════════════════════════════════════════════════════════════════════
 // PLÁN lives in fa-plan.jsx (interactive: expandable income + categories,
 // add/delete items, recurring, descriptions, structure graphics).
@@ -295,7 +247,7 @@ const CAT_EXPLAIN = {
 function Tipy() {
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Laskavé rady')} title={L('Tipy')} />
+      <ScreenHeader title={L('Tipy')} />
       <div style={{ marginTop: 8 }}>
         <SectionLabel>{faLabel(L('Síla složeného úročení'), L('Kouzlo složeného úročení'))}</SectionLabel>
         <div className="fa-invest-note" style={{ marginTop: 0, marginBottom: 12 }}>
@@ -494,7 +446,7 @@ function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
   const pct = Math.round(score / maxScore * 100);
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Konec měsíce')} title={L('Reflexe')} right={<MonthPill month={mKey} setMonth={setMonth} ratios={ratios} go={go} />} />
+      <ScreenHeader title={L('Reflexe')} right={<MonthPill month={mKey} setMonth={setMonth} ratios={ratios} go={go} />} />
       <p className="fa-lede">{L('Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi.')}</p>
 
       {/* the month in numbers, the same card as on the Overview */}
@@ -537,7 +489,6 @@ function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
           ) : (
             <div>
               <div style={{ position: 'relative', padding: '24px 20px 20px', textAlign: 'center' }}>
-                <div className="fa-hero-glow" />
                 <div style={{ position: 'relative' }}>
                   <Donut segments={reflexSegments(score, maxScore)} size={132} thickness={16}
                     centerTop={L('Hodnocení')} centerMain={pct + '\u00A0%'} centerSub={L(band.label)} />
@@ -648,7 +599,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
   ]);
   return (
     <div className="fa-screen">
-      <ScreenHeader eyebrow={L('Nastavení')} title={L('Více')} />
+      <ScreenHeader title={L('Více')} />
       <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
         {groups.map((grp, gi) => (
           <div key={gi}>
@@ -831,4 +782,4 @@ function RatioEditor({ ratios, setRatios }) {
   );
 }
 
-Object.assign(window, { Cile, Tipy, Reflexe, Vice, RatioEditor, PlantStage, GrowthScene, AddGoalForm, GoalCard, DangerRow, DataRow });
+Object.assign(window, { Cile, Tipy, Reflexe, Vice, RatioEditor, AddGoalForm, GoalCard, DangerRow, DataRow });
