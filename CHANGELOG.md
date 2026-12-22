@@ -15,6 +15,7 @@ New:
 Changed:
 
 - The jars are drawn with smooth edges on every screen. On some phones the finished picture had jagged edges, cloudy empty glass and a base that looked cut off.
+- The goal trees stand on the same rounded shelf, without the slanted, hard-cut one.
 - Without 3D, the flat jars have the same shape, faces and hats.
 - A narrow vessel shows its share with the percent sign.
 - The welcome screen on a phone introduces the three jars.

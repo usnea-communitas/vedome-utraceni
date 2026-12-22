@@ -125,7 +125,7 @@ function useTrees(goals, opts) {
   const canvas = React.useRef(null), view = React.useRef(null);
   const state = useFa3D(), still = faStill(), theme = faLabel('forest', 'wizard');
   const list = goals.map(g => ({ id: g.id || 1, accent: g.accent, fill: faGoalFill(g) }));
-  const sync = () => { if (view.current) view.current.set({ goals: list, pal: FA_TREE_LIGHT[theme], slab: FA_SLAB[theme], ...opts.set }); };
+  const sync = () => { if (view.current) view.current.set({ goals: list, pal: FA_TREE_LIGHT[theme], ...opts.set }); };
   React.useEffect(() => {
     if (state !== 'ready') return undefined;
     view.current = faTreesView(canvas.current, still, opts.mini); sync();
@@ -147,7 +147,7 @@ function GoalForest({ goals, height = 2.6, wide, onPick }) {
   const w = Math.min(1.25, 3.5 / planted.length);
   return (
     <div className="fa-glass" data-wide={wide ? 'true' : 'false'}>
-      <div className="fa-glass-view" style={{ aspectRatio: '4 / ' + height }}>
+      <div className="fa-glass-view fa-forest" style={{ aspectRatio: '4 / ' + height, ['--shelf']: 0.46 / height * 100 + '%' }}>
         <canvas ref={canvas} aria-hidden="true" />
         {onPick && shown.map((g, i) => (
           <button key={g.id || g.name} type="button" className="fa-glass-btn" style={{ left: (at[i].x - w / 2 + 2) / 4 * 100 + '%', width: w / 4 * 100 + '%' }}

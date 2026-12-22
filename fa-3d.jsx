@@ -162,7 +162,7 @@ void main(){
 const FA_TREE_FS = `#version 300 es
 precision highp float; precision highp sampler2DShadow;
 in vec3 vN; in vec3 vP; in vec4 vL; in vec4 vS; flat in float vTint; out vec4 O;
-uniform vec3 uCol,uCol2; uniform vec3 uSun,uSky,uGnd; uniform vec4 uG; uniform float uWiz,uDim; uniform highp int uKind; uniform sampler2DShadow uSh; uniform vec4 uSlab; // half width, front, back, radius
+uniform vec3 uCol,uCol2; uniform vec3 uSun,uSky,uGnd; uniform vec4 uG; uniform float uWiz,uDim; uniform highp int uKind; uniform sampler2DShadow uSh;
 float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
 float noise(vec2 x){ vec2 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y); }
 float shadow(float b){ vec3 s=vS.xyz/vS.w*.5+.5; if(s.x<0.||s.x>1.||s.y<0.||s.y>1.) return 1.; float r=0.; for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++) r+=texture(uSh,vec3(s.xy+vec2(x,y)*.0011,s.z-b)); return r/9.; }
@@ -177,13 +177,11 @@ void main(){
     c=base*(uSun*li*(.25+.75*sh)+uSky*(.55+.45*n.y)*ao+uGnd*(.5-.5*n.y)); c+=base*uCol2*uSun*tr*sh*1.3; c+=uSun*.035*pow(max(dot(n,normalize(L+V)),0.),18.)*sh; c*=1.-.1*mid;
     if(uWiz>.5) c+=base*base*(.55+1.6*step(.9,fract(vTint*5.9)));
   } else if(uKind==0){ float r=noise(vec2(atan(n.z,n.x)*4.,vP.y*22.))*.5+noise(vP.xy*46.)*.5; c=uCol*(.62+.7*r); float sh=shadow(.004); c*=uSun*max(dot(n,L)*.8+.2,0.)*(.25+.75*sh)+uSky*(.5+.5*n.y)+uGnd*.6; }
-  else if(uKind==2){ // the slab: the card's own upper face
-    vec2 q=vec2(abs(vP.x)-uSlab.x+uSlab.w,-(vP.z-uSlab.z)+uSlab.w); float e=length(max(q,0.))+min(max(q.x,q.y),0.)-uSlab.w; a=smoothstep(.006,-.006,e*.4); if(a<=0.) discard; c=uCol*(.52+.48*shadow(.002)); }
   else if(uKind==3){ // moss
     float m=noise(vP.xz*16.)*.5+noise(vP.xz*41.)*.3+noise(vP.xz*90.)*.2; c=mix(uCol,uCol2,m); float sh=shadow(.004); c*=uSun*max(dot(n,L)*.8+.2,0.)*(.2+.8*sh)+uSky*(.5+.5*n.y); c*=.55+.9*smoothstep(.0,.09,vP.y); }
   else { float sh=shadow(.004); c=uCol*(uSun*max(dot(n,L)*.7+.3,0.)*(.3+.7*sh)+uSky)+uSun*.5*pow(max(dot(n,normalize(L+V)),0.),40.)*uG.w; }
   c=mix(c,vec3(dot(c,vec3(.33))),uDim*.35)*(1.-uDim*.25);
-  if(uKind!=2){ vec3 h=max(c-.7,0.); c=min(c,.7)+.3*(1.-exp(-h*2.)); }
+  { vec3 h=max(c-.7,0.); c=min(c,.7)+.3*(1.-exp(-h*2.)); }
   O=vec4(pow(c,vec3(1./2.2))*a,a); }`;
 
 const FA_DEPTH_FS = `#version 300 es
@@ -571,7 +569,7 @@ function faTreeBuffers(name) {
   return (FA3D.trees[name] = { wood, leaf, count: t.idx.length, leaves: t.leaves.length / 15, parts: t.parts });
 }
 
-// the bed of moss, the card's upper face, the stake: one buffer, drawn in ranges
+// the bed of moss and the stake: one buffer, drawn in ranges
 function faGround() {
   const R = faRandom(5), wood = [], idx = [], leaves = [], parts = {};
   const NX = 90, NZ = 22, hx = 1.9, z0 = -0.62, z1 = 0.40;
@@ -587,9 +585,7 @@ function faGround() {
   }
   for (let j = 0; j < NZ; j++) for (let i = 0; i < NX; i++) { const a = j * (NX + 1) + i; idx.push(a, a + NX + 1, a + 1, a + 1, a + NX + 1, a + NX + 2); }
   parts.moss = [0, idx.length];
-  let v = wood.length / 10, o = idx.length;
-  [[-2.1, -0.7], [2.1, -0.7], [-2.1, 0.62], [2.1, 0.62]].forEach(([x, z]) => wood.push(x, 0, z, 0, 1, 0, 0, 0, 0, -1));
-  idx.push(v, v + 2, v + 1, v + 1, v + 2, v + 3); parts.slab = [o, 6];
+  let v, o;
   // stake: a lath 1 high with a knob on top; the notches stand at quarters
   v = wood.length / 10; o = idx.length;
   const ring = (y, r) => { for (let s = 0; s < 8; s++) { const a = s / 8 * Math.PI * 2; wood.push(Math.cos(a) * r, y, Math.sin(a) * r, Math.cos(a), 0.15, Math.sin(a), 0, 0, 0, -1); } };
@@ -615,7 +611,7 @@ function faTreePlaces(n, size) {
 function faTreesView(canvas, still, mini) {
   const view = {
     // alone in its small frame a tree has no stake to be read against, so a new one starts as a sapling
-    canvas, still, mini, goals: [], pal: null, slab: '#fbf7ee', time: 2, wind: still ? 0 : 1, calm: 0, height: 2.6, world: 4, sel: null, zoom: mini ? 1.35 : 1,
+    canvas, still, mini, goals: [], pal: null, time: 2, wind: still ? 0 : 1, calm: 0, height: 2.6, world: 4, sel: null, zoom: mini ? 1.35 : 1,
     set(p) {
       Object.assign(view, p);
       view.goals.forEach(g => {
@@ -675,12 +671,12 @@ function faTreesView(canvas, still, mini) {
       const u = FA3D.u.tree;
       gl.useProgram(FA3D.prog.tree); gl.uniformMatrix4fv(u.uM, false, M);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, FA3D.shadow.tex); gl.uniform1i(u.uSh, 1);
-      gl.uniform3fv(u.uSun, P.sun); gl.uniform3fv(u.uSky, P.sky); gl.uniform3fv(u.uGnd, P.gnd); gl.uniform1f(u.uWiz, P.wiz); gl.uniform4f(u.uSlab, 2, 0.62, -0.65, 0.26);
+      gl.uniform3fv(u.uSun, P.sun); gl.uniform3fv(u.uSky, P.sky); gl.uniform3fv(u.uGnd, P.gnd); gl.uniform1f(u.uWiz, P.wiz);
       if (!mini) {
         gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         gl.uniform2f(u.uRot, 1, 0); gl.uniform1f(u.uDim, 0); gl.uniform4f(u.uT, 0, 0, 0, 1); gl.uniform4f(u.uG, 1, 0, 0, 0); gl.uniform1f(u.uTime, view.time);
         gl.uniformMatrix4fv(u.uLM, false, LM);
-        gl.bindVertexArray(ground.wood); gl.uniform1i(u.uKind, 2); gl.uniform3fv(u.uCol, faLin(view.slab)); gl.drawElements(gl.TRIANGLES, 6, gl.UNSIGNED_SHORT, parts.slab[0] * 2);
+        gl.bindVertexArray(ground.wood);
         gl.disable(gl.BLEND);
         gl.uniform1i(u.uKind, 3); gl.uniform3fv(u.uCol, faLin(P.moss0)); gl.uniform3fv(u.uCol2, faLin(P.moss1)); gl.drawElements(gl.TRIANGLES, parts.moss[1], gl.UNSIGNED_SHORT, 0);
         gl.uniform4f(u.uG, 1, 0, 0, 1); gl.bindVertexArray(ground.leaf); gl.uniform1i(u.uKind, 1); gl.uniform3fv(u.uCol, faLin(P.moss1)); gl.uniform3fv(u.uCol2, faLin(P.moss2)); gl.drawElementsInstanced(gl.TRIANGLES, 24, gl.UNSIGNED_SHORT, 0, ground.leaves);
