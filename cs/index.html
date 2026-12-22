@@ -138,6 +138,9 @@
   /* goal tree */
   --tree-bark: #7A5E36; --tree-ground: #B9A77E;
 
+  /* the year in rings: light wood, late wood, bark */
+  --wood-a: #F0DFBB; --wood-b: #DDBF8C; --wood-line: #A27A45; --wood-bark: #5F4528;
+
   /* brand accent (re-tintable via Tweaks) */
   --brand: #567049; --brand-soft: var(--moss-soft);  /* moss, brand, honey-deep and clay text ≥ 4.5:1 on card */
 
@@ -168,6 +171,7 @@
   --display: 'Cormorant Garamond', Georgia, serif;
   --title: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
   --onb-heading: var(--serif);
+  --wood-a: #E6C68A; --wood-b: #B98B4F; --wood-line: #6E4A22; --wood-bark: #35240F;
 
   /* aged-parchment surfaces (kept light so finance stays readable) */
   --cream: #ECE0C4;
@@ -678,6 +682,14 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 }
 .fa-step button:active { transform: scale(.9); background: var(--brand-soft); }
 /* reflexe quiz options */
+.fa-quiz h2 { margin: 0; }
+.fa-quiz-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 14px 16px; border: 0; background: none; text-align: left; cursor: pointer; color: var(--ink); border-radius: 26px; -webkit-tap-highlight-color: transparent; }
+.fa-quiz-head:focus-visible { outline: 2px solid var(--brand); outline-offset: -3px; }
+.fa-quiz-head > span { flex: 1; min-width: 0; font-family: var(--serif); font-size: 17.5px; font-weight: 500; line-height: 1.3; }
+.fa-quiz-head em { display: block; margin-top: 3px; font-family: var(--sans); font-size: 13px; font-style: normal; line-height: 1.4; color: var(--ink-soft); }
+.fa-quiz-opts { display: flex; flex-direction: column; gap: 8px; padding: 0 16px 16px; }
+.fa-quiz-count { margin: 0; padding: 15px 18px; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.fa-quiz-count strong { font-family: var(--serif); font-size: 20px; font-weight: 500; color: var(--ink); margin-right: 6px; }
 .fa-quiz-opt {
   display: flex; align-items: center; gap: 11px; width: 100%; text-align: left;
   padding: 11px 13px; border-radius: 14px; cursor: pointer;
@@ -746,7 +758,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-inflation-note p { margin: 0; font-family: var(--sans); font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
 .fa-inflation-note .fa-src { margin-top: 6px; font-size: 11.5px; }
 .fa-today-tag { font-weight: 600; }
-@media (prefers-reduced-motion: reduce) { .fa-switch, .fa-switch-knob { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .fa-ring[data-new="true"] { animation: none; } .fa-switch, .fa-switch-knob { transition: none; } }
 
 /* mood selector */
 .fa-mood {
@@ -800,7 +812,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   padding: 7px 11px; border-radius: 999px; transition: all .2s;
 }
 .fa-onb-chip[data-on="true"] { background: var(--brand-soft); color: var(--ink); border-color: transparent; }
-.fa-onb-dots { display: flex; gap: 6px; justify-content: center; margin-bottom: 14px; }
+.fa-onb-dots { display: flex; align-items: center; gap: 6px; justify-content: center; min-height: 20px; margin-bottom: 20px; }
 .fa-onb-dots span { width: 6px; height: 6px; border-radius: 999px; background: var(--bar-track); transition: all .3s; }
 .fa-onb-dots span[data-on="true"] { width: 18px; background: var(--brand); }
 .fa-onb-back {
@@ -1025,6 +1037,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   -webkit-tap-highlight-color: transparent;
 }
 .fa-fab:active { transform: scale(.9); }
+.fa-fab[data-away="true"]:not(:focus-visible) { transform: translateY(150px); pointer-events: none; }
 .fa-root[data-bare="true"] .fa-fab { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 .fa-root[data-theme="wizard"] .fa-fab {
   background: linear-gradient(180deg, #E9CF7E, #C9A23E); color: #2C2412;
@@ -1066,8 +1079,9 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   box-sizing: border-box;
 }
 .fa-field:focus { border-color: var(--brand); }
-.fa-date-row { display: flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
-.fa-date-row .fa-date { flex: 1; min-width: 0; padding: 9px 12px; font-size: 14px; }
+.fa-date-row { display: flex; align-items: center; gap: 7px; font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+.fa-date-row { margin-bottom: 12px; }
+.fa-date-row .fa-date { flex: 1; min-width: 0; margin: 0; padding: 9px 12px; font-size: 14px; }
 .fa-catpick { display: flex; gap: 8px; }
 .fa-catpick button {
   flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px;
@@ -1153,14 +1167,103 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   font-family: var(--sans); font-size: 12px; color: var(--ink-soft); background: var(--cream);
 }
 
+/* ── the turn of the month: the invitation, the letter, closing, the rings ── */
+.fa-turn { display: flex; align-items: flex-start; gap: 14px; margin-bottom: 18px; }
+.fa-turn > div { flex: 1; min-width: 0; }
+.fa-turn p { margin: 5px 0 12px; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); text-wrap: pretty; }
+.fa-ringmark { width: 54px; height: 54px; flex-shrink: 0; fill: none; stroke: var(--wood-line); stroke-width: 1.6; }
+.fa-ringmark [data-bark="true"] { fill: var(--wood-a); stroke: var(--wood-bark); stroke-width: 3.4; }
+.fa-letter {
+  position: relative; margin: 12px 6px 22px; padding: 16px 44px 16px 20px; border-radius: 3px;
+  background: linear-gradient(176deg, #FFFDF5, #F6EFDC); color: #3A3524; box-shadow: 0 10px 24px rgba(20,26,10,.28), 0 1px 0 rgba(255,255,255,.7) inset;
+  transform: rotate(-.7deg);
+}
+.fa-letter figcaption { font-family: var(--sans); font-size: 12px; font-weight: 600; color: #6B6142; }
+.fa-letter blockquote { margin: 5px 0 0; font-family: var(--serif); font-size: 18.5px; font-style: italic; line-height: 1.42; overflow-wrap: anywhere; text-wrap: pretty; }
+.fa-letter-sign { display: block; margin-top: 4px; font-family: var(--serif); font-size: 15px; text-align: right; color: #6B6142; }
+.fa-letter-x { position: absolute; top: 4px; right: 4px; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center; border: 0; background: none; color: #6B6142; cursor: pointer; border-radius: 50%; }
+.fa-close-h { display: block; margin: 0 0 9px; font-family: var(--display); font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.fa-close textarea { width: 100%; box-sizing: border-box; resize: vertical; font-family: var(--serif); font-size: 17px; line-height: 1.4; }
+.fa-close-sub { margin: 7px 2px 0; font-family: var(--sans); font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); }
+.fa-close-rest { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--card-line); }
+.fa-close-send { display: flex; gap: 8px; margin-top: 10px; }
+.fa-close-send .fa-input { flex: 1; min-width: 0; }
+.fa-close > .fa-cta { margin-top: 18px; }
+.fa-close-done { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--card-line); }
+.fa-close-done p { margin: 0; font-family: var(--sans); font-size: 13.5px; font-weight: 600; color: var(--moss-deep); }
+.fa-close-done svg { vertical-align: -3px; }
+.fa-facts { list-style: none; margin: 10px 0 0; padding: 0; }
+.fa-facts li { padding: 9px 0; font-family: var(--sans); font-size: 14px; line-height: 1.5; color: var(--ink); text-wrap: pretty; }
+.fa-facts li + li { border-top: 1px solid var(--card-line); }
+.fa-facts li:last-child { padding-bottom: 0; }
+.fa-rings { display: block; width: min(100%, 300px); margin: 14px auto 14px; overflow: visible; filter: drop-shadow(0 8px 12px rgba(40,30,10,.25)); }
+.fa-bark { fill: var(--wood-bark); stroke: color-mix(in srgb, var(--wood-bark), #000 25%); stroke-width: .8; }
+.fa-ring { cursor: pointer; }
+.fa-ring path { fill: none; }
+.fa-ring-late { stroke: var(--wood-line); stroke-width: .9; }
+.fa-ring[data-on="true"] .fa-ring-late { stroke-width: 1.9; stroke: var(--wood-bark); }
+.fa-ring-grain { stroke: var(--wood-line); stroke-width: .3; opacity: .55; }
+.fa-pith { fill: var(--wood-bark); }
+.fa-ring[data-new="true"] { animation: faRingGrow 1.5s cubic-bezier(.2,.8,.2,1) backwards; }
+@keyframes faRingGrow { from { transform: scale(.55); opacity: 0; } }
+.fa-ring-months { justify-content: center; }
+.fa-ring-say { margin: 13px 0 0; text-align: center; font-family: var(--sans); font-size: 13.5px; line-height: 1.5; color: var(--ink-soft); }
+.fa-ring-say strong { color: var(--ink); font-weight: 600; }
+.fa-ring-say em { display: block; font-family: var(--serif); font-size: 16px; color: var(--ink); overflow-wrap: anywhere; }
+.fa-away {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 12px; margin: 0 0 14px; padding: 8px 8px 8px 16px;
+  border-radius: 18px; background: rgba(24,32,16,.72); color: #F6F1E2; font-family: var(--sans); font-size: 13px; line-height: 1.4;
+}
+.fa-root[data-theme="wizard"] .fa-away { background: rgba(14,17,34,.8); color: #EDE3C8; }
+.fa-away button { border: 0; border-radius: 999px; padding: 9px 14px; background: rgba(255,255,255,.18); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.fa-away button:focus-visible { outline: 2px solid #FFFDF4; }
+
+/* ── money on its way: monthly payments, pouring, the shelf, a goal reached ── */
+.fa-pay { display: flex; align-items: center; gap: 11px; padding: 11px 14px 11px 16px; }
+.fa-pay-name { flex: 1; min-width: 0; font-family: var(--sans); font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--ink); overflow-wrap: anywhere; }
+.fa-pay-name small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 400; color: var(--ink-soft); }
+.fa-pay-choose { padding: 14px 16px 16px; }
+.fa-pay-choose p { margin: 0 0 11px; font-family: var(--sans); font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.fa-pour-open { margin: 8px 0 2px 16px; }
+.fa-plan-pour { justify-content: flex-start; gap: 9px; font-family: var(--sans); font-size: 13.5px; font-weight: 600; color: var(--brand); }
+.fa-item-pour { font-family: var(--serif); font-size: 15px; color: var(--ink-soft); white-space: nowrap; padding: 4px 2px; }
+.fa-pour-glass { max-width: 430px; margin: 0 auto 14px; }
+.fa-pour-glass .fa-glass-labels { background: none; }
+.fa-pour-row { margin-bottom: 11px; }
+.fa-pour-amount { display: flex; align-items: center; gap: 14px; margin: 16px 0 10px; }
+.fa-pour-amount .fa-range { flex: 1; min-width: 0; }
+.fa-pour-amount > span { display: flex; align-items: center; gap: 6px; font-family: var(--serif); font-size: 16px; color: var(--ink-soft); }
+.fa-pour-amount .fa-input { width: 92px; box-sizing: border-box; text-align: right; font-family: var(--serif); font-size: 17px; }
+.fa-pour-say { margin: 0 0 14px; font-family: var(--sans); font-size: 13px; line-height: 1.5; color: var(--ink-soft); }
+.fa-wish { padding: 13px 16px 14px; }
+.fa-wish > div:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-family: var(--serif); font-size: 16.5px; color: var(--ink); }
+.fa-wish strong { font-weight: 500; overflow-wrap: anywhere; }
+.fa-wish span { white-space: nowrap; }
+.fa-wish p { margin: 3px 0 10px; font-family: var(--sans); font-size: 13px; color: var(--ink-soft); }
+.fa-wish[data-ripe="true"] p { color: var(--ink); font-weight: 600; }
+.fa-wish-acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.fa-wish-sum { margin: 0; padding: 11px 16px; border-top: 1px solid var(--card-line); font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--moss-deep); }
+.fa-reached { text-align: center; }
+.fa-reached > p { margin: 10px auto 16px; max-width: 34em; font-family: var(--sans); font-size: 14px; line-height: 1.55; color: var(--ink-soft); text-wrap: pretty; }
+.fa-reached > .fa-reached-name { margin: 6px 0 0; font-family: var(--display); font-size: 21px; font-weight: 600; color: var(--ink); }
+.fa-reached-name span { display: block; font-family: var(--serif); font-size: 16px; font-weight: 500; }
+.fa-reached .fa-glass { max-width: 420px; margin: 0 auto; }
+.fa-reached .fa-glass-labels { background: none; }
+.fa-reached .fa-textbtn { margin-top: 8px; }
+.fa-into { margin-top: 13px; }
+.fa-wait { display: block; margin: 6px auto 0; }
+.fa-find { margin-bottom: 10px; }
+.fa-toast-text { flex: 1; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.35; overflow-wrap: anywhere; }
+.fa-month-pop button[data-before="true"]:not([data-on="true"]) { color: var(--ink-faint); font-weight: 500; }
+
 /* toast (confirm + undo) — floats above the nav */
 .fa-toast {
   position: absolute; left: 50%; bottom: 172px; z-index: 21; /* above an open sheet: a delete there needs its Undo */
   transform: translateX(-50%);
   display: flex; align-items: center; gap: 9px;
-  max-width: calc(100% - 48px); box-sizing: border-box;
+  width: max-content; max-width: calc(100% - 32px); box-sizing: border-box;
   background: var(--ink); color: #F4F1E6;
-  border-radius: 999px; padding: 10px 10px 10px 16px;
+  border-radius: 24px; padding: 10px 10px 10px 16px;
   font-family: var(--sans); font-size: 13px; font-weight: 500;
   box-shadow: 0 10px 28px rgba(30,40,20,0.35);
   animation: faToastIn .35s cubic-bezier(.2,.8,.2,1) backwards;
@@ -1443,7 +1546,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   <!-- app.js is generated from the .jsx files by `npm run compile` -->
   <script src="vendor/react.production.min.js?v=18.3.1"></script>
   <script src="vendor/react-dom.production.min.js?v=18.3.1"></script>
-  <script src="app.js?v=12588d5c8b"></script>
+  <script src="app.js?v=4df3c8faea"></script>
   <script src="register-sw.js"></script>
 </body>
 </html>

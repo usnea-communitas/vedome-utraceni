@@ -5,7 +5,7 @@ const { useState: useS2 } = React;
 // ════════════════════════════════════════════════════════════════════
 // CÍLE — reserves & savings goals, each a "growing plant"
 // ════════════════════════════════════════════════════════════════════
-function Cile({ go, month, setMonth, ratios, profile, onToast }) {
+function Cile({ ratios, profile, onToast, onReached, onChanged }) {
   const real = profile && !profile.demo;
   const [, bump] = useS2(0);
   const [adding, setAdding] = useS2(false);
@@ -21,14 +21,16 @@ function Cile({ go, month, setMonth, ratios, profile, onToast }) {
   const deposit = (g, amount) => {
     const id = g.id;
     if (!real) return;
-    // dated like an expense, so it counts towards "Future me" in the month shown
-    const entry = faMoveGoalMoney(id, amount, faDefaultDay(APP.month));
+    // dated today like an expense, so it counts towards "Future me" of this month
+    const entry = faMoveGoalMoney(id, amount, faTodayIso());
     if (!entry) return;
+    if (faJustReached(id, entry)) onReached(id);
     faHydrate(ratios); bump(x => x + 1);
     if (onToast) onToast({ kind: 'goal', entry, name: g.name, at: entry.ts });
     if (amount > 0) try { window.dispatchEvent(new CustomEvent('fa-goal-deposit', { detail: { id } })); } catch (e) {}
   };
   const deposits = real ? loadFaDeposits() : [];
+  const plant = (id, day) => { mutate(list => list.map(g => { const { done, ...rest } = g; return g.id !== id ? g : day ? { ...rest, done: day } : rest; })); setOpenId(null); if (onChanged) onChanged(); };
   // a tap on a tree opens its card and brings it into view
   const toGoal = (g) => {
     const id = g.id || g.name;
@@ -37,7 +39,7 @@ function Cile({ go, month, setMonth, ratios, profile, onToast }) {
   };
   return (
     <div className="fa-screen">
-      <ScreenHeader title={L('Cíle')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
+      <ScreenHeader title={L('Cíle')} />
 
       <FaStageSlot>{wide => <GoalForest goals={r.goals} wide={wide} height={empty ? 1.7 : 2.6} onPick={toGoal} />}</FaStageSlot>
       {empty ? (
@@ -63,8 +65,8 @@ function Cile({ go, month, setMonth, ratios, profile, onToast }) {
         <div style={{ display: 'flex', padding: '14px 8px' }}>
           <HeroStat label={L('Aktivní cíle')} value={r.goals.length} />
           <div style={{ width: 1, background: 'var(--card-line)' }} />
-          <HeroStat label={L('Investováno')} value={r.investPct + '\u00A0%'} accent="honey" />
-          <div style={{ width: 1, background: 'var(--card-line)' }} />
+          {r.investPct > 0 && <React.Fragment><HeroStat label={L('Investováno')} value={r.investPct + '\u00A0%'} accent="honey" />
+          <div style={{ width: 1, background: 'var(--card-line)' }} /></React.Fragment>}
           <HeroStat label={L('Zbývá splnit')} value={kc(r.remainingToGoal)} />
         </div>
       </Card>
@@ -82,9 +84,12 @@ function Cile({ go, month, setMonth, ratios, profile, onToast }) {
             pace={real ? faGoalPace(g, deposits, faCurrentMonth()) : null}
             onDeposit={(v) => deposit(g, v)}
             onEdit={(patch) => editGoal(g.id, patch)}
+            onPlant={() => plant(g.id, faTodayIso())}
             onDelete={() => removeGoal(g.id)} />
         ))}
       </div>
+
+      {real && <Grove goals={r.grove || []} onBack={g => plant(g.id, null)} />}
 
       {APP.extra.total > 0 && (<React.Fragment>
       <SectionLabel>{L('Mimořádné příjmy')}</SectionLabel>
@@ -141,7 +146,7 @@ function AddGoalForm({ onAdd, onClose }) {
   );
 }
 
-function GoalCard({ g, i, real, open, pace, onToggle, onDeposit, onEdit, onDelete }) {
+function GoalCard({ g, i, real, open, pace, onToggle, onDeposit, onEdit, onPlant, onDelete }) {
   const pct = g.target > 0 ? Math.round(g.saved / g.target * 100) : 0;
   const [amt, setAmt] = useS2('');
   const [armed, setArmed] = useS2(false); // deleting a goal asks once more
@@ -190,6 +195,7 @@ function GoalCard({ g, i, real, open, pace, onToggle, onDeposit, onEdit, onDelet
       )}
       {real && open && !draft && !armed && (
         <div className="fa-goal-more">
+          {g.target > 0 && saved >= g.target && <button className="fa-textbtn" onClick={onPlant}>{L('Přesadit do háje')}</button>}
           <button className="fa-textbtn" onClick={() => setDraft({ name: faDataLabel(g.name), target: String(g.target) })}>{L('Upravit cíl')}</button>
           <button className="fa-textbtn" onClick={() => setArmed(true)} style={{ color: 'var(--clay)' }}>{L('Smazat')}</button>
         </div>
@@ -391,8 +397,8 @@ function MonthsCard({ month, setMonth, expenses }) {
   const max = Math.max(...rows.map(m => m.total), 1);
   const cats = ['nutne', 'budouci', 'radost'].map(k => APP.categories.find(c => c.key === k));
   const felt = m => (m.answers.length === REFLEX_QUIZ.length
-    ? Math.round(m.answers.reduce((s, a) => s + (+a.s || 0), 0) / (REFLEX_QUIZ.length * 3) * 100) : null);
-  const inWords = m => cats.map(c => L(c.name) + ' ' + kc(m[c.key])).concat(felt(m) == null ? [] : [L('Reflexe') + ' ' + felt(m) + ' %']).join(', ');
+    ? L(reflexBand(m.answers.reduce((s, a) => s + (+a.s || 0), 0), REFLEX_QUIZ.length * 3).label) : null);
+  const inWords = m => cats.map(c => L(c.name) + ' ' + kc(m[c.key])).concat(felt(m) == null ? [] : [L('Reflexe') + ' ' + felt(m)]).join(', ');
   const short = faDateFormat({ month: 'short' });
   const name = key => { const p = faMonthParts(key); return short ? short.format(new Date(p.y, p.m - 1, 1)).replace(/\.$/, '') : String(p.m); };
   const shown = rows.find(m => m.month === month);
@@ -424,8 +430,8 @@ function MonthsCard({ month, setMonth, expenses }) {
         ))}
         {shown && felt(shown) != null && (
           <div>
-            <dt><span className="fa-exp-dot" />{L('Hodnocení z reflexe')}</dt>
-            <dd>{felt(shown)}&nbsp;%</dd>
+            <dt><span className="fa-exp-dot" />{L('Pocit z reflexe')}</dt>
+            <dd>{felt(shown)}</dd>
           </div>
         )}
       </dl>
@@ -433,47 +439,80 @@ function MonthsCard({ month, setMonth, expenses }) {
   );
 }
 
-function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
+function Reflexe({ go, month, setMonth, ratios, allExpenses, onGoal }) {
   const mKey = month || APP.month;
   const [answers, setAnswersRaw] = useS2(() => { try { const s = loadFaReflexe(); return (s[mKey] && s[mKey].answers) || {}; } catch (e) { return {}; } });
-  const setAnswers = (next) => { setAnswersRaw(next); const s = loadFaReflexe(); s[mKey] = { answers: next }; saveFaReflexe(s); };
+  const setAnswers = (next) => { setAnswersRaw(next); faNoteMonth(mKey, { answers: next }); };
+  const firstOpen = a => REFLEX_QUIZ.findIndex((_, i) => !a[i]);
+  const [openQ, setOpenQ] = useS2(() => firstOpen(answers));
+  // the answer shows for a moment before its card folds; the keyboard goes on to the next question
+  const folding = React.useRef(0);
+  React.useEffect(() => () => clearTimeout(folding.current), []);
+  const answer = (qi, a) => {
+    const next = { ...answers, [qi]: a };
+    setAnswers(next);
+    clearTimeout(folding.current);
+    folding.current = setTimeout(() => {
+      const to = firstOpen(next);
+      setOpenQ(to);
+      const el = document.getElementById('fa-quiz-' + (to < 0 ? qi : to));
+      if (el) el.focus({ preventScroll: true });
+    }, 260);
+  };
+  const [fresh, setFresh] = useS2(null); // the month just closed: its ring grows in
+  const [, redraw] = useS2(0);
+  const now = faMonthNumbers(mKey, allExpenses), before = faMonthNumbers(faAddMonths(mKey, -1), allExpenses);
+  const read = now && faMonthFacts(now, before), prev = faAddMonths(mKey, -1), past = loadFaReflexe()[prev];
   const qKeys = Object.keys(answers);
   const answered = qKeys.length;
   const maxScore = REFLEX_QUIZ.length * 3;
   const score = Object.values(answers).reduce((a, b) => a + b.s, 0);
   const done = answered === REFLEX_QUIZ.length;
   const band = reflexBand(score, maxScore);
-  const pct = Math.round(score / maxScore * 100);
   return (
     <div className="fa-screen">
       <ScreenHeader title={L('Reflexe')} right={<MonthPill month={mKey} setMonth={setMonth} ratios={ratios} go={go} />} />
       <p className="fa-lede">{L('Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi.')}</p>
+      {past && past.note && <MonthLetter month={prev} note={past.note} />}
 
       {/* the month in numbers, the same card as on the Overview */}
       <div style={{ marginTop: 10 }}><PlanActual month={mKey} /></div>
-      <MonthsCard month={mKey} setMonth={setMonth} expenses={allExpenses} />
+      {read && read.facts.length > 0 && (
+        <Card style={{ marginBottom: 22 }}>
+          <h2 className="fa-cardtitle" style={{ fontSize: 19 }}>{L('Co říkají čísla')}</h2>
+          <ul className="fa-facts">{read.facts.map(f => <li key={f}>{f}</li>)}</ul>
+        </Card>
+      )}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 6 }}>
-        {REFLEX_QUIZ.map((q, qi) => (
-          <Card key={qi} pad={18}>
-            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, marginBottom: 13 }}>
-              <Medallion icon={q.icon} accent={q.accent} size={38} />
-              <h2 id={'fa-quiz-' + qi} style={{ fontFamily: 'var(--serif)', fontSize: 17.5, color: 'var(--ink)', fontWeight: 500, margin: '2px 0 0', lineHeight: 1.3 }}>{L(q.q)}</h2>
-            </div>
-            <div role="group" aria-labelledby={'fa-quiz-' + qi} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              {q.opts.map((o, oi) => {
-                const sel = answers[qi] && answers[qi].sel === oi;
-                return (
-                  <button key={oi} className="fa-quiz-opt" data-on={!!sel} aria-pressed={!!sel}
-                    onClick={() => setAnswers({ ...answers, [qi]: { s: o.s, sel: oi } })}>
-                    <span className="fa-quiz-letter">{'ABCD'[oi]}</span>
-                    <span className="fa-quiz-text">{L(o.t)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          </Card>
-        ))}
+      {/* one question at a time: an answered one folds into a line and the next opens */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 6 }}>
+        {REFLEX_QUIZ.map((q, qi) => {
+          const a = answers[qi], isOpen = qi === openQ;
+          return (
+            <Card key={qi} pad={0} className="fa-quiz">
+              <h2>
+                <button type="button" id={'fa-quiz-' + qi} className="fa-quiz-head" aria-expanded={isOpen} onClick={() => setOpenQ(isOpen ? -1 : qi)}>
+                  <Medallion icon={q.icon} accent={q.accent} size={38} />
+                  <span>{L(q.q)}{!isOpen && a && <em>{L(q.opts[a.sel].t)}</em>}</span>
+                  {a && <Icon name="check" size={17} stroke={2.2} color="var(--brand)" />}
+                </button>
+              </h2>
+              {isOpen && (
+                <div role="group" aria-labelledby={'fa-quiz-' + qi} className="fa-quiz-opts">
+                  {q.opts.map((o, oi) => {
+                    const sel = !!a && a.sel === oi;
+                    return (
+                      <button key={oi} className="fa-quiz-opt" data-on={sel} aria-pressed={sel} onClick={() => answer(qi, { s: o.s, sel: oi })}>
+                        <span className="fa-quiz-letter">{'ABCD'[oi]}</span>
+                        <span className="fa-quiz-text">{L(o.t)}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </Card>
+          );
+        })}
       </div>
 
       {/* progress + result */}
@@ -481,18 +520,12 @@ function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
         <SectionLabel>{L('Shrnutí měsíce')}</SectionLabel>
         <Card pad={0} style={{ overflow: 'hidden' }}>
           {!done ? (
-            <div style={{ padding: '26px 20px', textAlign: 'center' }}>
-              <Donut segments={[{ value: answered, color: 'var(--brand)' }, { value: REFLEX_QUIZ.length - answered, color: 'var(--bar-track)' }]}
-                size={120} thickness={14} centerMain={answered + '/' + REFLEX_QUIZ.length} centerSub={L('odpovězeno')} />
-              <p style={{ fontFamily: 'var(--sans)', fontSize: 13.5, color: 'var(--ink-soft)', margin: '14px auto 0', maxWidth: 230, lineHeight: 1.5 }}>{L('Odpověz na všechny otázky a ukáže se tvé hodnocení i tip na příští měsíc.')}</p>
-            </div>
+            <p className="fa-quiz-count" role="status"><strong>{answered}/{REFLEX_QUIZ.length}</strong> {L('Odpověz na všechny otázky a ukáže se, jak ti s penězi bylo, i tip na příští měsíc.')}</p>
           ) : (
             <div>
-              <div style={{ position: 'relative', padding: '24px 20px 20px', textAlign: 'center' }}>
-                <div style={{ position: 'relative' }}>
-                  <Donut segments={reflexSegments(score, maxScore)} size={132} thickness={16}
-                    centerTop={L('Hodnocení')} centerMain={pct + '\u00A0%'} centerSub={L(band.label)} />
-                  <div style={{ marginTop: 12, display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 15px', borderRadius: 999, background: accentSoft(band.accent), color: accentText(band.accent) }}>
+              <div style={{ padding: '22px 20px 18px', textAlign: 'center' }}>
+                <div>
+                  <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, padding: '7px 15px', borderRadius: 999, background: accentSoft(band.accent), color: accentText(band.accent) }}>
                     <span style={{ width: 10, height: 10, borderRadius: 999, background: accentVar(band.accent) }} />
                     <span style={{ fontFamily: 'var(--sans)', fontSize: 14, fontWeight: 600 }}>{L('Tento měsíc:')} {L(band.label)}</span>
                   </div>
@@ -503,24 +536,25 @@ function Reflexe({ go, month, setMonth, ratios, allExpenses }) {
                   <Icon name="bulb" size={16} stroke={1.7} />
                   <div>
                     <div style={{ fontFamily: 'var(--sans)', fontSize: 11.5, fontWeight: 700, letterSpacing: 1, textTransform: 'uppercase', color: 'var(--brand)', marginBottom: 4 }}>{L('Tip na příští měsíc')}</div>
-                    <p style={{ margin: 0 }}>{L(band.tip)}</p>
+                    <p style={{ margin: 0 }}>{read ? read.tip : L(band.tip)}</p>
                     <p className="fa-advice-note">{L('Vědomé utrácení je vzdělávací pomůcka, ne finanční poradenství.')}</p>
                   </div>
                 </div>
-                <button className="fa-textbtn" style={{ marginTop: 12 }} onClick={() => setAnswers({})}>{L('Vyplnit znovu')}</button>
+                <button className="fa-textbtn" style={{ marginTop: 12 }} onClick={() => { setAnswers({}); setOpenQ(0); }}>{L('Vyplnit znovu')}</button>
               </div>
             </div>
           )}
         </Card>
       </div>
+
+      <div style={{ marginTop: 22 }}>
+        <MonthClose key={mKey} month={mKey} expenses={allExpenses} done={done} band={band} onGoal={onGoal}
+          onChange={closed => { setFresh(closed ? mKey : null); redraw(n => n + 1); if (closed) setTimeout(() => { const el = document.querySelector('.fa-rings'); if (el) el.scrollIntoView({ block: 'center', behavior: faStill() ? 'auto' : 'smooth' }); }, 60); }} />
+        <YearRings month={mKey} setMonth={setMonth} expenses={allExpenses} fresh={fresh} />
+        <MonthsCard month={mKey} setMonth={setMonth} expenses={allExpenses} />
+      </div>
     </div>
   );
-}
-
-function reflexSegments(score, max) {
-  const b = reflexBand(score, max);
-  const col = b.key === 'joy' ? 'var(--moss)' : b.key === 'balance' ? 'var(--honey)' : 'var(--clay)';
-  return [{ value: score, color: col }, { value: max - score, color: 'var(--bar-track)' }];
 }
 
 // ════════════════════════════════════════════════════════════════════
@@ -588,7 +622,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
   const workshop = FA_IN_WORKSHOP;
   const groups = [
     { h: 'Účet', rows: [
-      { i: 'sprout', t: APP.user || L('Bez jména'), d: workshop ? L('Příběh z workshopu') : L('Osobní profil'), raw: true, own: true },
+      { i: 'sprout', t: APP.user || L('Bez jména'), d: workshop ? L('Příběh z workshopu') : L('Změnit jméno'), raw: true, own: true, open: workshop || !real ? null : 'name' },
       { i: 'sun', t: L('Měsíční příjem'), d: kc(APP.income), raw: true, open: 'income' },
     ].concat(workshop ? [] : [{ i: 'shield', t: L('Zabezpečení'), d: secLabel, raw: true, open: 'security' }]) },
   ].concat(workshop ? [] : [
@@ -714,6 +748,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
       </div>
 
       <IncomeSheet open={sheet === 'income'} onClose={closeSheet} onChanged={refresh} demo={!real} />
+      <NameSheet open={sheet === 'name'} onClose={closeSheet} onChanged={refresh} />
       <SecuritySheet open={sheet === 'security'} onClose={closeSheet} onChanged={refresh} />
       <RemindersSheet open={sheet === 'reminders'} onClose={closeSheet} onChanged={refresh} />
       <HomeScreenSheet open={sheet === 'home'} onClose={closeSheet} />

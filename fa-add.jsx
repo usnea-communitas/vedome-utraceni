@@ -59,17 +59,33 @@ function faCatNote(c) {
   return L('V rámci cíle.');
 }
 
-// default date of a new expense: today while looking at the current month,
-// otherwise the 1st of the month being viewed (easy to change in the sheet)
-function faDefaultDay(month) {
-  const today = faTodayIso();
-  return !month || month === today.slice(0, 7) ? today : month + '-01';
+// the days offered beside the date: today and yesterday, and the first day of another
+// month being looked at. A new expense is dated today whatever month is on the screen,
+// so that nothing lands in an old month unseen.
+function faQuickDays(month) {
+  const today = faTodayIso(), out = [[today, L('Dnes')], [faAddDays(today, -1), L('Včera')]];
+  if (month && month !== today.slice(0, 7)) out.push([month + '-01', faDayLabel(month + '-01')]);
+  return out;
 }
 
 // ── floating + button ───────────────────────────────────────────────────
-function AddFab({ onClick }) {
+// It steps aside while the page moves down, so that it never covers what is being read,
+// and comes back with the first move up, at both ends and for the keyboard.
+function AddFab({ onClick, scroller }) {
+  const [away, setAway] = useX(false);
+  React.useEffect(() => {
+    const el = scroller.current;
+    if (!el) return undefined;
+    let last = el.scrollTop;
+    const see = () => {
+      const y = el.scrollTop, d = y - last;
+      if (y < 40 || y + el.clientHeight > el.scrollHeight - 40) { setAway(false); last = y; } else if (Math.abs(d) > 12) { setAway(d > 0); last = y; }
+    };
+    el.addEventListener('scroll', see, { passive: true });
+    return () => el.removeEventListener('scroll', see);
+  }, []);
   return (
-    <button className="fa-fab" onClick={onClick} aria-label={L('Přidat výdaj')}>
+    <button className="fa-fab" data-away={away} onClick={onClick} aria-label={L('Přidat výdaj')}>
       <Icon name="plus" size={26} stroke={2.1} />
     </button>
   );
@@ -78,11 +94,15 @@ function AddFab({ onClick }) {
 // ── bottom sheet ────────────────────────────────────────────────────────
 // preset: an expense to offer filled in ({ name, amount, cat }), e.g. a workshop task
 // edit: a recorded expense to change; saving keeps its place (ts)
-function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
+// onGoal(id, amount, day): "Future me" money sent straight into a goal
+// onWish(wish): something that shall wait a day before it is bought
+function AddSheet({ open, onClose, onSave, onGoal, onWish, expenses, month, preset, edit }) {
   const [amount, setAmount] = useX('');
   const [day, setDay] = useX('');
   const [name, setName] = useX('');
   const [cat, setCat] = useX('radost');
+  const [goal, setGoal] = useX(null);    // the goal a "Future me" amount goes into, else null
+  const [chosen, setChosen] = useX(false); // the part was picked by hand, so a known name leaves it alone
   const [shown, setShown] = useX(false);
   const amountRef = useXR(null);
   const savedRef = useXR(false);
@@ -93,7 +113,8 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
     if (open) {
       const from = edit || preset;
       setAmount(from ? String(from.amount) : ''); setName(from ? faDataLabel(from.name) : '');
-      setCat(from ? from.cat : 'radost'); setDay(edit ? faExpenseDay(edit) : faDefaultDay(month)); savedRef.current = false;
+      setCat(from ? from.cat : 'radost'); setDay(edit ? faExpenseDay(edit) : faTodayIso()); savedRef.current = false;
+      setGoal(null); setChosen(!!from);
       const id = setTimeout(() => setShown(true), 20);
       return () => clearTimeout(id);
     }
@@ -114,27 +135,39 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
   if (!open) return null;
 
   // repeated = names used ≥2× in history (most recent first), with last amount
-  const counts = {};
-  expenses.forEach(e => { counts[e.name] = (counts[e.name] || 0) + 1; });
+  const counts = {}, nameless = APP.categories.map(c => c.name);
+  expenses.forEach(e => { if (nameless.includes(e.name)) return; counts[e.name] = (counts[e.name] || 0) + 1; });
   const seen = new Set();
   const repeated = [...expenses].reverse().filter(e => {
-    if (counts[e.name] < 2 || seen.has(e.name)) return false;
+    if (!(counts[e.name] >= 2) || seen.has(e.name)) return false;
     seen.add(e.name); return true;
   }).slice(0, 4);
   const curated = FA_SUGGESTED.filter(s => !seen.has(s.name)).slice(0, 8 - repeated.length);
 
   const amt = faAmount(amount);
-  const valid = amt > 0 && name.trim().length > 0;
+  const goals = edit || FA_IN_WORKSHOP ? [] : loadFaGoals().filter(g => !g.done && !(+g.saved >= +g.target));
+  const into = cat === 'budouci' ? goals.find(g => g.id === goal) : null;
+  // the amount is enough: an expense without a name is called after its part
+  const valid = amt > 0;
   const bump = (v) => setAmount(prev => String(faAmount(prev) + v));
 
-  const pick = (n, c2) => {
-    // Suggestions should only choose the label/category. Do not focus the
-    // amount field or prefill a historical amount: on iOS this could summon
-    // the numeric keyboard while the sheet is animating, briefly exposing the
-    // app's dark background; it also made suggested expenses feel like they
-    // had a random, hard-to-change amount.
-    setName(n); setCat(c2);
+  const pick = (n, c2, last) => {
+    // A suggestion chooses the label and the part, and never focuses the amount: on
+    // iOS that could summon the numeric keyboard while the sheet is still moving.
+    // A repeated expense says its last amount on the chip, so a tap fills that in
+    // too, unless one is typed already; touching the amount selects it whole.
+    setName(n); setCat(c2); setChosen(true);
+    if (last && !amt) setAmount(String(last));
   };
+  // a name used before brings its part along
+  const typeName = (v) => {
+    setName(v);
+    if (chosen || edit) return;
+    const key = v.trim().toLocaleLowerCase();
+    const known = key && ([...expenses].reverse().find(e => faDataLabel(e.name).toLocaleLowerCase() === key) || FA_SUGGESTED.find(s => L(s.name).toLocaleLowerCase() === key));
+    if (known) setCat(known.cat);
+  };
+  const label = name.trim() || (APP.categories.find(c => c.key === cat) || {}).name;
   const save = () => {
     if (!valid || savedRef.current) return;
     savedRef.current = true;
@@ -142,8 +175,9 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
     if (edit) {
       // a name left as it was keeps its stored key, so it still follows the language
       const kept = name.trim() === faDataLabel(edit.name) ? edit.name : name.trim();
-      onSave({ ...edit, name: kept, amount: amt, cat, day: day || faExpenseDay(edit) });
-    } else onSave({ name: name.trim(), amount: amt, cat, ts: Date.now(), day: day || faTodayIso() });
+      onSave({ ...edit, name: name.trim() ? kept : label, amount: amt, cat, day: day || faExpenseDay(edit) });
+    } else if (into) onGoal(into.id, amt, day || faTodayIso());
+    else onSave({ name: label, amount: amt, cat, ts: Date.now(), day: day || faTodayIso() }, preset);
     onClose();
   };
 
@@ -173,6 +207,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
         <div className="fa-amount-row">
           <input ref={amountRef} className="fa-amount" type="text" inputMode="decimal"
             placeholder="0" aria-label={L('Částka v Kč')} value={amount}
+            onFocus={e => e.target.select()}
             onChange={e => setAmount(e.target.value.replace(/[^\d.,\s]/g, ''))}
             onKeyDown={e => { if (e.key === 'Enter') save(); }} />
           <span className="fa-amount-unit">Kč</span>
@@ -185,23 +220,26 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
           ))}
         </div>
 
-        {/* name */}
-        <input className="fa-field" type="text" placeholder={L('Za co to bylo?')} aria-label={L('Za co to bylo?')}
-          value={name} onChange={e => setName(e.target.value)}
-          onKeyDown={e => { if (e.key === 'Enter') save(); }} />
+        {/* name; a goal needs none */}
+        {!into && <input className="fa-field" type="text" placeholder={L('Za co to bylo? (nemusíš psát)')} aria-label={L('Za co to bylo?')}
+          value={name} onChange={e => typeName(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') save(); }} />}
 
         {/* date — lets you log an expense into another day or month */}
-        <label className="fa-date-row">
-          <span>{L('Datum')}</span>
-          <input className="fa-field fa-date" type="date" value={day} onChange={e => setDay(e.target.value)} />
-        </label>
+        <div className="fa-date-row">
+          {!edit && faQuickDays(month).map(([d, text]) => (
+            <button type="button" key={d} className="fa-chipbtn" data-acc={day === d} aria-pressed={day === d} onClick={() => setDay(d)}>{text}</button>
+          ))}
+          {edit && <span aria-hidden="true">{L('Datum')}</span>}
+          <input className="fa-field fa-date" type="date" aria-label={L('Datum')} value={day} onChange={e => setDay(e.target.value)} />
+        </div>
 
         {/* category picker */}
         <div className="fa-catpick" role="group" aria-label={L('Kategorie')}>
           {APP.categories.map(c => {
             const left = leftOf(c);
             return (
-              <button key={c.key} data-on={cat === c.key} aria-pressed={cat === c.key} onClick={() => setCat(c.key)}
+              <button key={c.key} data-on={cat === c.key} aria-pressed={cat === c.key} onClick={() => { setCat(c.key); setChosen(true); }}
                 style={{ ['--cp']: accentVar(c.accent), ['--cp-soft']: accentSoft(c.accent), ['--lv']: left.level }}>
                 <Icon name={c.icon} size={17} stroke={1.8} />
                 <span>{L(c.name)}</span>
@@ -211,15 +249,26 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
           })}
         </div>
 
+        {/* straight into a goal: the tree grows, and the same money is not written twice */}
+        {cat === 'budouci' && goals.length > 0 && (
+          <div className="fa-into">
+            <div className="fa-sheet-label" id="fa-into">{L('Do kterého cíle?')}</div>
+            <div className="fa-chips" role="group" aria-labelledby="fa-into">
+              {goals.map(g => <button key={g.id} type="button" className="fa-chipbtn" data-acc={goal === g.id} aria-pressed={goal === g.id} onClick={() => setGoal(goal === g.id ? null : g.id)}>
+                <Icon name={g.icon} size={14} stroke={1.8} /> {faDataLabel(g.name)}</button>)}
+            </div>
+          </div>
+        )}
+
         {/* suggestions */}
-        {!edit && (repeated.length > 0 || curated.length > 0) && (
+        {!edit && !into && (repeated.length > 0 || curated.length > 0) && (
           <div style={{ marginTop: 14 }}>
             {repeated.length > 0 && (
               <div style={{ marginBottom: 10 }}>
                 <div className="fa-sheet-label">{L('Opakované')}</div>
                 <div className="fa-chips">
                   {repeated.map(e => (
-                    <button key={e.name} className="fa-chipbtn" data-acc="true" onClick={() => pick(e.name, e.cat)}>
+                    <button key={e.name} className="fa-chipbtn" data-acc="true" onClick={() => pick(faDataLabel(e.name), e.cat, e.amount)}>
                       {faDataLabel(e.name)} · {kc(e.amount)}
                     </button>
                   ))}
@@ -238,8 +287,11 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
         )}
 
         <button className="fa-cta fa-cta-solid" style={{ marginTop: 16 }} disabled={!valid} onClick={save}>
-          {edit ? L('Uložit změny') : L('Přidat výdaj')}{valid ? ' · ' + kc(amt) : ''}
+          {edit ? L('Uložit změny') : into ? L('Vložit do cíle') : L('Přidat výdaj')}{valid ? ' · ' + kc(amt) : ''}
         </button>
+        {!edit && !(preset && preset.wish) && !FA_IN_WORKSHOP && valid && cat !== 'budouci' && (
+          <button type="button" className="fa-textbtn fa-wait" onClick={() => { onWish({ id: Date.now(), name: label, amount: amt, cat, day: faTodayIso() }); onClose(); }}>{L('Ještě to nemám, rozmyslím si to')}</button>
+        )}
       </div>
     </div>
   );
@@ -270,7 +322,8 @@ function ExpenseRow({ e, first, showDay, onEdit, onDelete }) {
 }
 
 const FA_RECENT = 4;
-function RecentExpenses({ expenses, onDelete, onEdit, onAll, month }) {
+// all: how many expenses there are in every month together
+function RecentExpenses({ expenses, all, onDelete, onEdit, onAll, month }) {
   if (!expenses.length) return null;
   const recent = faNewestFirst(expenses).slice(0, FA_RECENT);
   const total = expenses.reduce((s, e) => s + e.amount, 0);
@@ -283,20 +336,32 @@ function RecentExpenses({ expenses, onDelete, onEdit, onAll, month }) {
           <span>{month && month !== faCurrentMonth()
             ? Lf('Celkem za {m}: {v}', { m: getFaLang() === 'en' ? faMonthLabel(month) : faMonthLabel(month).toLocaleLowerCase(), v: kc(total) })
             : Lf('Celkem tento měsíc {v}', { v: kc(total) })}</span>
-          {expenses.length > FA_RECENT && <button type="button" className="fa-textbtn fa-exp-all" onClick={() => onAll()}>{Lf('Všechny výdaje ({n})', { n: expenses.length })}</button>}
+          {expenses.length > FA_RECENT ? <button type="button" className="fa-textbtn fa-exp-all" onClick={() => onAll()}>{Lf('Všechny výdaje ({n})', { n: expenses.length })}</button>
+            : all > expenses.length && <button type="button" className="fa-textbtn fa-exp-all" onClick={() => onAll()}>{L('Hledat')}</button>}
         </div>
       </Card>
     </div>
   );
 }
 
+// letters without accents or case, so that "kava" finds "Káva"
+const faPlainText = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+function faFindExpenses(list, words) {
+  const all = faPlainText(words).split(/\s+/).filter(Boolean);
+  return all.length ? list.filter(e => { const t = faPlainText(faDataLabel(e.name)); return all.every(w => t.includes(w)); }) : [];
+}
+
 // ── every expense of the month, by day, with a filter by part ───────────
+// Writing into the search looks through every month (all).
 // open: true, or the key of the part to show first
-function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }) {
+function MonthExpensesSheet({ open, onClose, expenses, all, month, onEdit, onDelete }) {
   const [cat, setCat] = useX('all');
-  useXE(() => { if (open) setCat(open === true ? 'all' : open); }, [open]);
+  const [words, setWords] = useX('');
+  // coming back from a change keeps the search
+  useXE(() => { if (open && open !== 'back') { setCat(open === true ? 'all' : open); setWords(''); } }, [open]);
   if (!open) return null;
-  const list = faNewestFirst(expenses).filter(e => cat === 'all' || faCatOf(e.cat).key === cat);
+  const search = words.trim().length > 1;
+  const list = faNewestFirst(search ? faFindExpenses(all, words) : expenses).filter(e => cat === 'all' || faCatOf(e.cat).key === cat);
   const days = [];
   list.forEach(e => {
     const day = faExpenseDay(e);
@@ -305,7 +370,8 @@ function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }
   });
   const total = list.reduce((s, e) => s + (+e.amount || 0), 0);
   return (
-    <SettingsSheet open={!!open} title={Lf('Výdaje: {m}', { m: faMonthInText(month) })} onClose={onClose}>
+    <SettingsSheet open={!!open} title={search ? L('Výdaje: všechny měsíce') : Lf('Výdaje: {m}', { m: faMonthInText(month) })} onClose={onClose}>
+      <input className="fa-field fa-find" type="search" value={words} onChange={e => setWords(e.target.value)} placeholder={L('Hledat ve všech měsících')} aria-label={L('Hledat ve všech měsících')} />
       <div className="fa-chips" role="group" aria-label={L('Kategorie')}>
         <button type="button" className="fa-chipbtn" data-acc={cat === 'all'} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>{L('Vše')}</button>
         {APP.categories.map(c => (
@@ -314,10 +380,10 @@ function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }
           </button>
         ))}
       </div>
-      <p className="fa-exp-total" aria-live="polite">{L('Celkem')} <strong>{kc(total)}</strong></p>
+      <p className="fa-exp-total" aria-live="polite">{search ? Lf('Nalezeno {n}×, dohromady', { n: list.length }) : L('Celkem')} <strong>{kc(total)}</strong></p>
       {days.map(d => (
         <section key={d.day} className="fa-exp-day">
-          <h3 className="fa-sheet-label"><span>{faDayLabel(d.day)}</span>{d.items.length > 1 && <span>{kc(d.items.reduce((s, e) => s + (+e.amount || 0), 0))}</span>}</h3>
+          <h3 className="fa-sheet-label"><span>{search ? faFullDate(d.day) : faDayLabel(d.day)}</span>{d.items.length > 1 && <span>{kc(d.items.reduce((s, e) => s + (+e.amount || 0), 0))}</span>}</h3>
           {d.items.map((e, i) => <ExpenseRow key={e.ts} e={e} first={!i} onEdit={onEdit} onDelete={onDelete} />)}
         </section>
       ))}
@@ -372,9 +438,13 @@ function FaToast({ toast, onUndo, onHide }) {
     });
   };
   const e = toast && toast.expense;
-  const what = e && faDataLabel(e.name) + ' · −' + kc(e.amount);
+  // an expense that went into another month than this one says so
+  const away = e && faExpenseMonth(e) !== faCurrentMonth() ? ' · ' + faMonthWord(faExpenseMonth(e)) : '';
+  const what = e && faDataLabel(e.name) + ' · −' + kc(e.amount) + away;
   const text = !toast ? ''
     : toast.kind === 'plan' ? Lf('V plánu: {r}', { r: faRatioText(toast.ratios) })
+    : toast.kind === 'pour' ? Lf('Přelito: {n}', { n: L(faCatOf(toast.to).name) + ' +' + kc(toast.amount) })
+    : toast.kind === 'wish' ? Lf('Na poličce: {n}', { n: faDataLabel(toast.wish.name) })
     : toast.kind === 'goal' ? Lf(toast.entry.amount > 0 ? 'Vloženo: {n}' : 'Vybráno: {n}', { n: faDataLabel(toast.name) + ' · ' + kc(Math.abs(toast.entry.amount)) })
     : toast.kind === 'edited' ? Lf('Upraveno: {n}', { n: what })
     : toast.kind === 'deleted' ? Lf('Smazáno: {n}', { n: what }) : what;
@@ -385,7 +455,7 @@ function FaToast({ toast, onUndo, onHide }) {
           onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
           onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
           <Icon name={toast.kind === 'deleted' ? 'trash' : 'check'} size={15} stroke={2.2} />
-          <span style={{ flex: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{text}</span>
+          <span className="fa-toast-text">{text}</span>
           <button ref={undoRef} onClick={undo}>{L('Vrátit zpět')}</button>
         </div>
       )}
@@ -393,4 +463,4 @@ function FaToast({ toast, onUndo, onHide }) {
   );
 }
 
-Object.assign(window, { loadFaExpenses, saveFaExpenses, applyFaExpenses, faCatNote, faRemoveExpense, faUndoExpense, AddFab, AddSheet, RecentExpenses, ExpenseRow, MonthExpensesSheet, FaToast, FA_SUGGESTED });
+Object.assign(window, { loadFaExpenses, saveFaExpenses, applyFaExpenses, faFindExpenses, faRemoveExpense, faUndoExpense, AddFab, AddSheet, RecentExpenses, ExpenseRow, MonthExpensesSheet, FaToast, FA_SUGGESTED });

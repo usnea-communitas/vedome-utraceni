@@ -282,6 +282,20 @@ function RemindersSheet({ open, onClose, onChanged }) {
 }
 
 // ── Měsíční příjem sheet — edits the income of the month shown (same data as Plán) ──
+function NameSheet({ open, onClose, onChanged }) {
+  const [name, setName] = useSt('');
+  useStE(() => { if (open) setName((loadFaProfile() || {}).name || ''); }, [open]);
+  const save = () => { saveFaProfile({ ...loadFaProfile(), name: name.trim() || null }); onChanged(); onClose(); };
+  return (
+    <SettingsSheet open={open} title={L('Jak ti máme říkat?')} onClose={onClose}>
+      <form onSubmit={e => { e.preventDefault(); save(); }}>
+        <input className="fa-onb-input" type="text" value={name} maxLength={24} aria-label={L('Jak ti máme říkat?')} onChange={e => setName(e.target.value)} />
+        <button type="submit" className="fa-cta fa-cta-solid" style={{ marginTop: 14 }}>{L('Uložit')}</button>
+      </form>
+    </SettingsSheet>
+  );
+}
+
 function IncomeSheet({ open, onClose, onChanged, demo }) {
   const [list, setList] = useSt([]);
   useStE(() => {
@@ -661,6 +675,6 @@ function HomeScreenSheet({ open, onClose }) {
 Object.assign(window, {
   loadFaSecurity, saveFaSecurity, loadFaReminders, saveFaReminders,
   faHashPin, faDownload, faReminderIcs,
-  SettingsSheet, SecuritySheet, RemindersSheet, IncomeSheet, LockScreen, PinPad, PinDots,
+  SettingsSheet, SecuritySheet, RemindersSheet, IncomeSheet, NameSheet, LockScreen, PinPad, PinDots,
   PasswordBackupSheet, PasswordRestoreSheet, DataSafetySheet, HomeScreenSheet, faStandalone, faDevicePlatform, faRich,
 });

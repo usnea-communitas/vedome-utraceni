@@ -97,7 +97,7 @@ function App() {
     window.addEventListener('focus', onShow);
     return () => { document.removeEventListener('visibilitychange', onShow); window.removeEventListener('focus', onShow); };
   }, []);
-  const openAdd = (preset) => { catchUpMonth(); sheetOpener.current = document.activeElement; setAddEdit(null); setAddPreset(preset || null); setAddOpen(true); };
+  const openAdd = (preset) => { catchUpMonth(); setToast(null); sheetOpener.current = document.activeElement; setAddEdit(null); setAddPreset(preset || null); setAddOpen(true); };
   const openEdit = (e) => {
     if (!listOpen) sheetOpener.current = document.activeElement;
     backToList.current = listOpen;
@@ -105,19 +105,36 @@ function App() {
   };
   const closeAdd = () => {
     setAddOpen(false);
-    if (backToList.current) { backToList.current = false; setListOpen(true); } else giveBack();
+    if (backToList.current) { backToList.current = false; setListOpen('back'); } else giveBack();
   };
-  const openList = (cat) => { sheetOpener.current = document.activeElement; setListOpen(typeof cat === 'string' ? cat : true); };
+  const openList = (cat) => { setToast(null); sheetOpener.current = document.activeElement; setListOpen(typeof cat === 'string' ? cat : true); };
   const closeList = () => { setListOpen(false); giveBack(); };
   useAE(() => { saveFaExpenses(expenses); }, [expenses]);
   const saveExpense = (e) => {
-    if (!addEdit) { addExpense(e); return; }
+    if (!addEdit) { addExpense(e, addPreset); return; }
     const before = expenses.find(x => x.ts === e.ts);
     if (!before || JSON.stringify(before) === JSON.stringify(e)) return;
     setExpenses(list => list.map(x => (x.ts === e.ts ? e : x)));
     setToast({ kind: 'edited', expense: e, before, at: Date.now() });
   };
-  const addExpense = (e) => { setExpenses(list => [...list, e]); setToast({ kind: 'added', expense: e }); };
+  const addExpense = (e, preset) => {
+    setExpenses(list => [...list, e]);
+    // a wish from the shelf that was bought after all leaves it; Undo puts it back
+    const wishes = preset && preset.wish ? loadFaWishes() : null;
+    if (wishes) saveFaWishes(wishes.filter(w => w.id !== preset.wish));
+    setToast({ kind: 'added', expense: e, wishes });
+  };
+  // money for "Future me" that goes into a goal: a deposit, never an expense as well
+  const intoGoal = (id, amount, day) => {
+    const goal = loadFaGoals().find(g => g.id === id), entry = faMoveGoalMoney(id, amount, day);
+    if (!entry) return;
+    setPlanVersion(v => v + 1);
+    setToast({ kind: 'goal', entry, name: goal.name, at: entry.ts });
+    if (faJustReached(id, entry)) setReached(id);
+  };
+  const pay = (p) => (p.goal ? intoGoal(p.goal.id, p.amount, faTodayIso()) : addExpense({ name: p.name, amount: p.amount, cat: p.cat, ts: Date.now(), day: faTodayIso() }));
+  const addWish = (w) => { saveFaWishes(loadFaWishes().concat([w])); setPlanVersion(v => v + 1); setToast({ kind: 'wish', wish: w, at: w.id }); };
+  const openPour = (to) => { setToast(null); sheetOpener.current = document.activeElement; setPouring(to); };
   // deleting offers Undo, which puts the exact expense back in its place
   const deleteExpense = (ts, fromKeyboard) => {
     const { list, undo } = faRemoveExpense(expenses, ts);
@@ -126,6 +143,8 @@ function App() {
     setToast({ ...undo, focus: !!fromKeyboard });
   };
   const [toast, setToast] = useA(null);
+  const [pouring, setPouring] = useA(null); // the vessel being topped up, true for any, else null
+  const [reached, setReached] = useA(null); // the goal just reached, by id
   // the plan in one tap (Overview and Plan offer it while the month's plan is
   // empty); a change in version re-reads the stored plan
   const [planVersion, setPlanVersion] = useA(0);
@@ -136,7 +155,9 @@ function App() {
   };
   const undoToast = (t) => {
     if (t.kind === 'goal') { faUndoGoalMoney(t.entry); setPlanVersion(v => v + 1); return; }
-    if (t.kind === 'plan') { faRestorePlans(t.before); setPlanVersion(v => v + 1); return; }
+    if (t.kind === 'wish') { saveFaWishes(loadFaWishes().filter(w => w.id !== t.wish.id)); setPlanVersion(v => v + 1); return; }
+    if (t.wishes) { saveFaWishes(t.wishes); setPlanVersion(v => v + 1); }
+    if (t.kind === 'plan' || t.kind === 'pour') { faRestorePlans(t.before); setPlanVersion(v => v + 1); return; }
     setExpenses(list => faUndoExpense(list, t));
   };
   const [prefs, setPrefs] = useA(faMotionPrefs);
@@ -222,7 +243,11 @@ function App() {
   const tabs = (FA_IN_WORKSHOP ? NAV_WORKSHOP : NAV).map(n => n.key);
   const dir = useAR(0);
   const place = useAR(0);
-  const go = (key) => {
+  // The Reflection looks at a month of its own: the one waiting to be closed, or the one
+  // the other screens show. Browsing the past there never moves the Overview.
+  const [lookMonth, setLookMonth] = useA(null);
+  const go = (key, at) => {
+    if (key === 'reflexe' && (at || screen !== 'reflexe')) setLookMonth(at || (month === faCurrentMonth() && faClosableNow(expenses)) || month);
     if (key === screen) return;
     dir.current = Math.sign(tabs.indexOf(key) - tabs.indexOf(screen));
     setScreen(key);
@@ -274,10 +299,12 @@ function App() {
   const targets = faSplitIncome(APP.income, ratios);
   APP.categories.forEach(c => { if (ratios[c.key] != null) { c.targetPct = ratios[c.key]; c.target = targets[c.key]; } });
   // real-data mode: rewrite APP from the user's stores for the month shown (no-op for demo profile)
-  faHydrate(ratios, month);
+  const shown = screen === 'reflexe' ? lookMonth || month : month;
+  const showMonth = screen === 'reflexe' ? setLookMonth : setMonth;
+  faHydrate(ratios, shown);
   // then the month's expenses and goal deposits: they use up the plan, they never raise it
-  const monthExpenses = expenses.filter(e => faExpenseMonth(e) === month);
-  applyFaExpenses(monthExpenses, faDepositsIn(month));
+  const monthExpenses = expenses.filter(e => faExpenseMonth(e) === shown);
+  applyFaExpenses(monthExpenses, faDepositsIn(shown));
   faDerive();
   setFaTheme(isWizard ? 'wizard' : 'forest');
   setFaLang(lang);
@@ -304,18 +331,29 @@ function App() {
         {/* scrollable content */}
         <main ref={scrollRef} className="fa-scroll" style={{ flex: 1, overflowY: 'auto', overflowX: 'hidden' }}>
           <div className="fa-content">
-            <div key={screen + '|' + month + '|' + planVersion} className={'fa-stage' + (entered ? ' is-in' : '')} data-dir={dir.current}>
-              <Screen go={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} ratios={ratios} setRatios={setRatios} month={month} setMonth={setMonth} expenses={monthExpenses} deleteExpense={deleteExpense} allExpenses={expenses} onEditExpense={openEdit} onAllExpenses={openList} onToast={setToast} profile={profile} setProfile={setProfile} resetAll={resetAll} onDefaultPlan={applyDefaultPlan} onAdd={openAdd} endWorkshop={endWorkshop} />
+            <div key={screen + '|' + shown + '|' + planVersion} className={'fa-stage' + (entered ? ' is-in' : '')} data-dir={dir.current}>
+              <Screen go={go} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme} ratios={ratios} setRatios={setRatios} month={shown} setMonth={showMonth} expenses={monthExpenses} deleteExpense={deleteExpense} allExpenses={expenses} onEditExpense={openEdit} onAllExpenses={openList} onToast={setToast} profile={profile} setProfile={setProfile} resetAll={resetAll} onDefaultPlan={applyDefaultPlan} onAdd={openAdd} endWorkshop={endWorkshop}
+                onGoal={intoGoal} onPay={pay} onPour={openPour} onReached={setReached} onChanged={() => setPlanVersion(v => v + 1)} />
             </div>
           </div>
           {/* sync APP.month so static reads stay in step */}
-          {(() => { APP.month = month; return null; })()}
+          {(() => { APP.month = shown; return null; })()}
         </main>
         {/* add expense: floating + button & sheet */}
-        <AddFab onClick={() => openAdd(null)} />
-        <AddSheet open={addOpen} onClose={closeAdd} onSave={saveExpense} expenses={expenses} month={month} preset={addPreset} edit={addEdit} />
-        <MonthExpensesSheet open={listOpen} onClose={closeList} expenses={monthExpenses} month={month} onEdit={openEdit} onDelete={deleteExpense} />
-        <FaToast toast={toast} onUndo={undoToast} onHide={() => setToast(null)} />
+        {['prehled', 'plan', 'cile', 'workshop'].includes(screen) && <AddFab key={screen} scroller={scrollRef} onClick={() => openAdd(null)} />}
+        <AddSheet open={addOpen} onClose={closeAdd} onSave={saveExpense} onGoal={intoGoal} onWish={addWish} expenses={expenses} month={shown} preset={addPreset} edit={addEdit} />
+        <MonthExpensesSheet open={listOpen} onClose={closeList} expenses={monthExpenses} all={expenses} month={shown} onEdit={openEdit} onDelete={deleteExpense} />
+        {pouring && <PourSheet to={pouring} month={shown} onClose={() => { setPouring(null); giveBack(); }}
+          onPour={(plan, amount, to) => {
+            let before = null;
+            try { before = faStorage.get('fa.plans'); } catch (e) {}
+            faSetPlanFor(shown, plan);
+            setPlanVersion(v => v + 1);
+            setToast({ kind: 'pour', before, amount, to, at: Date.now() });
+          }} />}
+        {reached && loadFaGoals().some(g => g.id === reached) && <GoalReached goal={loadFaGoals().find(g => g.id === reached)} onClose={() => setReached(null)}
+          onPlant={goal => { setToast(null); saveFaGoals(loadFaGoals().map(g => (g.id === goal.id ? { ...g, done: faTodayIso() } : g))); setPlanVersion(v => v + 1); }} />}
+        <FaToast toast={reached ? null : toast} onUndo={undoToast} onHide={() => setToast(null)} />
         {/* bottom nav */}
         <BottomNav items={FA_IN_WORKSHOP ? NAV_WORKSHOP : NAV} active={screen} go={go} lang={lang} />
       </div>
