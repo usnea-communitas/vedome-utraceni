@@ -112,6 +112,7 @@ for (const lang of ['en', 'cs']) {
       }
       const closeSheet = async () => { await page.keyboard.press('Escape'); await page.locator('.fa-sheet').waitFor({ state: 'detached' }); };
       // adding an expense
+      await tabs.nth(0).click();
       await page.locator('.fa-fab').click();
       await page.locator('.fa-sheet').waitFor();
       await axe(page, 'sheet: add expense', found);
