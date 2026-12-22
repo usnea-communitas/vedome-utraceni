@@ -369,18 +369,23 @@ const FA3D = {
     const t = FA3D.tex[src] = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([70, 82, 58, 255]));
-    const im = new Image();
-    im.onload = () => {
-      if (FA3D.state !== 'ready') return;
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
-      c.getContext('2d').drawImage(im, 0, 0, 1024, 576);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
-      FA3D.views.forEach(v => { v.dirty = true; }); FA3D.kick();
-    };
-    im.src = src;
+    // the 2 kB preview first, so that the glass never waits for the picture as plain green
+    let best = 0;
+    [src.replace(/(-m|-s)?\.webp$/, '-s.webp'), src].forEach((file, rank) => {
+      const im = new Image();
+      im.onload = () => {
+        if (FA3D.state !== 'ready' || rank < best) return;
+        best = rank;
+        gl.bindTexture(gl.TEXTURE_2D, t);
+        const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+        c.getContext('2d').drawImage(im, 0, 0, 1024, 576);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([k, v]) => gl.texParameteri(gl.TEXTURE_2D, k, v));
+        FA3D.views.forEach(v => { v.dirty = true; }); FA3D.kick();
+      };
+      im.src = file;
+    });
     return t;
   },
 
