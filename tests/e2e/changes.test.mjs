@@ -69,7 +69,8 @@ test('every expense of the month is listed, filtered and can be changed, with Un
   assert.equal(await rows.count(), 2);
   assert.ok((await page.locator('.fa-exp-total').innerText()).includes(money('en', 200)));
   await page.locator('.fa-exp-day .fa-exp-edit').first().click();
-  assert.equal(await page.locator('.fa-amount').inputValue(), '100');
+  // the sheet is filled in just after it opens
+  await page.waitForFunction(() => document.querySelector('.fa-amount')?.value === '100');
   await page.locator('.fa-amount').fill('250');
   await page.locator('.fa-sheet .fa-cta').click();
   await page.locator('.fa-exp-day').first().waitFor();        // back in the list

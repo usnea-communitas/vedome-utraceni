@@ -69,11 +69,11 @@ export const plain = v => JSON.parse(JSON.stringify(v));
 // engine of Safari) or Firefox with BROWSER=webkit or BROWSER=firefox (S-17).
 // Firefox has no mobile emulation, so its pages drop isMobile and keep the rest.
 export const ENGINE = process.env.BROWSER || 'chromium';
-export async function launchBrowser() {
+export async function launchBrowser(chromiumArgs = []) {
   const playwright = await import('playwright');
   // CHROMIUM_PATH: a Chromium already on the machine, where Playwright's own cannot be downloaded
   const executablePath = ENGINE === 'chromium' ? process.env.CHROMIUM_PATH : undefined;
-  const browser = await playwright[ENGINE].launch(executablePath ? { executablePath } : {});
+  const browser = await playwright[ENGINE].launch({ ...(executablePath && { executablePath }), ...(ENGINE === 'chromium' && { args: chromiumArgs }) });
   if (ENGINE === 'firefox') {
     const newContext = browser.newContext.bind(browser);
     browser.newContext = ({ isMobile, ...options } = {}) => newContext(options);

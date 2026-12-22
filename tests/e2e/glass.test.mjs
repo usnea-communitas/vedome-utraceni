@@ -1,13 +1,15 @@
 // The 3D views (fa-3d.jsx) and their flat stand-ins: both show the same month. Browsers
 // on CI have no graphics card, so the 3D runs in software (FA_3D_ANYWAY) and only as
 // still pictures (reduced motion); without that switch the app itself falls back.
+// Where an engine has no WebGL 2 at all, the 3D tests expect the flat stand-in; a shader
+// the engine refuses is a failure everywhere.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { chromium } from 'playwright';
+import { ENGINE, launchBrowser } from '../harness.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webmanifest': 'application/manifest+json' };
@@ -24,7 +26,7 @@ before(async () => {
   });
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
   base = `http://127.0.0.1:${server.address().port}/`;
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  browser = await launchBrowser(['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']);
 });
 after(async () => { await browser?.close(); server?.close(); });
 
@@ -40,10 +42,15 @@ const DATA = {
 };
 async function open({ anyway, viewport = { width: 390, height: 844 } }) {
   const context = await browser.newContext({ viewport, reducedMotion: 'reduce' });
-  await context.addInitScript(([data, anyway]) => {
+  await context.addInitScript(([data, anyway, engine]) => {
     window.FA_3D_ANYWAY = anyway;
+    // Chromium tells that it draws in software; the others do not say, so they get no WebGL 2
+    if (!anyway && engine !== 'chromium') {
+      const get = HTMLCanvasElement.prototype.getContext;
+      HTMLCanvasElement.prototype.getContext = function (type, ...rest) { return type === 'webgl2' ? null : get.call(this, type, ...rest); };
+    }
     for (const [k, v] of Object.entries(data)) localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
-  }, [DATA, anyway]);
+  }, [DATA, anyway, ENGINE]);
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
@@ -53,17 +60,26 @@ async function open({ anyway, viewport = { width: 390, height: 844 } }) {
   return { context, page, errors };
 }
 /* global FA3D, FA_GLASS, faGlassLayout, faMonthGlass */
-const settled = page => page.waitForFunction(() => FA3D.state === 'ready' && !FA3D.raf && [...FA3D.views].some(v => v.drawn) && [...FA3D.views].every(v => !v.visible || !v.dirty), null, { timeout: 60000 });
+// → true once the 3D stands still; false where the engine has no WebGL 2 (never in Chromium)
+const settled = async page => {
+  await page.waitForFunction(() => ['ready', 'off'].includes(FA3D.state), null, { timeout: 60000 });
+  const [state, fault] = await page.evaluate(() => [FA3D.state, FA3D.fault || null]);
+  assert.equal(fault, null, 'the shaders compile');
+  if (state === 'off' && ENGINE !== 'chromium') return false;
+  await page.waitForFunction(() => FA3D.state === 'ready' && !FA3D.raf && [...FA3D.views].some(v => v.drawn) && [...FA3D.views].every(v => !v.visible || !v.dirty), null, { timeout: 60000 });
+  return true;
+};
 
 test('the vessels keep the proportions of the plan, the liquid the share that is left', async () => {
   const { context, page, errors } = await open({ anyway: true });
-  await settled(page);
+  const drawn = await settled(page);
   const parts = await page.evaluate(() => { const p = faMonthGlass(); return faGlassLayout(p).map((l, i) => ({ key: l.key, hw: l.hw, level: p[i].level })); });
   const by = Object.fromEntries(parts.map(p => [p.key, p]));
   assert.ok(Math.abs(by.nutne.hw / by.radost.hw - 2) < 1e-9, 'twice the money, twice the width');
   assert.ok(Math.abs(by.free.hw / by.nutne.hw - 0.1) < 1e-9);
   assert.deepEqual([by.nutne.level, by.radost.level, by.budouci.level], [0.25, 1, 0]);
 
+  if (!drawn) { assert.equal(await page.locator('.fa-flat-vessel').count(), 4); await context.close(); return; }
   // and so does the picture: the joy vessel is full, the needs vessel is green only at its foot
   const seen = await page.evaluate(() => {
     const c = document.querySelector('.fa-glass-view canvas'), g = c.getContext('2d'), p = faGlassLayout(faMonthGlass());
@@ -79,10 +95,11 @@ test('the vessels keep the proportions of the plan, the liquid the share that is
 
 test('the goals stand as trees and a tap on one opens its card', async () => {
   const { context, page, errors } = await open({ anyway: true });
+  const drawn = await settled(page);
   await page.locator('.fa-tab').nth(2).click();
-  await page.getByRole('button', { name: 'Kolo: 100 %' }).click();
+  await (drawn ? page.getByRole('button', { name: 'Kolo: 100 %' }) : page.locator('.fa-goal-head[data-goal="2"]')).click();
   await page.locator('.fa-goal-head[data-goal="2"][aria-expanded="true"]').waitFor();
-  assert.equal(await page.locator('.fa-sprout canvas').count(), 2);
+  assert.equal(await page.locator(drawn ? '.fa-sprout canvas' : '.fa-sprout svg').count(), 2);
   assert.deepEqual(errors, []);
   await context.close();
 });
@@ -105,5 +122,9 @@ test('a wide window shows the month large beside the app, and hides it behind th
   assert.equal(await page.locator('.fa-column .fa-hero3d').count(), 0);
   const [stage, app] = await Promise.all(['#fa-stage3d .fa-glass', '.fa-column'].map(s => page.locator(s).boundingBox()));
   assert.ok(stage.x >= 0 && stage.x + stage.width <= app.x, 'they do not overlap');
+  await page.evaluate(() => localStorage.setItem('fa.security', JSON.stringify({ mode: 'pin', pin: '1357' })));
+  await page.reload();
+  await page.locator('.fa-lock').waitFor();
+  assert.equal(await page.locator('#fa-stage3d .fa-glass').count(), 0, 'no money beside the lock');
   await context.close();
 });
