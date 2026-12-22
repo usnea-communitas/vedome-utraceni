@@ -16,7 +16,7 @@ function faTrapTab(e, box) {
   else if (!e.shiftKey && (!inside || document.activeElement === last)) { e.preventDefault(); first.focus(); }
 }
 
-function Card({ children, onClick, style = {}, pad = 18, tone = 'surface' }) {
+function Card({ children, onClick, style = {}, pad = 18, tone = 'surface', className = '' }) {
   const [press, setPress] = useState(false);
   const clickable = !!onClick; // only a card that does something looks pressable
   return (
@@ -28,10 +28,10 @@ function Card({ children, onClick, style = {}, pad = 18, tone = 'surface' }) {
       onPointerDown={() => clickable && setPress(true)}
       onPointerUp={() => setPress(false)}
       onPointerLeave={() => setPress(false)}
-      className="fa-card"
+      className={'fa-card' + (className ? ' ' + className : '')}
       data-tone={tone}
       style={{
-        position: 'relative', borderRadius: 26, padding: pad,
+        position: 'relative', borderRadius: className.includes('fa-slab') ? '0 0 26px 26px' : 26, padding: pad,
         background: 'var(--card)',
         border: '1px solid var(--card-line)',
         boxShadow: press ? 'var(--shadow-press)' : 'var(--shadow-card)',
@@ -91,7 +91,7 @@ function Bar({ pct, color, track = 'var(--bar-track)', h = 9, delay = 120 }) {
   );
 }
 
-// ── Donut / "Lesní koláč" — animated, tappable arcs. Tap a segment → it
+// ── Donut — animated, tappable arcs. Tap a segment → it
 // thickens, others dim, and the centre shows that segment's label + value.
 function Donut({ segments, size = 168, thickness = 22, centerTop, centerMain, centerSub }) {
   const [sel, setSel] = useState(null);
@@ -154,11 +154,11 @@ function Donut({ segments, size = 168, thickness = 22, centerTop, centerMain, ce
   );
 }
 
-// ── Section label (eyebrow above a group) — the group's h2 under the screen's h1 ──
+// ── Section label (above a group) — the group's h2 under the screen's h1 ──
 function SectionLabel({ children, action, onAction }) {
   return (
     <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', margin: '2px 4px 10px' }}>
-      <h2 className="fa-seclabel" style={{ margin: 0, fontFamily: 'var(--sans)', fontSize: 11.5, fontWeight: 600, letterSpacing: 1.6, textTransform: 'uppercase', color: 'var(--ink-soft)', whiteSpace: 'nowrap' }}>{children}</h2>
+      <h2 className="fa-seclabel" style={{ margin: 0, fontFamily: 'var(--display)', fontSize: 18, fontWeight: 600, color: 'var(--ink-soft)' }}>{children}</h2>
       {action && <button className="fa-textbtn" onClick={onAction}>{action}</button>}
     </div>
   );

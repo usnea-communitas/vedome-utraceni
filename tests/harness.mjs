@@ -11,7 +11,7 @@ export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 // compile order, without the device frame, the Tweaks panel and the app shell (which mounts React)
 const SOURCES = [
-  'fa-storage.jsx', 'fa-core.jsx', 'fa-i18n.jsx', 'fa-forest.jsx', 'fa-wizard.jsx', 'fa-ui.jsx', 'fa-tree.jsx',
+  'fa-storage.jsx', 'fa-core.jsx', 'fa-i18n.jsx', 'fa-scene.jsx', 'fa-3d.jsx', 'fa-ui.jsx', 'fa-tree.jsx', 'fa-glass.jsx',
   'fa-invest.jsx', 'fa-prehled.jsx', 'fa-add.jsx', 'fa-screens.jsx', 'fa-plan.jsx', 'fa-store.jsx',
   'fa-onboard.jsx', 'fa-settings.jsx', 'fa-workshop.jsx',
 ];
@@ -69,11 +69,11 @@ export const plain = v => JSON.parse(JSON.stringify(v));
 // engine of Safari) or Firefox with BROWSER=webkit or BROWSER=firefox (S-17).
 // Firefox has no mobile emulation, so its pages drop isMobile and keep the rest.
 export const ENGINE = process.env.BROWSER || 'chromium';
-export async function launchBrowser() {
+export async function launchBrowser(chromiumArgs = []) {
   const playwright = await import('playwright');
   // CHROMIUM_PATH: a Chromium already on the machine, where Playwright's own cannot be downloaded
   const executablePath = ENGINE === 'chromium' ? process.env.CHROMIUM_PATH : undefined;
-  const browser = await playwright[ENGINE].launch(executablePath ? { executablePath } : {});
+  const browser = await playwright[ENGINE].launch({ ...(executablePath && { executablePath }), ...(ENGINE === 'chromium' && { args: chromiumArgs }) });
   if (ENGINE === 'firefox') {
     const newContext = browser.newContext.bind(browser);
     browser.newContext = ({ isMobile, ...options } = {}) => newContext(options);

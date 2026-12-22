@@ -1,124 +1,62 @@
-// fa-prehled.jsx — the Přehled (overview) screen. One unified overview card
-// (income + balance + "Lesní koláč peněz" donut), then the three 50/30/20
-// category cards, reserves and extra-income cards.
+// fa-prehled.jsx — the Přehled (overview) screen: the month in glass standing on the
+// card with its numbers, the latest expenses, the goals as trees and the income.
 
 function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, onEditExpense, onAllExpenses, profile, setProfile, onDefaultPlan }) {
   const a = APP;
   // an empty plan: the split chosen in onboarding goes into it in one tap
   const offer = !!onDefaultPlan && !a.allocated && faCanUseDefaultPlan(month);
-  const segs = a.categories.map(c => ({ value: c.actual, color: accentVar(c.accent), label: L(c.name) }));
-  // unallocated slice
-  if (a.remaining > 0) segs.push({ value: a.remaining, color: 'var(--unalloc)', label: L('Nerozděleno') });
-
+  const glass = faMonthGlass();
   return (
     <div className="fa-screen">
       <ScreenHeader
-        eyebrow="Vědomé utrácení"
         title={L('Přehled')}
         right={<MonthPill month={month} setMonth={setMonth} ratios={ratios} go={go} />}
       />
 
       <BackupReminder />
 
-      {/* ── Spojená přehledová karta: příjem + Lesní koláč ─────── */}
-      <Card pad={0} style={{ overflow: 'hidden', marginBottom: 22 }}>
-        {/* Lesní koláč peněz — hlavní priorita karty */}
-        <div style={{ position: 'relative', padding: '18px 20px 16px' }}>
-          <div className="fa-hero-glow" />
-          <div style={{ position: 'relative' }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px', marginBottom: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 7 }}>
-                <Icon name="leaf" size={18} stroke={1.7} color="var(--brand)" />
-                <h2 className="fa-cardtitle" style={{ fontSize: 19, whiteSpace: 'nowrap' }}>{faLabel(L('Lesní koláč peněz'), L('Kouzelný měšec'))}</h2>
-              </div>
-              {(() => {
-                // spending past the plan; putting more aside for "Future me" is not
-                const anyOver = a.categories.some(c => c.key !== 'budouci' && c.spent > c.planned);
-                // with no plan yet nothing can be over it, even once there are expenses
-                const nothing = !a.allocated;
-                const tone = nothing ? 'calm' : anyOver ? 'over' : 'ok';
-                const icon = nothing ? 'leaf' : anyOver ? 'alert' : 'check';
-                const label = nothing ? L('zatím bez plánu') : anyOver ? L('nad plán') : L('v plánu');
-                return <Chip tone={tone}><Icon name={icon} size={13} stroke={2.2} /> {label}</Chip>;
-              })()}
-            </div>
-          {/* the legend sits beside the donut and wraps below it when the card is too narrow */}
-          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 14 }}>
-            <Donut segments={segs} size={150} thickness={21} centerTop={L('Rozděleno')} centerMain={a.plannedPct + '\u00A0%'} centerSub={L('z příjmu')} />
-            <div style={{ flex: '1 1 140px', minWidth: 0, display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {a.categories.map(c => (
-                <div key={c.key} style={{ display: 'flex', alignItems: 'flex-start', gap: 9 }}>
-                  <span style={{ width: 9, height: 9, borderRadius: 3, background: accentVar(c.accent), flexShrink: 0, marginTop: 6 }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
-                      <span style={{ minWidth: 0, fontFamily: 'var(--sans)', fontSize: 13.5, color: 'var(--ink)', fontWeight: 600 }}>{L(c.name)}</span>
-                      <span style={{ fontFamily: 'var(--serif)', fontSize: 17, color: c.tone === 'over' ? 'var(--clay)' : 'var(--ink)', whiteSpace: 'nowrap' }}>{c.ofTarget}&nbsp;%</span>
-                    </div>
-                    <div style={{ fontFamily: 'var(--sans)', fontSize: 11, color: 'var(--ink-soft)' }}>{Lf('{a} z {b}', { a: kc(c.actual), b: kc(c.target) })}</div>
-                  </div>
-                </div>
-              ))}
-            </div>
+      {/* ── The month in glass, standing on the card that says it in numbers ── */}
+      <FaStageSlot>{wide => <MoneyGlass parts={glass} wide={wide} onPick={k => (k === 'free' ? go('plan') : onAllExpenses(k))} />}</FaStageSlot>
+      <Card pad={0} style={{ overflow: 'hidden', marginBottom: 26 }} className="fa-slab fa-slab-hero">
+        <div style={{ padding: '16px 18px 18px' }}>
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '6px 10px' }}>
+            <h2 className="fa-cardtitle" style={{ fontSize: 20 }}>{faLabel(L('Tvůj měsíc ve skle'), L('Lektvary měsíce'))}</h2>
+            <MonthChip />
           </div>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '4px 14px', marginTop: 16, fontFamily: 'var(--sans)', fontSize: 12.5, color: 'var(--ink-soft)' }}>
-              <span>{L('Rozděleno')} <strong style={{ color: 'var(--ink)', fontWeight: 600 }}>{kc(a.allocated)}</strong></span>
-              <span style={{ opacity: 0.4 }}>·</span>
-              <span>{L('Zbývá rozdělit')} <strong style={{ color: 'var(--moss-deep)', fontWeight: 600 }}>{kc(a.remaining)}</strong></span>
-            </div>
-            {offer ? (
-              <div className="fa-plan-offer">
-                <p>{Lf('Plán na {m} je zatím prázdný. Začni svým rozdělením — po položkách ho rozepíšeš později.', { m: faMonthInText(month) })}</p>
-                <button className="fa-cta fa-cta-solid fa-plan-offer-btn" onClick={ev => onDefaultPlan(ev.detail === 0)}>
-                  <Icon name="check" size={16} stroke={2.2} /> {Lf('Zapsat {r} do plánu', { r: faRatioText(ratios) })}
-                </button>
-              </div>
-            ) : !a.allocated && (
-              <p style={{ textAlign: 'center', margin: '10px auto 0', maxWidth: 270, fontFamily: 'var(--sans)', fontSize: 12.5, lineHeight: 1.45, color: 'var(--ink-soft)' }}>
-                {L('Další krok: v Plánu rozepiš, co patří do Potřebných — nájem, energie, jídlo.')}
-              </p>
-            )}
+          <p className="fa-glass-key">{a.allocated
+            ? L('Šířka nádoby je podíl z příjmu, hladina to, co zbývá. Budoucí já se naopak plní.')
+            : L('Nádoby jsou široké podle tvého rozdělení. Naplní se, až měsíci dáš plán.')}</p>
+          {(a.allocated > 0 || a.spentTotal > 0) && <div className="fa-plan-actual" style={{ marginTop: 14 }}><PlanActualRows month={month} glass /></div>}
+          <div className="fa-allot">
+            <span>{L('Rozděleno')} <strong>{kc(a.allocated)}</strong></span>
+            <span>{L('Zbývá rozdělit')} <strong>{kc(a.remaining)}</strong></span>
           </div>
+          {offer ? (
+            <div className="fa-plan-offer">
+              <p>{Lf('Plán na {m} je zatím prázdný. Začni svým rozdělením — po položkách ho rozepíšeš později.', { m: faMonthInText(month) })}</p>
+              <button className="fa-cta fa-cta-solid fa-plan-offer-btn" onClick={ev => onDefaultPlan(ev.detail === 0)}>
+                <Icon name="check" size={16} stroke={2.2} /> {Lf('Zapsat {r} do plánu', { r: faRatioText(ratios) })}
+              </button>
+            </div>
+          ) : !a.allocated && (
+            <p style={{ textAlign: 'center', margin: '10px auto 0', maxWidth: 270, fontFamily: 'var(--sans)', fontSize: 12.5, lineHeight: 1.45, color: 'var(--ink-soft)' }}>
+              {L('Další krok: v Plánu rozepiš, co patří do Potřebných — nájem, energie, jídlo.')}
+            </p>
+          )}
         </div>
-
         <button className="fa-cta" onClick={() => go('plan')}>
           {a.allocated ? L('Upravit měsíční plán') : L('Rozepsat měsíční plán')} <Icon name="chevron" size={16} stroke={2} />
         </button>
       </Card>
 
-      {/* ── Plán a skutečnost: how much of each category's plan the month has used ── */}
-      <PlanActual month={month} />
-
       {/* ── Poslední výdaje (uživatelské one-off) ─────────────── */}
       <RecentExpenses expenses={expenses} onDelete={deleteExpense} onEdit={onEditExpense} onAll={onAllExpenses} month={month} />
 
-      {/* ── Mini strom cílů (odkaz na Cíle) ─────────────────────── */}
-      <Card onClick={() => go('cile')} style={{ marginBottom: 22, paddingTop: 14, paddingBottom: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <Icon name="sprout" size={17} stroke={1.7} color="var(--brand)" />
-          <h2 className="fa-cardtitle" style={{ fontSize: 17, whiteSpace: 'nowrap' }}>{faLabel(L('Strom cílů'), L('Strom přání'))}</h2>
-          <Icon name="chevron" size={16} stroke={1.8} color="var(--ink-faint)" style={{ marginLeft: 'auto' }} />
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <GoalTree goals={a.reserves.goals} size={140} mini onClick={() => go('cile')} />
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 11 }}>
-            <div>
-              <div style={{ fontFamily: 'var(--sans)', fontSize: 11, letterSpacing: 0.5, textTransform: 'uppercase', color: 'var(--ink-faint)' }}>{L('Naspořeno')}</div>
-              <div style={{ fontFamily: 'var(--title)', fontSize: 22, fontWeight: 600, color: 'var(--ink)', whiteSpace: 'nowrap' }}>{kc(a.reserves.total)}</div>
-            </div>
-            {a.reserves.goalTotal > 0 ? (
-            <div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 5 }}>
-                <span style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)' }}>{Lf('z cíle {v}', { v: kc(a.reserves.goalTotal) })}</span>
-                <span style={{ fontFamily: 'var(--serif)', fontSize: 15, color: 'var(--brand)' }}>{Math.round(a.reserves.total / a.reserves.goalTotal * 100)}&nbsp;%</span>
-              </div>
-              <Bar pct={Math.round(a.reserves.total / a.reserves.goalTotal * 100)} color="var(--brand)" h={7} />
-            </div>
-            ) : (
-            <p style={{ fontFamily: 'var(--sans)', fontSize: 12, color: 'var(--ink-soft)', margin: 0, lineHeight: 1.45 }}>{L('Zasaď první cíl a strom začne růst.')}</p>
-            )}
-          </div>
-        </div>
-      </Card>
+      {/* ── The goals as a small stand of trees, with their list ── */}
+      <div className="fa-duo">
+        <GoalForest goals={a.reserves.goals} height={2.05} onPick={() => go('cile')} />
+        <YearGoals go={go} real={!!(profile && !profile.demo)} onChanged={() => setProfile && setProfile(loadFaProfile())} />
+      </div>
 
       {/* ── Zdroje příjmu (roční, sloupcový graf) ────────────────── */}
       <SectionLabel>{L('Zdroje příjmu')}</SectionLabel>
@@ -129,63 +67,73 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
         </div>
         {a.incomeSources.length > 0 && <SourceBars sources={a.incomeSources} />}
       </Card>
-
-      {/* ── Roční cíle (Year goals) — naplňující se „hadi" ──────── */}
-      <SectionLabel action={L('Detail')} onAction={() => go('cile')}>{L('Roční cíle')}</SectionLabel>
-      <YearGoals go={go} real={!!(profile && !profile.demo)} onChanged={() => setProfile && setProfile(loadFaProfile())} />
     </div>
+  );
+}
+
+// one word on the month: within its plan, over it, or not planned yet
+function MonthChip() {
+  // spending past the plan; putting more aside for "Future me" is not
+  const anyOver = APP.categories.some(c => c.key !== 'budouci' && c.spent > c.planned);
+  // with no plan yet nothing can be over it, even once there are expenses
+  const nothing = !APP.allocated;
+  return (
+    <Chip tone={nothing ? 'calm' : anyOver ? 'over' : 'ok'}>
+      <Icon name={nothing ? 'leaf' : anyOver ? 'alert' : 'check'} size={13} stroke={2.2} /> {nothing ? L('zatím bez plánu') : anyOver ? L('nad plán') : L('v plánu')}
+    </Chip>
   );
 }
 
 // ── Plán a skutečnost — the month's plan per category and what was used of it.
 // Expenses use up the plan; for "Future me" the expenses and goal deposits are
 // what was put aside, and more than planned is good news, not a warning.
-// The Overview and the Reflection show this same card, so their numbers agree.
+// The Overview and the Reflection show these same rows, so their numbers agree.
 function PlanActual({ month }) {
+  if (!APP.allocated && !APP.spentTotal) return null;
+  return (
+    <div style={{ marginBottom: 22 }}>
+      <Card>
+        <h2 className="fa-cardtitle" style={{ fontSize: 19, marginBottom: 14 }}>{L('Plán a skutečnost')}</h2>
+        <div className="fa-plan-actual"><PlanActualRows month={month} /></div>
+      </Card>
+    </div>
+  );
+}
+
+// glass: the vessels above already show how full each part is, so no bars repeat it
+function PlanActualRows({ month, glass }) {
   const a = APP;
   // the days left in the month shown, today included (only while it is the current one)
   const today = new Date();
   const daysLeft = month === faCurrentMonth() ? new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1 : 0;
-  if (!a.allocated && !a.spentTotal) return null;
   return (
-    <div className="fa-plan-actual" style={{ marginBottom: 22 }}>
-    <Card>
-      <div style={{ display: 'flex', alignItems: 'center', gap: 7, marginBottom: 14 }}>
-        <Icon name="plan" size={17} stroke={1.7} color="var(--brand)" />
-        <h2 className="fa-cardtitle" style={{ fontSize: 17, whiteSpace: 'nowrap' }}>{L('Plán a skutečnost')}</h2>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: glass ? 11 : 14 }}>
         {a.categories.map((c, i) => {
           const future = c.key === 'budouci';
           const over = c.spent > c.planned;
           const pct = c.planned > 0 ? Math.round(c.spent / c.planned * 100) : c.spent > 0 ? 101 : 0;
-          const note = !a.allocated ? (c.spent > 0 ? Lf('utraceno {v}', { v: kc(c.spent) }) : L('zatím bez plánu'))
-            : !over ? Lf('zbývá {v}', { v: kc(c.left) })
-            : future ? Lf('o {v} víc', { v: kc(-c.left) })
-            : Lf('přes plán o {v}', { v: kc(-c.left) });
+          const note = faLeftNote(c);
           const tone = over && a.allocated ? (future ? 'var(--moss-deep)' : 'var(--clay)') : 'var(--ink-soft)';
           return (
             <div key={c.key} data-cat={c.key}>
-              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8, marginBottom: glass ? 0 : 6 }}>
                 <span style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
                   <span style={{ width: 9, height: 9, borderRadius: 3, background: accentVar(c.accent), flexShrink: 0 }} />
                   <span style={{ fontFamily: 'var(--sans)', fontSize: 13.5, fontWeight: 600, color: 'var(--ink)' }}>{L(c.name)}</span>
                 </span>
                 <span className="fa-pa-note" style={{ fontFamily: 'var(--sans)', fontSize: 12, fontWeight: 600, color: tone, whiteSpace: 'nowrap' }}>{note}</span>
               </div>
-              <Bar pct={future ? Math.min(pct, 100) : pct} color={accentVar(c.accent)} h={7} delay={140 + i * 80} />
-              <div className="fa-pa-used" style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 5 }}>
+              {!glass && <Bar pct={future ? Math.min(pct, 100) : pct} color={accentVar(c.accent)} h={7} delay={140 + i * 80} />}
+              <div className="fa-pa-used" style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: glass ? 2 : 5, marginLeft: glass ? 16 : 0 }}>
                 {future ? Lf('odloženo {a} z {b}', { a: kc(c.spent), b: kc(c.planned) }) : Lf('utraceno {a} z {b}', { a: kc(c.spent), b: kc(c.planned) })}
               </div>
               {c.key === 'radost' && daysLeft > 1 && Math.floor(c.left / daysLeft) > 0 && (
-                <div className="fa-pa-day">{Lf('Do konce měsíce to vychází na {v} denně.', { v: kc(Math.floor(c.left / daysLeft)) })}</div>
+                <div className="fa-pa-day" style={glass ? { marginLeft: 16 } : null}>{Lf('Do konce měsíce to vychází na {v} denně.', { v: kc(Math.floor(c.left / daysLeft)) })}</div>
               )}
             </div>
           );
         })}
       </div>
-    </Card>
-    </div>
   );
 }
 
@@ -228,11 +176,10 @@ function Stat({ label, value, accent }) {
   );
 }
 
-function ScreenHeader({ eyebrow, title, right }) {
+function ScreenHeader({ title, right }) {
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: '10px 12px', margin: '4px 4px 18px' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px 12px', margin: '4px 4px 16px' }}>
       <div style={{ minWidth: 0 }}>
-        <div className="fa-eyebrow" style={{ fontFamily: 'var(--sans)', fontSize: 11, fontWeight: 600, letterSpacing: 1.8, textTransform: 'uppercase', color: 'var(--ink-faint)', marginBottom: 3 }}>{eyebrow}</div>
         <h1 className="fa-title" style={{ fontFamily: 'var(--title)', fontSize: 'clamp(27px, 8.6vw, 33px)', fontWeight: 600, color: 'var(--ink)', margin: 0, letterSpacing: -0.4, overflowWrap: 'break-word' }}>{title}</h1>
       </div>
       {right && <div style={{ marginLeft: 'auto' }}>{right}</div>}
@@ -329,17 +276,22 @@ function YearGoals({ go, real, onChanged }) {
   const open = (e) => { if (e.type === 'click' || e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go('cile'); } };
 
   return (
-    <Card pad={0} style={{ overflow: 'hidden', marginBottom: 8 }}>
+    <Card pad={0} className="fa-slab" style={{ overflow: 'hidden' }}>
+      <div className="fa-goals-head">
+        <h2 className="fa-cardtitle">{faLabel(L('Tvůj malý les'), L('Tvé malé trezory'))}</h2>
+        <button className="fa-textbtn" onClick={() => go('cile')}>{L('Detail')}</button>
+        <p>{goals.length ? <React.Fragment>{L('Naspořeno')} <strong>{kc(APP.reserves.total)}</strong> {Lf('z cíle {v}', { v: kc(APP.reserves.goalTotal) })}</React.Fragment> : L('Zasaď první cíl a strom začne růst.')}</p>
+      </div>
       {goals.map((g, i) => {
         const pct = g.target > 0 ? Math.min(Math.round(g.saved / g.target * 100), 999) : 0;
         const done = pct >= 100;
         return (
           <div key={(g.id || g.name) + '|' + i} className="fa-listrow" role="button" tabIndex={0} onClick={open} onKeyDown={open}
-            style={{ borderTop: i ? '1px solid var(--card-line)' : 'none', cursor: 'pointer' }}>
+            style={{ borderTop: '1px solid var(--card-line)', cursor: 'pointer' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 10 }}>
               <Medallion icon={g.icon} accent={g.accent} size={34} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontFamily: 'var(--serif)', fontSize: 16, color: 'var(--ink)', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{faDataLabel(g.name)}</div>
+                <div style={{ fontFamily: 'var(--serif)', fontSize: 16, color: 'var(--ink)', fontWeight: 500, lineHeight: 1.25, overflowWrap: 'anywhere' }}>{faDataLabel(g.name)}</div>
                 <div style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: 1, whiteSpace: 'nowrap' }}>{Lf('{a} z {b}', { a: kc(g.saved), b: kc(g.target) })}</div>
               </div>
               <div style={{ fontFamily: 'var(--serif)', fontSize: 18, color: done ? 'var(--moss-deep)' : accentText(g.accent), whiteSpace: 'nowrap' }}>{pct}&nbsp;%</div>
@@ -422,7 +374,7 @@ function SourceBars({ sources }) {
   );
 }
 
-Object.assign(window, { Prehled, PlanActual, ScreenHeader, GrowthMark, YearGoals, SnakeBar, SourceBars });
+Object.assign(window, { Prehled, PlanActual, MonthChip, ScreenHeader, GrowthMark, YearGoals, SnakeBar, SourceBars });
 
 // ── a quiet reminder to save a backup (rules: faBackupDue in fa-store.jsx) ──
 // In Safari on an iPhone it also points to the home screen, where the app keeps

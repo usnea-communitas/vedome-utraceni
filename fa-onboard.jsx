@@ -24,7 +24,7 @@ function faReserveSuggestion(income, needPct) {
   return Math.max(1000, Math.round(income * needPct / 100 * 3 / 1000) * 1000);
 }
 
-function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
+function Onboarding({ onTheme, onFinish, defaultRatios, initialTheme, lang, setLang }) {
   const [step, setStep] = useOb(0);
   const [name, setName] = useOb('');
   const [income, setIncome] = useOb('');
@@ -200,15 +200,13 @@ function Onboarding({ onFinish, defaultRatios, initialTheme, lang, setLang }) {
           <h1 className="fa-onb-h">{L('Vyber si vzhled')}</h1>
           <p className="fa-onb-p">{L('Kdykoliv jde změnit ve Více → Vzhled.')}</p>
           <div style={{ display: 'flex', gap: 10 }}>
-            <button className="fa-onb-theme" data-on={theme === 'lesní'} aria-pressed={theme === 'lesní'} onClick={() => setTheme('lesní')}>
-              <span className="fa-onb-theme-art" style={{ background: 'linear-gradient(160deg, #EFE9D8 0%, #DCE1C4 55%, #AFC392 100%)', color: '#3D5235' }}>
-                <Icon name="sprout" size={26} stroke={1.6} />
+            <button className="fa-onb-theme" data-on={theme === 'lesní'} aria-pressed={theme === 'lesní'} onClick={() => { setTheme('lesní'); onTheme && onTheme('lesní'); }}>
+              <span className="fa-onb-theme-art" style={{ backgroundImage: 'url(assets/scene-forest-m.webp)' }}>
               </span>
               <span>{L('Lesní klid')}</span>
             </button>
-            <button className="fa-onb-theme" data-on={theme === 'kouzelnický'} aria-pressed={theme === 'kouzelnický'} onClick={() => setTheme('kouzelnický')}>
-              <span className="fa-onb-theme-art" style={{ background: 'linear-gradient(165deg, #2A2C4A 0%, #1B1C33 60%, #12121F 100%)', color: '#D9B45C' }}>
-                <Icon name="castle" size={26} stroke={1.6} />
+            <button className="fa-onb-theme" data-on={theme === 'kouzelnický'} aria-pressed={theme === 'kouzelnický'} onClick={() => { setTheme('kouzelnický'); onTheme && onTheme('kouzelnický'); }}>
+              <span className="fa-onb-theme-art" style={{ backgroundImage: 'url(assets/scene-study-m.webp)' }}>
               </span>
               <span>{L('Kouzelnický')}</span>
             </button>

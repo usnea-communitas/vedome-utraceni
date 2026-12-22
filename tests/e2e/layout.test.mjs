@@ -1,6 +1,6 @@
 // Every language at every width (S-18): the lock screen, the onboarding, the six
 // tabs and every sheet, in the five languages, at 320, 360, 390 and 430 px and in
-// the phone frame on a laptop, in both themes. A text that runs past its box,
+// a laptop window, in both themes. A text that runs past its box,
 // is cut off by it or leaves the screen is a failure.
 // Run: npm run test:layout (first time: npx playwright install chromium)
 import { test, before, after } from 'node:test';

@@ -154,8 +154,9 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
     const left = (APP.allocated ? c.planned : c.target) - c.spent;
     const after = !edit && amt > 0 && cat === c.key && (day || '').slice(0, 7) === month;
     const v = after ? left - amt : left;
-    if (v < 0) return { neg: c.key !== 'budouci', text: c.key === 'budouci' ? Lf('o {v} víc', { v: kc(-v) }) : Lf('přes o {v}', { v: kc(-v) }) };
-    return { neg: false, text: after ? Lf('zbude {v}', { v: kc(v) }) : Lf('zbývá {v}', { v: kc(v) }) };
+    if (v < 0) return { neg: c.key !== 'budouci', level: c.key === 'budouci' ? 1 : 0, text: c.key === 'budouci' ? Lf('o {v} víc', { v: kc(-v) }) : Lf('přes o {v}', { v: kc(-v) }) };
+    const plan = APP.allocated ? c.planned : c.target;
+    return { neg: false, level: plan > 0 ? Math.max(0, Math.min(1, c.key === 'budouci' ? 1 - v / plan : v / plan)) : 0, text: after ? Lf('zbude {v}', { v: kc(v) }) : Lf('zbývá {v}', { v: kc(v) }) };
   };
 
   return (
@@ -201,7 +202,7 @@ function AddSheet({ open, onClose, onSave, expenses, month, preset, edit }) {
             const left = leftOf(c);
             return (
               <button key={c.key} data-on={cat === c.key} aria-pressed={cat === c.key} onClick={() => setCat(c.key)}
-                style={{ ['--cp']: accentVar(c.accent), ['--cp-soft']: accentSoft(c.accent) }}>
+                style={{ ['--cp']: accentVar(c.accent), ['--cp-soft']: accentSoft(c.accent), ['--lv']: left.level }}>
                 <Icon name={c.icon} size={17} stroke={1.8} />
                 <span>{L(c.name)}</span>
                 <em className="fa-cat-left" data-neg={left.neg}>{left.text}</em>
@@ -282,7 +283,7 @@ function RecentExpenses({ expenses, onDelete, onEdit, onAll, month }) {
           <span>{month && month !== faCurrentMonth()
             ? Lf('Celkem za {m}: {v}', { m: getFaLang() === 'en' ? faMonthLabel(month) : faMonthLabel(month).toLocaleLowerCase(), v: kc(total) })
             : Lf('Celkem tento měsíc {v}', { v: kc(total) })}</span>
-          {expenses.length > FA_RECENT && <button type="button" className="fa-textbtn fa-exp-all" onClick={onAll}>{Lf('Všechny výdaje ({n})', { n: expenses.length })}</button>}
+          {expenses.length > FA_RECENT && <button type="button" className="fa-textbtn fa-exp-all" onClick={() => onAll()}>{Lf('Všechny výdaje ({n})', { n: expenses.length })}</button>}
         </div>
       </Card>
     </div>
@@ -290,9 +291,10 @@ function RecentExpenses({ expenses, onDelete, onEdit, onAll, month }) {
 }
 
 // ── every expense of the month, by day, with a filter by part ───────────
+// open: true, or the key of the part to show first
 function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }) {
   const [cat, setCat] = useX('all');
-  useXE(() => { if (open) setCat('all'); }, [open]);
+  useXE(() => { if (open) setCat(open === true ? 'all' : open); }, [open]);
   if (!open) return null;
   const list = faNewestFirst(expenses).filter(e => cat === 'all' || faCatOf(e.cat).key === cat);
   const days = [];
@@ -303,7 +305,7 @@ function MonthExpensesSheet({ open, onClose, expenses, month, onEdit, onDelete }
   });
   const total = list.reduce((s, e) => s + (+e.amount || 0), 0);
   return (
-    <SettingsSheet open={open} title={Lf('Výdaje: {m}', { m: faMonthInText(month) })} onClose={onClose}>
+    <SettingsSheet open={!!open} title={Lf('Výdaje: {m}', { m: faMonthInText(month) })} onClose={onClose}>
       <div className="fa-chips" role="group" aria-label={L('Kategorie')}>
         <button type="button" className="fa-chipbtn" data-acc={cat === 'all'} aria-pressed={cat === 'all'} onClick={() => setCat('all')}>{L('Vše')}</button>
         {APP.categories.map(c => (
