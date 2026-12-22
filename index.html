@@ -992,6 +992,8 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-glass-btn:focus-visible { outline: 2px solid #FFFDF4; outline-offset: -1px; box-shadow: 0 0 0 4px rgba(20,28,12,.55); }
 .fa-glass-labels { position: relative; height: 27px; margin-top: -1px; background: var(--card); font-family: var(--sans); font-size: 13px; font-weight: 600; color: var(--ink); }
 .fa-glass-labels span { position: absolute; top: 9px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fa-glass-labels small { font-size: 11px; }
+.fa-glass-labels span:has(> small) { overflow: visible; }
 .fa-glass-labels span[data-free="true"] { color: var(--ink-soft); font-weight: 500; }
 .fa-glass-labels span[data-over="true"], .fa-glass-labels span[data-over="true"] em { color: var(--clay); }
 .fa-glass-key { font-family: var(--sans); font-size: 12.5px; line-height: 1.45; color: var(--ink-soft); margin: 5px 0 0; text-wrap: pretty; }
@@ -1004,10 +1006,17 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-sprout { width: 54px; height: 62px; flex-shrink: 0; border-radius: 16px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .fa-sprout canvas { width: 54px; height: 62px; display: block; }
 /* flat stand-ins without WebGL: the same widths and levels, drawn by the page */
-.fa-glass-flat { position: absolute; inset: 0; }
-.fa-glass-flat::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 20%; background: color-mix(in srgb, var(--card) 88%, #000); clip-path: polygon(2.2% 0, 97.8% 0, 100% 100%, 0 100%); }
-.fa-flat-vessel { position: absolute; bottom: 8%; height: 70%; border-radius: 5px 5px 13px 13px; overflow: hidden; border: 5px solid rgba(255,255,255,.34); border-top-width: 2px; background: rgba(255,255,255,.16); box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 8px 18px rgba(20,28,10,.28); transition: left .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1); }
-.fa-flat-vessel i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(90deg, color-mix(in oklab, var(--liquid), #000 12%), color-mix(in oklab, var(--liquid), #fff 14%) 30%, var(--liquid)); box-shadow: inset 0 2px 0 rgba(255,255,255,.4); transition: height .9s cubic-bezier(.3,.8,.3,1); }
+.fa-glass-flat { position: absolute; inset: 0; container-type: inline-size; }
+.fa-glass-flat::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 23.3%; background: var(--card); border-radius: 26px 26px 0 0; border-radius: 7cqw 7cqw 0 0; }
+.fa-flat-vessel { position: absolute; bottom: 12.6%; height: 65.1%; transition: left .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1); }
+.fa-flat-jar { position: absolute; inset: 0; box-sizing: border-box; overflow: hidden; border: 4px solid #EDEFE4; border-width: 1.25cqw; border-radius: 40px; border-radius: 11.5cqw; background: #E4E7DB; box-shadow: 0 0 0 1px rgba(80,90,60,.22), 0 5px 9px rgba(30,40,16,.18); }
+.fa-flat-jar > span { position: absolute; inset: 9% 0 0; }
+.fa-flat-jar i { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(color-mix(in oklab, var(--liquid), #fff 14%), var(--liquid) 60%); box-shadow: inset 0 3px 0 rgba(255,255,255,.35); transition: height .9s cubic-bezier(.3,.8,.3,1); }
+.fa-flat-hat { position: absolute; left: 50%; bottom: 97%; width: min(62px, 92%); width: min(15cqw, 92%); transform: translateX(-50%); overflow: visible; }
+.fa-flat-face { position: absolute; left: 50%; top: 50%; width: min(72px, 96%); width: min(18cqw, 96%); transform: translate(-50%, -50%); overflow: visible; }
+.fa-flat-vessel[data-slim="true"] .fa-flat-face { width: 150%; }
+.fa-flat-line { fill: none; stroke: #2B1F1C; stroke-width: 2.2; stroke-linecap: round; }
+.fa-root[data-theme="wizard"] .fa-flat-jar { background: #C9C8E2; border-color: #DDDCF0; }
 .fa-forest-flat { display: flex; justify-content: center; padding: 14px 0 10px; background: var(--card); border-radius: 26px 26px 0 0; }
 /* the desktop stage */
 .fa-stage3d { position: absolute; left: 0; top: 0; bottom: 0; right: calc(clamp(24px, 5vw, 96px) + 436px); display: flex; align-items: center; justify-content: center; padding: 24px clamp(24px, 4vw, 72px); }
@@ -1023,7 +1032,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 
 @media (prefers-reduced-motion: reduce) {
   .fa-stage .fa-screen > * { transition: none !important; opacity: 1 !important; transform: none !important; }
-  .fa-scene-pan, .fa-scene-img, .fa-tab-mark, .fa-flat-vessel, .fa-flat-vessel i { transition: none !important; }
+  .fa-scene-pan, .fa-scene-img, .fa-tab-mark, .fa-flat-vessel, .fa-flat-jar i { transition: none !important; }
 }
 /* ════════════════════ ADD EXPENSE (FAB + SHEET) ════════════════════ */
 .fa-fab {
@@ -1249,6 +1258,30 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
 .fa-reached .fa-glass { max-width: 420px; margin: 0 auto; }
 .fa-reached .fa-glass-labels { background: none; }
 .fa-reached .fa-textbtn { margin-top: 8px; }
+
+/* ── a feature explains itself: once beside it, always under More ── */
+.fa-guide { margin: 10px 0 14px; padding: 15px 16px 14px; border-radius: 20px; background: var(--moss-soft); color: var(--ink); font-family: var(--sans); }
+.fa-card > .fa-guide { margin: 0; border-radius: 0; }
+.fa-guide h2, .fa-guide h3 { margin: 0 0 7px; font-family: var(--title); font-size: 19px; font-weight: 600; line-height: 1.25; text-wrap: balance; }
+.fa-guide p { margin: 0 0 7px; font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.fa-guide-end { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 12px; margin-top: 12px; }
+.fa-guide-end .fa-ghostbtn { flex-shrink: 0; background: var(--card); }
+.fa-guide-end span { flex: 1 1 140px; font-size: 12px; line-height: 1.4; }
+.fa-onb-jars { max-width: 250px; margin: -6px auto 12px; }
+.fa-onb-jars .fa-glass .fa-glass-labels { height: 6px !important; border-radius: 0 0 16px 16px; }
+.fa-guide-spot { position: absolute; outline: none; }
+.fa-try { margin-top: 12px; }
+.fa-try-show { overflow: hidden; max-width: 330px; margin: 0 auto; }
+.fa-try-show .fa-glass .fa-glass-labels { height: 34px !important; border-radius: 0 0 18px 18px; }
+.fa-try-show .fa-rings { width: 190px; margin: 4px auto 10px; }
+.fa-try-move { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 13.5px; font-weight: 600; }
+.fa-try-move .fa-range { flex: 1; min-width: 0; }
+.fa-guide .fa-try p { margin: 7px 0 0; font-size: 13px; }
+.fa-guide-list > div + div { border-top: 1px solid var(--card-line); }
+.fa-guide-list h3 { margin: 0; }
+.fa-guide-list h3 button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 2px; border: 0; background: none; cursor: pointer; text-align: left; font-family: var(--sans); font-size: 15px; font-weight: 500; line-height: 1.3; color: var(--ink); }
+.fa-guide-list h3 button span { flex: 1; min-width: 0; }
+.fa-guide-list .fa-guide { margin: 0 0 14px; }
 .fa-into { margin-top: 13px; }
 .fa-wait { display: block; margin: 6px auto 0; }
 .fa-find { margin-bottom: 10px; }
@@ -1545,7 +1578,7 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--brand); out
   <!-- app.js is generated from the .jsx files by `npm run compile` -->
   <script src="vendor/react.production.min.js?v=18.3.1"></script>
   <script src="vendor/react-dom.production.min.js?v=18.3.1"></script>
-  <script src="app.js?v=2710997f9a"></script>
+  <script src="app.js?v=9118cce7db"></script>
   <script src="register-sw.js"></script>
 </body>
 </html>

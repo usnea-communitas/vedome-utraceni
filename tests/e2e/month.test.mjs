@@ -72,7 +72,7 @@ for (const theme of ['lesní', 'kouzelnický']) {
     // the Reflection of December, with the note written in November
     await page.locator('.fa-letter').waitFor();
     assert.match(await page.locator('.fa-letter').innerText(), /Lístky na koncert/);
-    assert.equal(await page.locator('.fa-ring').count(), 6);
+    assert.equal(await page.locator('.fa-ring:not(.fa-try .fa-ring)').count(), 6);
     for (let i = 0; i < 4; i += 1) {
       const head = page.locator('#fa-quiz-' + i);
       await page.waitForFunction(n => document.getElementById('fa-quiz-' + n).getAttribute('aria-expanded') === 'true', i);
@@ -86,7 +86,7 @@ for (const theme of ['lesní', 'kouzelnický']) {
     await page.locator('.fa-close-done').waitFor();
     const month = (await stored(page, 'fa.reflexe'))[TURN.before];
     assert.deepEqual([month.closed, month.note, Object.keys(month.answers).length], ['2027-01-03', 'Lyže plánovat už v říjnu.', 4]);
-    assert.equal(await page.locator('.fa-ring').count(), 7);
+    assert.equal(await page.locator('.fa-ring:not(.fa-try .fa-ring)').count(), 7);
     await clean(page, 'reflection, closed');
     // the Overview brings the note instead of the invitation; put away, it stays away
     await tab(page, 0);

@@ -45,6 +45,7 @@ function Payments({ month, expenses, onPay, onChanged }) {
     <div style={{ marginBottom: 22 }}>
       <SectionLabel action={choose ? L('Hotovo') : L('Vybrat platby')} onAction={() => setChoose(!choose)}>{L('Pravidelné platby')}</SectionLabel>
       <Card pad={0} style={{ overflow: 'hidden' }}>
+        <FirstTime id="platby" />
         {choose ? (
           <div className="fa-pay-choose">
             <p>{L('Které položky plánu platíš najednou? Ty ti tu každý měsíc nabídneme k zapsání.')}</p>
@@ -110,6 +111,7 @@ function PourSheet({ to, month, onClose, onPour }) {
   );
   return (
     <SettingsSheet open title={L('Přelít mezi nádobami')} onClose={onClose}>
+      <FirstTime id="prelevani" sheet />
       <div className="fa-pour-glass"><MoneyGlass parts={parts} own /></div>
       {row(L('Kam'), APP.categories.map(c => ({ key: c.key, name: L(c.name), accent: c.accent })), target, k => { setTarget(k); setPicked(null); })}
       {sources.length > 0 && row(L('Odkud'), sources, from && from.key, setPicked)}
@@ -144,6 +146,7 @@ function WishShelf({ onBuy }) {
     <div style={{ marginBottom: 22 }}>
       <SectionLabel>{L('Rozmysli si to')}</SectionLabel>
       <Card pad={0} style={{ overflow: 'hidden' }}>
+        <FirstTime id="policka" />
         {wait.map((w, i) => (
           <div key={w.id} className="fa-wish" data-ripe={w.day < today} style={{ borderTop: i ? '1px solid var(--card-line)' : 'none' }}>
             <div><strong>{faDataLabel(w.name)}</strong><span>{kc(w.amount)}</span></div>
@@ -180,6 +183,7 @@ function Grove({ goals, onBack }) {
     <div style={{ marginBottom: 20 }}>
       <SectionLabel>{faLabel(L('Háj splněných cílů'), L('Síň splněných cílů'))}</SectionLabel>
       <Card pad={0} style={{ overflow: 'hidden' }}>
+        <FirstTime id="haj" />
         {goals.map((g, i) => (
           <div key={g.id || g.name} className="fa-pay" style={{ borderTop: i ? '1px solid var(--card-line)' : 'none' }}>
             <GoalSprout g={g} />

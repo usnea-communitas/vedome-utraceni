@@ -1,9 +1,9 @@
 // fa-3d.jsx — the app's two real 3D objects, drawn with plain WebGL 2 (no library):
-// · the month in glass: one vessel per part of the plan. The inside of each vessel is as
-//   wide as its share of the income and the liquid stands as high as what is left of it
-//   (for "Future me": what was put aside), so equal areas are equal money. Depth goes
-//   off by an oblique projection: the front faces are never foreshortened, whichever
-//   way the object leans, and the picture cannot distort the proportions.
+// · the month in glass: one little jar with a face per part of the plan. The inside of
+//   each jar is as wide as its share of the income and the liquid stands as high as what
+//   is left of it (for "Future me": what was put aside). The jars are seen straight from
+//   the front, drawn from distance fields: every edge is smoothed per pixel, nothing is
+//   foreshortened, and the picture cannot distort the proportions.
 // · the goal trees: one tree per goal, exactly as tall against its stake as the goal
 //   is full. They grow from the same data, they are not pictures of stages.
 // Every view shares one hidden WebGL canvas and copies its picture into its own 2D
@@ -16,126 +16,126 @@ precision highp float;
 out vec4 O;
 uniform vec2 uRes;       // px of the view
 uniform float uScale;    // px per world unit
-uniform vec2 uLean;      // oblique shift of depth (x), eye height (y)
-uniform float uTime, uWiz, uHalfW, uFocus;
-uniform int uAA, uN;
-uniform vec4 uV[4];      // centre x, half width of the cavity, level 0..1, emptiness(1 = no liquid ever)
-uniform vec4 uW[4];      // slosh tilt, ripple, pour radius, glow
+uniform vec2 uLean;      // where the little ones look (x)
+uniform float uTime, uWiz;
+uniform int uN;
+uniform vec4 uV[4];      // centre x, half width of the cavity, level 0..1, who it is (0 need, 1 fun, 2 future me, 3 unallocated)
+uniform vec4 uW[4];      // slosh tilt, ripple, pour radius, mood (0 asleep, 1 content, 2 surprised)
 uniform vec3 uCol[4];
 uniform vec3 uSlab;
 uniform sampler2D uBg;
 uniform vec4 uBgMap;     // screen uv of this view inside the backdrop: offset, size
+uniform vec4 uBox;       // wall, floor, height of a body, top of the shelf
+uniform vec3 uFill;      // the liquid's lowest and highest level above the floor, roundness of a body
 
-const float ZF=.62, ZC=-.22, HD=.33, HT=1.5, WALL=.055, BOT=.15, CT=1.40;
-const float RO=.10, RC=.055;
-float seed; int gA=0,gB=0;
-void pick(float x){ float a=1e3,b=1e3; gA=0; gB=0; for(int i=0;i<4;i++){ if(i>=uN)break; float d=abs(x-uV[i].x)-uV[i].y; if(d<a){b=a;gB=gA;a=d;gA=i;} else if(d<b){b=d;gB=i;} } }
-float rbox(vec3 p, vec3 b, float r){ vec3 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r; }
-// rounded in plan, crisper at top and bottom
-float slabbox(vec3 p, vec3 b, float r, float e){ vec2 q=abs(p.xz)-b.xz+r; float d=length(max(q,0.))+min(max(q.x,q.y),0.)-r; vec2 w=vec2(d,abs(p.y)-b.y)+e; return length(max(w,0.))+min(max(w.x,w.y),0.)-e; }
-float o1(vec3 p,int i){ float hw=uV[i].y+WALL; return slabbox(p-vec3(uV[i].x,HT*.5,ZC),vec3(hw,HT*.5,HD),min(RO,hw*.8),.03); }
-float sdO(vec3 p){ return min(o1(p,gA),o1(p,gB)); }
-float c1(vec3 p,int i){ float hw=uV[i].y; float top=HT+.4; return slabbox(p-vec3(uV[i].x,(BOT+top)*.5,ZC),vec3(hw,(top-BOT)*.5,HD-WALL),min(RC,hw*.8),.045); }
-float sdC(vec3 p){ return min(c1(p,gA),c1(p,gB)); }
-int near(vec3 p){ return abs(p.x-uV[gA].x)-uV[gA].y<abs(p.x-uV[gB].x)-uV[gB].y?gA:gB; }
-float surf(int i, vec3 p){ float x=p.x-uV[i].x; float l=BOT+uV[i].z*(CT-BOT); float r=uW[i].y;
-  float w=uW[i].x*x + r*(.5*sin(x*9.+uTime*7.)+.35*sin(x*15.-uTime*9.+p.z*6.)+.3*cos(p.z*11.+uTime*6.));
-  // meniscus: the liquid climbs the wall a little
-  float e=max(-sdC(p),0.); return l+w+.022*exp(-e*38.); }
-float sdL(vec3 p){ int i=near(p); if(uV[i].z<.004&&uW[i].z<.001) return 1e3; float d=(p.y-surf(i,p))*.8;
-  if(uW[i].z>.001){ vec2 q=vec2(p.x-uV[i].x,p.z-ZC); d=min(d,length(q)-uW[i].z*(1.+.12*sin(p.y*9.+uTime*13.))); } return d; }
-// 0 air, 1 glass, 2 liquid
-int medium(vec3 p){ if(sdC(p)<0.) return sdL(p)<0.?2:0; return sdO(p)<0.?1:0; }
-float nearest(vec3 p){ float c=sdC(p); float d=min(abs(sdO(p)),abs(c)); if(c<.02) d=min(d,abs(sdL(p))); return d; }
-vec3 grad(vec3 p,int w){ vec2 e=vec2(.0035,0.); 
-  #define F(q) (w==0?sdO(q):(w==1?sdC(q):sdL(q)))
-  return normalize(vec3(F(p+e.xyy)-F(p-e.xyy),F(p+e.yxy)-F(p-e.yxy),F(p+e.yyx)-F(p-e.yyx))); }
-float sq(float x){return x*x;}
-float box2(vec2 p, vec2 c, vec2 b, float s){ vec2 q=abs(p-c)-b; return smoothstep(s,-s,max(q.x,q.y)); }
-vec3 bgAt(vec2 uv,float lod){ vec2 e=exp2(lod)*vec2(.6/256.,.6/144.); uv=clamp(uv,.03,.97); vec3 c=textureLod(uBg,uv+e,lod).rgb+textureLod(uBg,uv-e,lod).rgb+textureLod(uBg,uv+vec2(e.x,-e.y),lod).rgb+textureLod(uBg,uv-vec2(e.x,-e.y),lod).rgb; return pow(c*.25,vec3(2.2)); }
-// the room the glass reflects: a tall window left, a warm low light right, the scene around
-vec3 env(vec3 d,vec3 p){
-  vec2 a=vec2(atan(d.x,d.z+1e-4)/3.14159+p.x*.16-uLean.x*.5, d.y+p.y*.42); a.x+=p.y*.05;
-  vec3 c=bgAt(vec2(.5+a.x*.5,.55-a.y*.4),3.5)*(uWiz>.5?1.4:1.15);
-  float win=box2(a,vec2(-.30,.28),vec2(.085,.42),.03);
-  win*=1.-.75*box2(a,vec2(-.30,.28),vec2(.006,.5),.006);
-  win*=1.-.75*box2(a,vec2(-.30,.30),vec2(.2,.012),.01);
-  c+=win*mix(vec3(3.2,3.1,2.7),vec3(.9,1.25,2.3),uWiz);
-  c+=box2(a,vec2(.36,.05),vec2(.03,.30),.03)*mix(vec3(1.5,1.35,1.),vec3(3.4,1.7,.55),uWiz);
-  c+=smoothstep(.75,1.,d.y)*mix(vec3(.75),vec3(.12,.16,.3),uWiz);
-  return c; }
-const vec3 L0=vec3(-.42,1.,-.62);
-vec3 absorb(vec3 c){ return -log(clamp(c,.02,.97)); }
-vec3 slabCol(vec3 p){ pick(p.x);
-  vec3 base=uSlab; vec3 l=normalize(L0);
-  // light through the vessels: coloured where it crosses the liquid
-  vec3 T=vec3(1.); float gl=0.; float st=.13; vec3 q=p+l*(.02+st*seed);
-  float pen=.035;
-  for(int i=0;i<15;i++){ float o=sdO(q); if(o<.12){ float c=sdC(q); float ins=smoothstep(pen,-pen,o);
-      if(c<0.){ float li=smoothstep(pen,-pen,sdL(q)); int k=near(q); T*=exp(-absorb(uCol[k])*li*st*2.1); gl+=li*st; }
-      else T*=1.-.10*ins; }
-    pen+=.012; q+=l*st; }
-  float ao=exp(-max(sdO(p+vec3(0.,.015,0.)),0.)*9.); 
-  vec3 c=base*mix(vec3(.42),vec3(1.),T)*(1.-.45*ao);
-  float lum=dot(T,vec3(.33)); c+=base*T*T*gl*mix(.95,1.5,uWiz)*(1.-lum*.5);
-  // light spilled by a glowing liquid
-  if(uWiz>.5) for(int i=0;i<4;i++){ if(i>=uN)break; vec2 w=vec2(max(abs(p.x-uV[i].x)-uV[i].y,0.),max(abs(p.z-ZC)-HD,0.)); c+=base*uCol[i]*uV[i].z*exp(-dot(w,w)*22.)*1.5*(uV[i].w<.5?1.:0.); }
-  return c; }
-float hash(vec3 p){ p=fract(p*.3183099+.1); p*=17.; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
-float noise(vec3 x){ vec3 i=floor(x),f=fract(x); f=f*f*(3.-2.*f); return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z); }
-vec4 shade(vec2 fc){
-  vec2 u=vec2(fc.x-uRes.x*.5,fc.y)/uScale;
-  vec3 d=normalize(vec3(uLean.x,-uLean.y,-1.)); vec3 p=vec3(u,ZF); p-=d*.02;
-  // slab outline (rounded at the back)
-  vec2 suv=uBgMap.xy+vec2(fc.x,uRes.y-fc.y)/uRes*uBgMap.zw;
-  float t=0.; bool hit=false; pick(u.x+d.x/-d.z*(ZF-ZC));
-  for(int i=0;i<70;i++){ float h=sdO(p); if(h<.0012){hit=true;break;} if(p.z<-.75||p.y<-.02&&h>.05) break; p+=d*max(h*.92,.0012); }
-  vec4 floorC=vec4(0.);
-  { float tt=-u.y/d.y; vec3 f=vec3(u,ZF)+d*tt; float bz=ZF-1.27; float rr=.26; vec2 q=vec2(abs(f.x)-uHalfW+rr,-(f.z-bz)+rr); float e=length(max(q,0.))+min(max(q.x,q.y),0.)-rr; float a=smoothstep(.5,-.5,e*uScale*uLean.y*1.6);
-    if(d.y<0.&&a>0.&&!hit) floorC=vec4(slabCol(f)*mix(1.,.93,smoothstep(ZF,bz,f.z)),a); }
-  if(!hit) return floorC;
-  vec3 col=vec3(0.),thr=vec3(1.); int m=0; vec3 rd=d; bool out_=false; float edge=0.;
-  for(int ev=0;ev<9;ev++){
-    // the interface here
-    float so=abs(sdO(p)),sc=abs(sdC(p)); int w=so<sc?0:1; if(sdC(p)<.003){ if(abs(sdL(p))<min(so,sc)) w=2; }
-    vec3 n=grad(p,w); if(w==1) n=-n; // outward from glass
-    if(dot(n,rd)>0.) n=-n;
-    vec3 pn=p-n*.006; int m2=medium(pn);
-    float n1=m==0?1.:(m==1?1.48:1.35), n2=m2==0?1.:(m2==1?1.48:1.35);
-    if(m2!=m){
-      float c1=-dot(n,rd); float f0=sq((n1-n2)/(n1+n2)); float F=f0+(1.-f0)*pow(1.-c1,5.);
-      vec3 rr=reflect(rd,n); vec3 tt=refract(rd,n,n1/n2);
-      bool tir=dot(tt,tt)<.01; if(tir) F=1.;
-      col+=thr*F*env(rr,p)*(ev==0?1.8:.7);
-      if(ev==0){ edge=pow(1.-c1,2.); }
-      if(tir){ rd=rr; p+=n*.006; } else { thr*=1.-F; rd=tt; p=pn; m=m2; }
-    } else p=pn;
-    // travel to the next one
-    float len=0.; bool end=false;
-    for(int i=0;i<44;i++){ float h=nearest(p); if(h<.0016&&len>.004) break; float s=max(h*.9,.003); p+=rd*s; len+=s;
-      if(p.y<=0.){ end=true; break; }
-      if(m==0&&(sdO(p)>.35||p.z<-1.||p.y>HT+.3)){ end=true; break; } }
-    if(m==2){ int k=near(p); vec3 c=uCol[k]; vec3 q=p-rd*len*.6;
-      float lvl=surf(k,q); float up=clamp((lvl-q.y)/(CT-BOT),0.,1.);
-      vec3 A=exp(-absorb(c)*len*1.9); 
-      float body=1.-exp(-len*3.2);
-      float lit=mix(1.32,.66,sqrt(up))*(1.+.28*smoothstep(.12,.0,lvl-q.y));
-      lit*=1.+.16*(-(q.x-uV[k].x)/max(uV[k].y,.05));
-      vec3 sc=c*lit;
-      if(uWiz>.5){ float s=noise(q*vec3(4.,3.,4.)+vec3(0.,-uTime*.25,uTime*.1)); s=noise(q*5.+s*2.6); sc=c*(.75+1.5*s*s+.55*lit); vec3 g=q*26.+vec3(0.,-uTime*.5,0.); float sp=hash(floor(g)); sc+=step(.972,sp)*smoothstep(.34,.0,length(fract(g)-.5))*(c+.35)*6.; }
-      col+=thr*sc*body; thr*=A*(1.-body*.62);
-    } else if(m==1) thr*=exp(-len*mix(vec3(.34,.12,.24),vec3(.3,.25,.15),uWiz));
-    if(end){ if(p.y<=.001&&abs(p.x)<uHalfW&&p.z<ZF&&p.z>ZF-1.27) col+=thr*mix(bgAt(suv,1.5),slabCol(vec3(p.x,0.,p.z)),.22); else col+=thr*bgAt(suv+vec2(rd.x-d.x,-(rd.y-d.y))*.22,1.)*1.2; thr=vec3(0.); break; }
-    if(max(thr.r,max(thr.g,thr.b))<.03) break;
+float PX;                // one pixel in world units: every edge is smoothed by it
+float sq(float x){ return x*x; }
+float on(float d){ return clamp(.5-d/PX,0.,1.); }
+float rbox(vec2 p,vec2 b,float r){ vec2 q=abs(p)-b+r; return length(max(q,0.))+min(max(q.x,q.y),0.)-r; }
+float oval(vec2 p,vec2 r){ float k=length(p/r); return (k-1.)*k/max(length(p/(r*r)),1e-4); }
+float bow(vec2 p,float w,float k){ float x=clamp(p.x,-w,w); return length(vec2(p.x-x,(p.y-k*x*x)*(abs(p.x)<w?1./sqrt(1.+sq(2.*k*x)):1.))); }
+float leaf(vec2 p,float l,float w){ p.x=abs(p.x); float r=(l*l+w*w)/(2.*w); return length(p-vec2(w-r,l))-r; }
+vec2 turn(vec2 p,float a){ float c=cos(a),s=sin(a); return vec2(c*p.x+s*p.y,c*p.y-s*p.x); }
+float hash(vec2 p){ return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453); }
+vec3 bg(vec2 uv,float lod){ uv=clamp(uv,.03,.97); vec2 e=exp2(lod)*vec2(.6/256.,.6/144.);
+  return (textureLod(uBg,uv+e,lod).rgb+textureLod(uBg,uv-e,lod).rgb+textureLod(uBg,uv+vec2(e.x,-e.y),lod).rgb+textureLod(uBg,uv-vec2(e.x,-e.y),lod).rgb)*.25; }
+void over(inout vec4 o,vec3 c,float a){ o=vec4(c*a+o.rgb*(1.-a),a+o.a*(1.-a)); }
+// a soft ball: the colour darker below, a little light on its shoulder
+vec3 plush(vec3 c,vec2 p,vec2 r){ float l=dot(p/r,normalize(vec2(-.5,1.))); return c*(1.+.22*l)+vec3(.07)*smoothstep(.2,.9,l); }
+
+// what each one wears: two leaves, a flower, an acorn's cap; in the study a little hat
+void crown(inout vec4 o,vec2 p,float k,float who,vec3 c,float sway){
+  p/=k; float px=PX; PX/=k;
+  if(uWiz>.5){
+    vec2 q=turn(p,-.10+sway); float y=q.y/.40; vec3 felt=c*.52+vec3(.05,.03,.12);
+    q.x-=.10*y*y*step(0.,y);
+    float cone=max(abs(q.x)-.155*(1.-y)-.012,max(-q.y,q.y-.40)); cone=min(cone*.93,length(q-vec2(0.,.395))-.022);
+    over(o,plush(felt,q-vec2(0.,.18),vec2(.17,.22)),on(cone));
+    over(o,vec3(.90,.74,.36),on(max(abs(q.x)-.155*(1.-y),abs(q.y-.075)-.02)));
+    over(o,plush(felt*1.12,q-vec2(0.,.01),vec2(.26,.05)),on(oval(q-vec2(0.,.008),vec2(.255,.046))));
+    vec2 t=q-vec2(-.012,.20); float a=atan(t.x,t.y),st=length(t)*(1.+.42*cos(a*5.))-.030; over(o,vec3(1.,.90,.58),on(st*.7));
+  } else if(who<.5){
+    vec2 q=turn(p,sway); vec3 g=vec3(.47,.70,.31);
+    over(o,g*.72,on(max(abs(q.x-.02*sin(q.y*14.))-.014,max(-.03-q.y,q.y-.13))));
+    vec2 l=turn(q-vec2(.004,.11),-.95),r=turn(q-vec2(-.004,.11),.80); 
+    over(o,plush(g*.94,l-vec2(0.,.12),vec2(.09,.12)),on(leaf(l,.115,.068))); over(o,g*.70,.55*on(abs(l.x)-.005)*on(leaf(l,.10,.055)));
+    over(o,plush(g*1.10,r-vec2(0.,.12),vec2(.09,.12)),on(leaf(r,.135,.078))); over(o,g*.76,.55*on(abs(r.x)-.005)*on(leaf(r,.12,.064)));
+  } else if(who<1.5){
+    vec2 q=turn(p,sway); over(o,vec3(.42,.62,.30),on(max(abs(q.x)-.014,max(-.03-q.y,q.y-.12))));
+    vec2 t=turn(q-vec2(0.,.175),.2); float d=1e3,n=0.; for(int i=0;i<5;i++){ float a=float(i)*1.25664; vec2 c2=vec2(sin(a),cos(a))*.072; d=min(d,length(t-c2)-.058); }
+    over(o,plush(vec3(.99,.89,.93),t,vec2(.16)),on(d)); over(o,vec3(.93,.70,.82),.55*smoothstep(.09,.03,length(t))*on(d));
+    over(o,plush(vec3(.97,.76,.33),t,vec2(.05)),on(length(t)-.042));
+  } else if(who<2.5){
+    vec2 q=turn(p,sway*.4); vec3 w=vec3(.57,.39,.24);
+    over(o,w*.72,on(rbox(turn(q-vec2(.012,.17),-.25),vec2(.020,.055),.018)));
+    float d=max(oval(q-vec2(0.,-.03),vec2(.265,.185)),-.045-q.y); d=min(d,rbox(q-vec2(0.,-.035),vec2(.272,.030),.030));
+    vec2 z=vec2(q.x/sqrt(max(1.-sq((q.y+.03)/.22),.08)),q.y); float net=abs(fract((z.x+z.y)*17.)-.5)+abs(fract((z.x-z.y)*17.)-.5);
+    over(o,plush(w,q-vec2(0.,.03),vec2(.27,.17))*(.95+.10*smoothstep(.2,.8,net)),on(d));
   }
-  col+=thr*bgAt(suv,2.5);
-  // a soft shoulder for the glass alone; the slab keeps the card's own colour
-  vec3 h=max(col-.7,0.); return vec4(min(col,.7)+.3*(1.-exp(-h*2.2)),1.); }
+  PX=px; }
+
+void face(inout vec4 o,vec2 p,float k,float mood,float full){
+  p.x-=uLean.x*.42*k; p/=k; float px=PX; PX/=k; vec3 ink=vec3(.17,.12,.11); float ax=abs(p.x);
+  over(o,vec3(.95,.50,.48),(k<.6?0.:.42)*smoothstep(1.15,.45,length(vec2(ax-.215,p.y+.062)/vec2(.056,.036))));
+  if(mood<.5){ over(o,ink,.88*on(bow(vec2(ax-.125,p.y+.012),.040,9.)-.0115)); over(o,ink,.80*on(bow(p-vec2(0.,-.076),.022,7.)-.0095)); }
+  else {
+    vec2 e=vec2(ax-.125,p.y); over(o,ink,on(oval(e,vec2(.038,.050))));
+    vec2 g=vec2(p.x-sign(p.x)*.125+.012,p.y-.018); over(o,vec3(1.),on(length(g)-.0145)); over(o,vec3(1.),.75*on(length(g-vec2(.022,-.036))-.0065));
+    if(mood<1.5){ float w=mix(.030,.046,full); over(o,ink,on(bow(p-vec2(0.,-.066),w,mix(9.,7.5,full))-.0105)); }
+    else over(o,ink,on(oval(p-vec2(0.,-.066),vec2(.020,.024))));
+  }
+  PX=px; }
+
 void main(){
-  vec4 s=vec4(0.); int n=uAA; seed=fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453);
-  for(int y=0;y<n;y++)for(int x=0;x<n;x++){ vec4 c=shade(gl_FragCoord.xy+(vec2(x,y)+.5)/float(n)-.5); c.rgb=min(c.rgb,vec3(4.)); 
-    c.rgb=pow(c.rgb,vec3(1./2.2)); s+=vec4(c.rgb*c.a,c.a); seed=fract(seed+.618); }
-  O=s/float(n*n); }`;
+  PX=1./uScale; vec2 fc=gl_FragCoord.xy, u=vec2(fc.x-uRes.x*.5,fc.y)/uScale;
+  vec2 suv=uBgMap.xy+vec2(fc.x,uRes.y-fc.y)/uRes*uBgMap.zw;
+  float WALL=uBox.x, FL=uBox.y, BH=uBox.z; vec4 o=vec4(0.);
+  // the card's own upper edge is the shelf; at the lower edge of the view it is plain card
+  { float half_=uRes.x*.5/uScale; float d=rbox(u-vec2(0.,uBox.w-2.),vec2(half_,2.),.29); vec3 c=uSlab; float near=smoothstep(0.,.16,u.y);
+    for(int i=0;i<4;i++){ if(i>=uN)break; float w=uV[i].y+WALL; vec2 q=u-vec2(uV[i].x,FL-.012); float r=length(vec2(max(abs(q.x)-w+.12,0.),q.y*1.55));
+      float lit=uV[i].w>2.5?0.:min(uV[i].z*3.,1.); vec2 g=u-vec2(uV[i].x+.07,FL-.10); float glow=exp(-dot(vec2(max(abs(g.x)-w*.72,0.),g.y*1.9),vec2(max(abs(g.x)-w*.72,0.),g.y*1.9))*34.);
+      c=mix(c,mix(c,uCol[i],mix(.42,.75,uWiz)),glow*lit*near); c*=1.-.20*near*smoothstep(.24,.0,r); }
+    over(o,c,on(d)); }
+  for(int i=0;i<4;i++){ if(i>=uN)break;
+    float hw=uV[i].y,w=hw+WALL,who=uV[i].w; vec2 b=vec2(u.x-uV[i].x,u.y-FL); if(abs(b.x)>w+.30) continue;
+    float wob=clamp(uW[i].y,0.,.045)*sin(uTime*15.+float(i)); b.y/=1.+wob; b.x-=uW[i].x*.10*b.y;
+    vec3 col=uCol[i]; float R=min(uFill.z,w), Ri=min(uFill.z-WALL,hw); vec3 milk=mix(vec3(.965,.975,.93),vec3(.72,.74,.93),uWiz);
+    // feet
+    { float f=min(w*.52,w-.13); vec2 r=vec2(min(.105,w*.62),.062); vec2 q=vec2(w<.24?b.x:abs(b.x)-max(f,.0),b.y-.012); vec3 fcol=mix(milk*.93,col,who>2.5?0.:.55)*.90; over(o,plush(fcol,q,r),on(oval(q,r))); }
+    vec2 p=b-vec2(0.,BH*.5); float d=rbox(p,vec2(w,BH*.5),R);
+    if(d<PX){
+      vec2 e=vec2(.004,0.); vec2 g=normalize(vec2(rbox(p+e.xy,vec2(w,BH*.5),R)-rbox(p-e.xy,vec2(w,BH*.5),R),rbox(p+e.yx,vec2(w,BH*.5),R)-rbox(p-e.yx,vec2(w,BH*.5),R))+1e-5);
+      float t=clamp(-d/min(.26,w),0.,1.),side=1.-t; vec3 n=vec3(g*side,sqrt(max(1.-side*side,0.)));
+      // empty glass: clean and milky, like a soap bubble, so that empty never looks dirty
+      vec3 c=mix(bg(suv-vec2(n.x,-n.y)*.05,2.5),milk,mix(.76,.46,uWiz)+.14*(b.y/BH)); c=mix(c,milk*1.03,.55*pow(side,3.));
+      // the liquid
+      float di=rbox(b-vec2(0.,(uFill.x+BH-WALL)*.5),vec2(hw,(BH-WALL-uFill.x)*.5),Ri);
+      float x=b.x, lvl=uFill.x+uV[i].z*(uFill.y-uFill.x), rip=uW[i].y;
+      float top=lvl+uW[i].x*x+rip*(.5*sin(x*9.+uTime*7.)+.35*sin(x*15.-uTime*9.));
+      float wet=who>2.5?0.:step(.004,uV[i].z), chord=sqrt(max(1.-sq(x/max(hw,.01)),0.)), lid=.042*chord*smoothstep(0.,.05,uV[i].z);
+      float inside=on(di);
+      float body=on(b.y-top)*inside*wet, face_=on(b.y-top-lid)*inside*wet;
+      if(uW[i].z>.001&&b.y>top) { float s=on(abs(x)-uW[i].z*(1.+.12*sin(b.y*11.+uTime*13.)))*inside; c=mix(c,col*1.10,s*.9); }
+      float ti=clamp(-di/min(.24,hw+.01),0.,1.); float deep=clamp((top-b.y)/(uFill.y-uFill.x),0.,1.);
+      vec3 l=col*mix(1.13,.86,deep)*mix(.80,1.,smoothstep(0.,.55,ti)); l+=col*.26*exp(-(sq(b.x/max(w,.3)-.45)*5.+sq(b.y/BH-.16)*22.));
+      if(uWiz>.5){ l=l*1.04+col*.22*sin(b.x*5.+sin(b.y*6.+uTime*.6)*1.4)*sin(b.y*5.-uTime*.5); vec2 z=b*9.+vec2(float(i)*3.,-uTime*.25); vec2 id=floor(z); float h=hash(id); vec2 q=fract(z)-.5-.3*vec2(hash(id+3.)-.5,hash(id+7.)-.5); l+=step(.80,h)*(col*.5+.5)*smoothstep(.13,.0,abs(q.x)+abs(q.y)+3.*abs(q.x*q.y)); }
+      else { vec2 z=b*7.+vec2(float(i)*3.,-uTime*.25); vec2 id=floor(z); float h=hash(id); vec2 q=fract(z)-.5-.4*vec2(hash(id+3.)-.5,hash(id+7.)-.5); float r=.07+.10*hash(id+5.); float px=PX*7.; l=mix(l,l*1.0+.16,step(.74,h)*clamp(.5-(abs(length(q)-r)-.012)/px,0.,1.)); }
+      c=mix(c,min(col*1.20+.07,vec3(1.)),face_); c=mix(c,l,body);
+      // the wall around the liquid, thick and clear
+      c=mix(c,mix(milk,col,who>2.5?0.:.25*step(b.y,top)),(1.-inside)*.55);
+      // light: a long soft window on the left shoulder, a dot under it, a glow from the right
+      float ins=min(.115,w*.46),th=min(.030,w*.12),ra=max(R-ins,.01); vec2 k=b-vec2(-w+R,BH-R); vec2 z1=turn(k,.86); z1.x=abs(z1.x);
+      const vec2 sc=vec2(.565,.825); c=mix(c,vec3(1.),.78*on((sc.y*z1.x>sc.x*z1.y?length(z1-sc*ra):abs(length(z1)-ra))-th));
+      c=mix(c,vec3(1.),.70*on(length(vec2(b.x+w-ins,b.y-BH+R+.075))-th));
+      c=mix(c,vec3(1.),.24*smoothstep(.55,1.,side)*smoothstep(.2,.9,g.x*.9-g.y*.2));
+      c*=1.-.13*smoothstep(.35,1.,side)*smoothstep(-.1,1.,-g.y);
+      float line=smoothstep(.018+PX,.0,-d); c=mix(c,mix(col*.62,vec3(.50,.54,.44),who>2.5?1.:.55),line*.42);
+      over(o,min(c,vec3(1.)),on(d));
+    }
+    crown(o,b-vec2(0.,BH-.012),clamp(w/.36,.46,1.1),who,col,uLean.x*.7+uW[i].x*.8);
+    face(o,b-vec2(0.,BH*.50),clamp(w/.36,.52,1.25),uW[i].w,uV[i].z);
+  }
+  O=o; }`;
 
 const FA_TREE_VS = `#version 300 es
 precision highp float;
@@ -190,11 +190,13 @@ const FA_DEPTH_FS = `#version 300 es
 precision highp float; void main(){}`;
 
 // ── small tools ──────────────────────────────────────────────────────────
+const FA_WHO = { nutne: 0, radost: 1, budouci: 2 };
+const faRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
 const faLin = h => [1, 3, 5].map(i => Math.pow(parseInt(h.slice(i, i + 2), 16) / 255, 2.2));
 function faRandom(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79F5) >>> 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 
 // ── the glass: widths and places, shared by the 3D view, its flat stand-in and the labels ──
-const FA_GLASS = { wall: 0.055, gap: 0.05, span: 3.62, world: 4, height: 2.15, bottom: 0.15, full: 1.40 };
+const FA_GLASS = { wall: 0.05, gap: 0.07, span: 3.66, world: 4, height: 2.15, floor: 0.27, body: 1.40, shelf: 0.50, bottom: 0.07, full: 1.24, round: 0.46 };
 // parts: [{ key, share }] in any unit; → [{ key, x, hw }] in world units, cavities exactly proportional
 function faGlassLayout(parts) {
   const G = FA_GLASS, n = parts.length, total = parts.reduce((s, p) => s + p.share, 0) || 1;
@@ -437,7 +439,7 @@ const FA3D = {
       const k = Math.min(1, Math.sqrt(n / (w * h))), sw = Math.round(w * k), sh = Math.round(h * k);
       if (c.width < sw || c.height < sh) { c.width = Math.max(c.width, sw); c.height = Math.max(c.height, sh); }
       const t = performance.now();
-      v.render(gl, sw, sh, 1); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      v.render(gl, sw, sh); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
       return Math.max(1, performance.now() - t) / (sw * sh / 1e6);
     };
     time(6e4); FA3D.ms = time(6e4);
@@ -461,8 +463,8 @@ const FA3D = {
   draw(v, moving) {
     const box = v.canvas, cw = box.clientWidth, ch = box.clientHeight;
     if (!cw || !ch) return false;
-    const ratio = Math.min(window.devicePixelRatio || 1, 2) * (v.zoom || 1);
-    const w = Math.round(cw * ratio), h = Math.round(ch * ratio), glass = v.mini === undefined, mpx = w * h / 1e6;
+    const glass = v.mini === undefined, ratio = Math.min(window.devicePixelRatio || 1, glass ? 3 : 2) * (v.zoom || 1);
+    const w = Math.round(cw * ratio), h = Math.round(ch * ratio), mpx = w * h / 1e6;
     if (glass && FA3D.ms == null && !FA3D.weigh(v, w, h)) return false;
     // the glass gets 11 ms while it moves and 90 ms for the picture that stays; a slower
     // device draws fewer pixels, never a different proportion
@@ -474,7 +476,7 @@ const FA3D = {
     const rw = Math.round(w * q), rh = Math.round(h * q), c = FA3D.canvas, gl = FA3D.gl;
     if (c.width < rw || c.height < rh) { c.width = Math.max(c.width, rw); c.height = Math.max(c.height, rh); }
     const t0 = glass || v.drawn || window.FA_3D_ANYWAY ? 0 : performance.now();
-    v.render(gl, rw, rh, !moving && glass && mpx <= 0.64 && FA3D.ms * mpx * 4 <= 70 ? 2 : 1);
+    v.render(gl, rw, rh);
     // a first tree that needs half a second goes flat
     if (t0) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); if (performance.now() - t0 > 500) { FA3D.set('off'); return false; } }
     const g = box.getContext('2d');
@@ -526,19 +528,18 @@ function faGlassView(canvas, still, own) {
       if (on) view.time += dt;
       return on;
     },
-    // aa: samples along a pixel's side
-    render(gl, w, h, aa) {
+    render(gl, w, h) {
       const u = FA3D.u.glass, V = [], W = [], C = [];
-      view.parts.forEach(p => { const s = NOW.get(p.key); V.push(s.x, s.hw, s.level, p.key === 'free' ? 1 : 0); W.push(s.tilt / Math.max(s.hw * 1.6, 0.4), s.rip, s.pour, 0); C.push(...faLin(view.colors[p.key] || '#c8c8c8')); });
+      view.parts.forEach(p => { const s = NOW.get(p.key); V.push(s.x, s.hw, s.level, FA_WHO[p.key] ?? 3); W.push(s.tilt / Math.max(s.hw * 1.6, 0.4), s.rip, s.pour, p.mood || 0); C.push(...faRgb(view.colors[p.key] || '#c8c8c8')); });
       while (V.length < 16) V.push(0); while (W.length < 16) W.push(0); while (C.length < 12) C.push(0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
       gl.useProgram(FA3D.prog.glass); gl.bindVertexArray(FA3D.empty);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FA3D.backdrop(window.faSceneSrc(view.wiz)));
       gl.uniform1i(u.uBg, 0); gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uScale, w / FA_GLASS.world);
-      gl.uniform2f(u.uLean, still ? 0.06 : FA3D.lean.x, 0.34); gl.uniform1f(u.uTime, view.time); gl.uniform1f(u.uWiz, view.wiz ? 1 : 0);
-      gl.uniform1f(u.uHalfW, FA_GLASS.world / 2); gl.uniform1i(u.uAA, aa); gl.uniform1i(u.uN, view.parts.length);
-      gl.uniform4fv(u.uV, V); gl.uniform4fv(u.uW, W); gl.uniform3fv(u.uCol, C); gl.uniform3fv(u.uSlab, faLin(view.slab));
+      gl.uniform2f(u.uLean, still ? 0.03 : -FA3D.lean.x, 0); gl.uniform1f(u.uTime, view.time); gl.uniform1f(u.uWiz, view.wiz ? 1 : 0);
+      gl.uniform4f(u.uBox, FA_GLASS.wall, FA_GLASS.floor, FA_GLASS.body, FA_GLASS.shelf); gl.uniform3f(u.uFill, FA_GLASS.bottom, FA_GLASS.full, FA_GLASS.round); gl.uniform1i(u.uN, view.parts.length);
+      gl.uniform4fv(u.uV, V); gl.uniform4fv(u.uW, W); gl.uniform3fv(u.uCol, C); gl.uniform3fv(u.uSlab, faRgb(view.slab));
       const m = window.faSceneMap(view.canvas);
       gl.uniform4f(u.uBgMap, m[0], m[1], m[2], m[3]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
