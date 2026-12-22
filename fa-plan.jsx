@@ -35,7 +35,7 @@ const PLAN_DESC = {
   radost: 'Kavárny, výlety a drobnosti, co tě těší.',
 };
 
-function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
+function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan, onPour }) {
   const cats = APP.categories; // {key,name,icon,accent,targetPct}
   const shown = month || APP.month;
   // the plan of the month shown; the demo profile starts from the sample plan
@@ -71,6 +71,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
   return (
     <div className="fa-screen">
       <ScreenHeader title={L('Plán')} right={<MonthPill month={APP.month} setMonth={setMonth} ratios={ratios} go={go} />} />
+      <MonthAway month={shown} setMonth={setMonth} />
       {/* ── Hero: the split graph is the priority ── */}
       <FaStageSlot>{wide => <MoneyGlass parts={glass} wide={wide} />}</FaStageSlot>
       <Card pad={0} className="fa-slab fa-slab-hero" style={{ overflow: 'hidden', marginBottom: 14 }}>
@@ -104,6 +105,9 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
           )}
         </div>
 
+        {onPour && allocated > 0 && !(profile && profile.demo) && (
+          <button className="fa-planrow fa-plan-pour" onClick={() => onPour(true)}><Icon name="repeat" size={16} stroke={1.8} /> {L('Přelít mezi nádobami')}</button>
+        )}
         {/* total income — collapsible (smaller, secondary) */}
         <button className="fa-planrow" aria-expanded={open === 'income'} onClick={() => setOpen(open === 'income' ? null : 'income')}>
           <div style={{ flex: 1, textAlign: 'left' }}>
@@ -157,7 +161,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
               {isOpen && (
                 <div style={{ borderTop: '1px solid var(--card-line)', background: 'color-mix(in oklab, var(--cream), transparent 35%)' }}>
                   <ItemEditor list={items[c.key] || []} setList={(n) => setCatItems(c.key, n)} accent={c.accent}
-                    suggest={PLAN_SUGGEST[c.key]} addLabel={L('Přidat položku')} />
+                    suggest={(c.key === 'budouci' ? APP.reserves.goals.map(g => g.name) : []).concat(PLAN_SUGGEST[c.key])} addLabel={L('Přidat položku')} />
                 </div>
               )}
             </Card>
@@ -165,39 +169,15 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan }) {
         })}
       </div>
 
-      {/* ── Měsíční rozhodnutí — jednoduchá grafická rekapitulace (bez klikání) ── */}
-      <div style={{ marginTop: 22 }}>
-        <SectionLabel>{L('Měsíční rozhodnutí')}</SectionLabel>
-        <Card>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-            {cats.map(c => {
-              const total = catTotal(c.key);
-              const pctIncome = Math.round(total / (incomeTotal || 1) * 100);
-              return (
-                <div key={c.key} style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <Medallion icon={c.icon} accent={c.accent} size={30} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                      <span style={{ fontFamily: 'var(--sans)', fontSize: 12.5, color: 'var(--ink)', fontWeight: 600, whiteSpace: 'nowrap' }}>{L(c.name)}</span>
-                      <span style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: pctIncome > c.targetPct ? 'var(--clay)' : 'var(--ink-soft)', whiteSpace: 'nowrap' }}>{pctIncome} % / {L('cíl')} {c.targetPct} %</span>
-                    </div>
-                    <Bar pct={Math.min(pctIncome / c.targetPct * 100, 100)} color={accentVar(c.accent)} h={8} delay={120} />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </Card>
-      </div>
-
-      <button className="fa-cta fa-cta-solid" style={{ marginTop: 18 }} onClick={() => go('prehled')}>{L('Uložit plán')}</button>
+      <button className="fa-cta fa-cta-solid" style={{ marginTop: 18 }} onClick={() => go('prehled')}>{L('Hotovo')}</button>
     </div>
   );
 }
 
 // ── mini structure bar: proportion of each item within a category.
 // Tap a segment to see its name · amount · share; tap again to hide.
-function StructureBar({ items, accent }) {
+function StructureBar({ items: all, accent }) {
+  const items = all.filter(x => +x.amount > 0); // what was poured away has no length
   const [sel, setSel] = usePl(null);
   const total = items.reduce((s, x) => s + (+x.amount || 0), 0) || 1;
   const base = accentVar(accent);
@@ -240,7 +220,7 @@ function ItemEditor({ list, setList, accent, suggest, addLabel }) {
   const add = (nm, amt, rec) => {
     const a = faAmount(amt);
     if (!String(nm).trim() || !a) return false;
-    setList([...list, { name: String(nm).trim(), amount: a, recurring: rec !== false }]);
+    setList(faAddToPart(list, { name: String(nm).trim(), amount: a, recurring: rec !== false }));
     return true;
   };
   const commit = () => {
@@ -263,14 +243,14 @@ function ItemEditor({ list, setList, accent, suggest, addLabel }) {
         <div key={i} className="fa-item">
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
             <span style={{ fontFamily: 'var(--sans)', fontSize: 13.5, color: 'var(--ink)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{faDataLabel(it.name)}</span>
-            {it.recurring === false && <span className="fa-item-once">{L('jen tento měsíc')}</span>}
+            {it.recurring === false && !it.pour && <span className="fa-item-once">{L('jen tento měsíc')}</span>}
           </span>
-          <button className={'fa-rec' + (it.recurring !== false ? ' on' : '')} title={L('Opakuje se měsíčně')} aria-label={Lf('Opakuje se měsíčně – {n}', { n: faDataLabel(it.name) })} aria-pressed={it.recurring !== false}
+          {it.pour ? <span className="fa-item-pour">{(it.amount > 0 ? '+' : '−') + kc(Math.abs(it.amount))}</span> : <React.Fragment><button className={'fa-rec' + (it.recurring !== false ? ' on' : '')} title={L('Opakuje se měsíčně')} aria-label={Lf('Opakuje se měsíčně – {n}', { n: faDataLabel(it.name) })} aria-pressed={it.recurring !== false}
             onClick={() => update(i, { recurring: it.recurring === false })}>
             <Icon name="repeat" size={13} stroke={2} />
           </button>
           <PlanAmount value={it.amount} label={Lf('Částka – {n}', { n: faDataLabel(it.name) })} onChange={v => update(i, { amount: v })} />
-          <button className="fa-item-del" onClick={() => remove(i)} aria-label={Lf('Smazat – {n}', { n: faDataLabel(it.name) })}><Icon name="trash" size={15} stroke={1.7} /></button>
+          <button className="fa-item-del" onClick={() => remove(i)} aria-label={Lf('Smazat – {n}', { n: faDataLabel(it.name) })}><Icon name="trash" size={15} stroke={1.7} /></button></React.Fragment>}
         </div>
       ))}
 

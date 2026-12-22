@@ -4,6 +4,34 @@ Notable changes to Vědomé utrácení (Mindful Spending). The version lives in 
 
 ## Unreleased
 
+## 3.1.0 — 2026-12-22 — a year in rings
+
+The app now lives with the month as it turns: it helps to close it, keeps a line for next time, and lets money move when plans change.
+
+New:
+
+- **Closing the month.** In the last three days of a month and the first ten of the next, the Overview invites you to look back. The Reflection says what the numbers say (facts, no grades), offers to send what is left to a goal, and keeps a line you write to yourself. That line comes back on the Overview the next month. Closing locks nothing.
+- **The year in tree rings.** Every closed month is one ring of a tree: the more went to *Future me*, the wider it is, and its colour is how the month felt.
+- **Pour from one vessel to another.** When one part runs over, top it up from another with a slider and watch the levels move. It holds for that month only; the next one starts by the plan again.
+- **Regular payments.** Rent, energy or savings from the plan wait on the Overview until you write them down, each with one tap. Savings named like a goal go straight into it.
+- **Think it over.** *I don't have it yet* puts a wish on a shelf for a day. Let it go or buy it; the shelf adds up what you let go this year.
+- **A goal reached has its moment,** and its tree can move to a grove of finished goals, where it no longer counts as waiting.
+- **Search** through the expenses of every month.
+
+Changed:
+
+- **An expense is quicker.** The amount alone is enough: the name is optional, the day is always today with *Yesterday* one tap away, and a known name brings its category. *Future me* offers your goals.
+- **The first setup fills the vessels.** The split you choose is the plan right away. Naming a piece of it, such as the rent, takes the money out of the undivided part instead of making the plan bigger.
+- The Reflection asks one question at a time and has its own month, so looking back no longer moves the whole app. Its tip follows from your numbers.
+- A past month says what *stayed*, months before you began are empty instead of planned, and a line says when you are looking at another month than today's.
+- The add button steps aside while you read down and comes back when you move up.
+- Your name can be changed under *More*.
+
+Lighter on the phone:
+
+- The 3D measures itself. A few small pictures at the start tell how fast the device draws glass; a slower one gets fewer pixels, never other proportions. A device too slow to move it shows one finished picture per change, and the slowest gets the flat vessels.
+- A tree in the breeze draws half the frames, a small tremble of the hand no longer wakes the 3D, and below a fifth of the battery nothing moves (where the browser tells).
+
 ## 3.0.0 — 2026-12-22 — your month in glass
 
 The app now has things in it, not only charts of them. Everything it did before works as before, and an expense takes the same number of taps.

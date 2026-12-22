@@ -215,6 +215,7 @@ for (const lang of LANGS) {
         }
         const closeSheet = async () => { await page.keyboard.press('Escape'); await page.locator('.fa-sheet').waitFor({ state: 'detached' }); };
         const closeSheetTo = async (selector) => { await page.keyboard.press('Escape'); await page.locator(selector).first().waitFor(); };
+        await tabs.nth(0).click();
         await page.locator('.fa-fab').click();
         await page.locator('.fa-sheet').waitFor();
         await page.waitForTimeout(120);

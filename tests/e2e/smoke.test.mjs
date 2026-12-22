@@ -81,7 +81,7 @@ for (const lang of ['en', 'cs']) {
     await addItem(0, 'Energy', '3,500');
     await addItem(2, 'Savings', '4000');
     await addItem(1, 'Café', '1500');
-    assert.match(await page.locator('.fa-screen .fa-card').first().innerText(), /66 %/); // 21 000 of 32 000
+    assert.match(await page.locator('.fa-screen .fa-card').first().innerText(), /100\s%/); // the named items come out of the split, which holds the whole income
 
     // a one-off expense in the "joy" category
     await page.locator('.fa-nav .fa-tab').nth(0).click();
@@ -92,7 +92,7 @@ for (const lang of ['en', 'cs']) {
     await page.locator('.fa-sheet .fa-cta').click();
     // the expense uses up the joy plan; it does not raise the plan
     const overview = await page.locator('.fa-screen').innerText();
-    for (const n of [21000, 11000, 1050]) assert.ok(overview.includes(money(lang, n)), `${money(lang, n)} on the overview`);
+    for (const n of [32000, 16000, 9150]) assert.ok(overview.includes(money(lang, n)), `${money(lang, n)} on the overview`);
 
     // a deposit into the goal
     await page.locator('.fa-nav .fa-tab').nth(2).click();
@@ -185,7 +185,7 @@ for (const lang of ['en', 'cs']) {
     await page.locator('.fa-catpick button').nth(1).click();
     await page.locator('.fa-sheet .fa-cta').click();
     const m1 = await planActual(page);
-    for (const t of [T.spent(money(lang, 0), money(lang, 12000)), T.spent(money(lang, 450), money(lang, 4500)), T.left(money(lang, 4050))]) assert.ok(m1.includes(t), `${t} in month 1: ${m1}`);
+    for (const t of [T.spent(money(lang, 0), money(lang, 16000)), T.spent(money(lang, 450), money(lang, 9600)), T.left(money(lang, 9150))]) assert.ok(m1.includes(t), `${t} in month 1: ${m1}`);
     await tab(page, 4);
     assert.equal(await planActual(page), m1, 'the Reflection shows the Overview numbers');
 
@@ -193,8 +193,8 @@ for (const lang of ['en', 'cs']) {
     await tab(page, 0);
     await pickMonth(page, nextMonth());
     const m2 = await planActual(page);
-    for (const t of [T.spent(money(lang, 0), money(lang, 12000)), T.spent(money(lang, 0), money(lang, 1500))]) assert.ok(m2.includes(t), `${t} in month 2: ${m2}`);
-    assert.ok(!m2.includes(money(lang, 4500)), m2);
+    for (const t of [T.spent(money(lang, 0), money(lang, 16000)), T.spent(money(lang, 0), money(lang, 6600))]) assert.ok(m2.includes(t), `${t} in month 2: ${m2}`);
+    assert.ok(!m2.includes(money(lang, 9600)), m2);
     await tab(page, 4);
     assert.equal(await planActual(page), m2, 'the Reflection shows the Overview numbers');
 
@@ -208,20 +208,21 @@ for (const lang of ['en', 'cs']) {
     await rent.click(); await rent.fill('13000'); await rent.press('Enter');
     assert.equal((await storedMonths(page)).length, 2);
     await tab(page, 0);
-    assert.ok((await planActual(page)).includes(T.spent(money(lang, 0), money(lang, 13000))));
+    assert.ok((await planActual(page)).includes(T.spent(money(lang, 0), money(lang, 17000))));
 
-    // a goal deposit counts as put aside in its month
+    // a goal deposit counts as put aside in the month it was made
     await tab(page, 2);
     await page.locator('.fa-goal-head').first().click();
     await page.locator('.fa-card input.fa-onb-input').fill('500');
     await page.getByRole('button', { name: TEXT[lang].deposit }).click();
     await tab(page, 0);
-    assert.ok((await planActual(page)).includes(T.saved(money(lang, 500), money(lang, 0))));
+    assert.ok((await planActual(page)).includes(T.saved(money(lang, 0), money(lang, 6400))));
 
     // month 1 keeps its own plan
     await pickMonth(page, [new Date().getFullYear(), new Date().getMonth() + 1]);
     const back = await planActual(page);
-    assert.ok(back.includes(T.spent(money(lang, 0), money(lang, 12000))) && back.includes(T.spent(money(lang, 450), money(lang, 4500))), back);
+    assert.ok(back.includes(T.saved(money(lang, 500), money(lang, 6400))), back);
+    assert.ok(back.includes(T.spent(money(lang, 0), money(lang, 16000))) && back.includes(T.spent(money(lang, 450), money(lang, 9600))), back);
 
     assert.deepEqual(problems, []);
     await context.close();
@@ -256,12 +257,18 @@ for (const lang of ['en', 'cs']) {
     await act(() => page.locator('.fa-onb .fa-textbtn').click());         // a goal later
     await act(() => next.click());                                        // theme → finish
 
-    // the empty plan says what to do next, and offers the split in one tap
+    // the split just chosen is the plan already
+    assert.ok(actions <= 8, `${actions} actions`);
     const card = page.locator('.fa-screen .fa-card').first();
+    assert.ok((await card.innerText()).includes(T.onPlan));
+    assert.equal(await page.getByRole('button', { name: T.offer }).count(), 0);
+
+    // an emptied plan says what to do next, and offers the split in one tap
+    await page.evaluate(() => { const p = JSON.parse(localStorage.getItem('fa.plans')); Object.values(p).forEach(x => { x.items = { nutne: [], budouci: [], radost: [] }; }); localStorage.setItem('fa.plans', JSON.stringify(p)); });
+    await page.reload();
     assert.ok((await card.innerText()).includes(T.none));
     assert.deepEqual(await overflowing(page), []);
-    await act(() => page.getByRole('button', { name: T.offer }).click());
-    assert.ok(actions <= 8, `${actions} actions`);
+    await page.getByRole('button', { name: T.offer }).click();
 
     // a full plan: each part holds its share, the three add up to the income
     assert.ok((await card.innerText()).includes(T.onPlan));

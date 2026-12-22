@@ -93,7 +93,7 @@ function Onboarding({ onTheme, onFinish, defaultRatios, initialTheme, lang, setL
       body: (
         <div>
           <h1 className="fa-onb-h">{L('Jak ti máme říkat?')}</h1>
-          <p className="fa-onb-p">{L('Jen pro pozdravy uvnitř appky. Klidně přeskoč.')}</p>
+          <p className="fa-onb-p">{L('Podepíšeme tak vzkazy, které si budeš psát z měsíce na měsíc. Klidně přeskoč.')}</p>
           <input className="fa-onb-input" type="text" value={name} maxLength={24}
             placeholder={L('např. Anička')} aria-label={L('Jak ti máme říkat?')} onChange={e => setName(e.target.value)} />
         </div>

@@ -20,15 +20,16 @@ const FA_SLAB = { forest: '#fbf7ee', wizard: '#f4ead2' };
 function faLeftNote(c) {
   const v = kc(Math.abs(c.left));
   if (!APP.allocated) return c.spent > 0 ? Lf('utraceno {v}', { v: kc(c.spent) }) : L('zatím bez plánu');
-  if (c.spent <= c.planned) return Lf('zbývá {v}', { v });
+  // a month that is over has nothing left to spend: what remained, stayed
+  if (c.spent <= c.planned) return Lf(APP.month >= faCurrentMonth() ? 'zbývá {v}' : c.key === 'budouci' && c.left > 0 ? 'chybělo {v}' : 'zůstalo {v}', { v });
   return c.key === 'budouci' ? Lf('o {v} víc', { v }) : Lf('přes plán o {v}', { v });
 }
 
 // The month as vessels: each as wide as its part of the plan (of the chosen split, while
 // nothing is planned), as full as what is left. "Future me" fills instead of emptying.
-function faMonthGlass() {
+function faMonthGlass(cats = APP.categories, remaining = APP.remaining) {
   const plan = APP.allocated > 0;
-  const parts = APP.categories.filter(c => (plan ? c.planned : c.targetPct) > 0).map(c => ({
+  const parts = cats.filter(c => (plan ? c.planned : c.targetPct) > 0).map(c => ({
     key: c.key, name: L(c.name), accent: c.accent,
     share: plan ? c.planned : c.targetPct, pct: plan ? c.incomePct : c.targetPct,
     level: !plan ? 0 : Math.max(0, Math.min(1, (c.key === 'budouci' ? c.spent : c.left) / c.planned)),
@@ -36,12 +37,13 @@ function faMonthGlass() {
     brief: !plan && !c.spent ? '' : c.key === 'budouci' && plan ? Lf('odloženo {v}', { v: kc(c.spent) }) : null,
     over: plan && c.key !== 'budouci' && c.spent > c.planned,
   }));
-  if (plan && APP.remaining > 0) parts.push({ key: 'free', name: L('Nerozděleno'), share: APP.remaining, pct: Math.round(APP.remaining / (APP.income || 1) * 100), level: 0, note: kc(APP.remaining) });
+  if (plan && remaining > 0) parts.push({ key: 'free', name: L('Nerozděleno'), share: remaining, pct: Math.round(remaining / (APP.income || 1) * 100), level: 0, note: kc(remaining) });
   return parts;
 }
 
-// parts: [{ key, name, accent, share, pct, level, note, over }]; wide: the desktop stage
-function MoneyGlass({ parts, wide, onPick }) {
+// parts: [{ key, name, accent, share, pct, level, note, over }]; wide: the desktop stage;
+// own: a trial glass (a sheet), whose levels never touch those of the month
+function MoneyGlass({ parts, wide, own, onPick }) {
   const canvas = React.useRef(null), view = React.useRef(null);
   const state = useFa3D(), still = faStill();
   const theme = faLabel('forest', 'wizard');
@@ -51,7 +53,7 @@ function MoneyGlass({ parts, wide, onPick }) {
   }); };
   React.useEffect(() => {
     if (state !== 'ready' || !canvas.current) return undefined;
-    view.current = faGlassView(canvas.current, still); sync();
+    view.current = faGlassView(canvas.current, still, own); sync();
     const off = FA3D.add(view.current);
     return () => { off(); view.current = null; };
   }, [state, still, parts.length > 0]);

@@ -1,8 +1,19 @@
 // fa-prehled.jsx — the Přehled (overview) screen: the month in glass standing on the
 // card with its numbers, the latest expenses, the goals as trees and the income.
 
-function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, onEditExpense, onAllExpenses, profile, setProfile, onDefaultPlan }) {
+function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, onEditExpense, onAllExpenses, allExpenses = [], profile, setProfile, onDefaultPlan, onAdd, onPay, onPour, onChanged }) {
   const a = APP;
+  const real = !!(profile && !profile.demo), first = faFirstMonth();
+  if (real && first && month < first) return (
+    <div className="fa-screen">
+      <ScreenHeader title={L('Přehled')} right={<MonthPill month={month} setMonth={setMonth} ratios={ratios} go={go} />} />
+      <MonthAway month={month} setMonth={setMonth} />
+      <Card style={{ textAlign: 'center' }}>
+        <h2 className="fa-cardtitle">{L('Tady ještě nic není')}</h2>
+        <p className="fa-glass-key">{Lf('Začínáš měsícem {m}. Starší výdaj sem dostaneš, když mu v zápisu změníš datum.', { m: faMonthInText(first) })}</p>
+      </Card>
+    </div>
+  );
   // an empty plan: the split chosen in onboarding goes into it in one tap
   const offer = !!onDefaultPlan && !a.allocated && faCanUseDefaultPlan(month);
   const glass = faMonthGlass();
@@ -13,6 +24,8 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
         right={<MonthPill month={month} setMonth={setMonth} ratios={ratios} go={go} />}
       />
 
+      <MonthAway month={month} setMonth={setMonth} />
+      {real && month === faCurrentMonth() && <MonthTurn expenses={allExpenses} go={go} />}
       <BackupReminder />
 
       {/* ── The month in glass, standing on the card that says it in numbers ── */}
@@ -26,7 +39,7 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
           <p className="fa-glass-key">{a.allocated
             ? L('Šířka nádoby je podíl z příjmu, hladina to, co zbývá. Budoucí já se naopak plní.')
             : L('Nádoby jsou široké podle tvého rozdělení. Naplní se, až měsíci dáš plán.')}</p>
-          {(a.allocated > 0 || a.spentTotal > 0) && <div className="fa-plan-actual" style={{ marginTop: 14 }}><PlanActualRows month={month} glass /></div>}
+          {(a.allocated > 0 || a.spentTotal > 0) && <div className="fa-plan-actual" style={{ marginTop: 14 }}><PlanActualRows month={month} glass onPour={real ? onPour : null} /></div>}
           <div className="fa-allot">
             <span>{L('Rozděleno')} <strong>{kc(a.allocated)}</strong></span>
             <span>{L('Zbývá rozdělit')} <strong>{kc(a.remaining)}</strong></span>
@@ -49,8 +62,12 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
         </button>
       </Card>
 
+      {real && <Payments month={month} expenses={expenses} onPay={onPay} onChanged={onChanged} />}
+
       {/* ── Poslední výdaje (uživatelské one-off) ─────────────── */}
-      <RecentExpenses expenses={expenses} onDelete={deleteExpense} onEdit={onEditExpense} onAll={onAllExpenses} month={month} />
+      <RecentExpenses expenses={expenses} all={allExpenses.length} onDelete={deleteExpense} onEdit={onEditExpense} onAll={onAllExpenses} month={month} />
+
+      {real && month === faCurrentMonth() && <WishShelf onBuy={w => onAdd({ name: w.name, amount: w.amount, cat: w.cat, wish: w.id })} />}
 
       {/* ── The goals as a small stand of trees, with their list ── */}
       <div className="fa-duo">
@@ -58,15 +75,17 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
         <YearGoals go={go} real={!!(profile && !profile.demo)} onChanged={() => setProfile && setProfile(loadFaProfile())} />
       </div>
 
-      {/* ── Zdroje příjmu (roční, sloupcový graf) ────────────────── */}
+      {/* ── Zdroje příjmu (roční, sloupcový graf); one source has nothing to compare ── */}
+      {a.incomeSources.length > 1 && <React.Fragment>
       <SectionLabel>{L('Zdroje příjmu')}</SectionLabel>
       <Card style={{ marginBottom: 22 }}>
         <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 6 }}>
           <span style={{ fontFamily: 'var(--sans)', fontSize: 12, color: 'var(--ink-soft)' }}>{L('Celkem')} · {L('ročně')}</span>
-          <span style={{ fontFamily: 'var(--title)', fontSize: 23, fontWeight: 600, color: 'var(--ink)' }}>{kc(a.incomeSources.length ? a.incomeSources.reduce((s, x) => s + faYearly(x), 0) : a.income * 12)}</span>
+          <span style={{ fontFamily: 'var(--title)', fontSize: 23, fontWeight: 600, color: 'var(--ink)' }}>{kc(a.incomeSources.reduce((s, x) => s + faYearly(x), 0))}</span>
         </div>
-        {a.incomeSources.length > 0 && <SourceBars sources={a.incomeSources} />}
+        <SourceBars sources={a.incomeSources} />
       </Card>
+      </React.Fragment>}
     </div>
   );
 }
@@ -76,10 +95,10 @@ function MonthChip() {
   // spending past the plan; putting more aside for "Future me" is not
   const anyOver = APP.categories.some(c => c.key !== 'budouci' && c.spent > c.planned);
   // with no plan yet nothing can be over it, even once there are expenses
-  const nothing = !APP.allocated;
+  const nothing = !APP.allocated, past = APP.month < faCurrentMonth();
   return (
     <Chip tone={nothing ? 'calm' : anyOver ? 'over' : 'ok'}>
-      <Icon name={nothing ? 'leaf' : anyOver ? 'alert' : 'check'} size={13} stroke={2.2} /> {nothing ? L('zatím bez plánu') : anyOver ? L('nad plán') : L('v plánu')}
+      <Icon name={nothing ? 'leaf' : anyOver ? 'alert' : 'check'} size={13} stroke={2.2} /> {nothing ? L('zatím bez plánu') : anyOver ? L('nad plán') : past ? L('vešel se do plánu') : L('v plánu')}
     </Chip>
   );
 }
@@ -101,11 +120,12 @@ function PlanActual({ month }) {
 }
 
 // glass: the vessels above already show how full each part is, so no bars repeat it
-function PlanActualRows({ month, glass }) {
+function PlanActualRows({ month, glass, onPour }) {
   const a = APP;
   // the days left in the month shown, today included (only while it is the current one)
   const today = new Date();
-  const daysLeft = month === faCurrentMonth() ? new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1 : 0;
+  // a month begun in its middle has part of the money already spent, unwritten: no daily figure yet
+  const daysLeft = month === faCurrentMonth() && !faBegunLate(month) ? new Date(today.getFullYear(), today.getMonth() + 1, 0).getDate() - today.getDate() + 1 : 0;
   return (
       <div style={{ display: 'flex', flexDirection: 'column', gap: glass ? 11 : 14 }}>
         {a.categories.map((c, i) => {
@@ -127,6 +147,9 @@ function PlanActualRows({ month, glass }) {
               <div className="fa-pa-used" style={{ fontFamily: 'var(--sans)', fontSize: 11.5, color: 'var(--ink-soft)', marginTop: glass ? 2 : 5, marginLeft: glass ? 16 : 0 }}>
                 {future ? Lf('odloženo {a} z {b}', { a: kc(c.spent), b: kc(c.planned) }) : Lf('utraceno {a} z {b}', { a: kc(c.spent), b: kc(c.planned) })}
               </div>
+              {over && !future && a.allocated > 0 && onPour && faPourSources(c.key).length > 0 && (
+                <button type="button" className="fa-ghostbtn fa-pour-open" onClick={() => onPour(c.key)}>{L('Dolít z jiné nádoby')}</button>
+              )}
               {c.key === 'radost' && daysLeft > 1 && Math.floor(c.left / daysLeft) > 0 && (
                 <div className="fa-pa-day" style={glass ? { marginLeft: 16 } : null}>{Lf('Do konce měsíce to vychází na {v} denně.', { v: kc(Math.floor(c.left / daysLeft)) })}</div>
               )}
@@ -135,6 +158,12 @@ function PlanActualRows({ month, glass }) {
         })}
       </div>
   );
+}
+
+// the app was first opened in this month, after its first days
+function faBegunLate(month) {
+  const p = loadFaProfile(), d = p && !p.workshop && p.created ? new Date(p.created) : null;
+  return !!d && faMonthKey(d) === month && d.getDate() > 5;
 }
 
 // ── Category row (inside the merged "Měsíční rozhodnutí" card) ──────────
@@ -193,6 +222,14 @@ function MonthPill({ month, setMonth, ratios, go }) {
   const shown = faParseMonth(month);
   const [year, setYear] = React.useState(() => faMonthParts(shown).y);
   React.useEffect(() => { if (open) setYear(faMonthParts(shown).y); }, [open, shown]);
+  // Escape closes the picker, like every other sheet
+  React.useEffect(() => {
+    if (!open) return undefined;
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
+  const first = open ? faFirstMonth() : null;
   const r = ratios || { nutne: 50, budouci: 20, radost: 30 };
   const pick = (key) => { setMonth(key); setOpen(false); };
   return (
@@ -216,7 +253,7 @@ function MonthPill({ month, setMonth, ratios, go }) {
             {FA_MONTHS.map((mn, i) => {
               const key = year + '-' + String(i + 1).padStart(2, '0');
               return (
-                <button key={mn} data-on={key === shown} data-now={key === current} onClick={() => pick(key)}>{faMonthName(i + 1)}</button>
+                <button key={mn} data-on={key === shown} data-now={key === current} data-before={!!first && key < first} onClick={() => pick(key)}>{faMonthName(i + 1)}</button>
               );
             })}
             {shown !== current && (

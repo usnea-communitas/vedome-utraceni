@@ -297,6 +297,8 @@ function faGrowTree(name) {
 const FA3D = {
   state: 'idle',       // idle → starting → ready | off
   gl: null, canvas: null, views: new Set(), raf: 0, last: 0, slow: 0, low: false, listeners: new Set(),
+  ms: null,            // what a megapixel of glass costs on this device, measured once
+  frozen: false,       // too slow (or too little battery) to move: new data shows as one finished picture
   lean: { x: 0.06, tx: 0.06 }, tex: {}, trees: {},
 
   onState(fn) { FA3D.listeners.add(fn); return () => FA3D.listeners.delete(fn); },
@@ -354,7 +356,10 @@ const FA3D = {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const to = x => { x = Math.max(-0.17, Math.min(0.17, x)); if (Math.abs(x - FA3D.lean.tx) > 0.004) { FA3D.lean.tx = x; FA3D.kick(); } };
     window.addEventListener('pointermove', e => { if (e.pointerType === 'mouse') to((e.clientX / window.innerWidth - 0.5) * -0.3); }, { passive: true });
-    window.addEventListener('deviceorientation', e => { if (e.gamma != null) to(e.gamma / 160); });
+    // a hand is never quite still: only a real tilt (3°) counts, and only where a frame is cheap
+    window.addEventListener('deviceorientation', e => { if (e.gamma != null && Math.abs(e.gamma / 160 - FA3D.lean.tx) > 0.02 && !FA3D.low && FA3D.ms != null && FA3D.ms < 60) to(e.gamma / 160); });
+    // under a fifth of the battery and not charging, the objects stop moving (where the browser says so)
+    try { if (navigator.getBattery) navigator.getBattery().then(b => { const f = () => { FA3D.tired = !b.charging && b.level < 0.2; }; f(); b.addEventListener('levelchange', f); b.addEventListener('chargingchange', f); }).catch(() => {}); } catch (e) {}
     let id = 0;
     document.addEventListener('scroll', () => { clearTimeout(id); id = setTimeout(() => FA3D.refresh(), 140); }, { capture: true, passive: true });
     window.addEventListener('resize', () => FA3D.refresh());
@@ -404,30 +409,73 @@ const FA3D = {
     const gap = FA3D.last ? now - FA3D.last : 16; FA3D.last = now;
     // a phone that cannot keep up draws the moving picture smaller; the settled one stays sharp
     if (gap > 34 && gap < 400) { if (++FA3D.slow > 10) FA3D.low = true; } else FA3D.slow = Math.max(0, FA3D.slow - 1);
+    FA3D.learn(gap);
     const dt = Math.min(gap, 48) / 1000, l = FA3D.lean, dx = l.tx - l.x;
     const leaning = Math.abs(dx) > 0.0015;
-    if (leaning) { const d = dx * Math.min(1, dt * 5); l.x += d; FA3D.views.forEach(v => { if (v.tip && !v.still) v.tip(d); }); }
+    const frozen = FA3D.frozen || FA3D.tired;
+    if (leaning && frozen) l.x = l.tx; else if (leaning) { const d = dx * Math.min(1, dt * 5); l.x += d; FA3D.views.forEach(v => { if (v.tip && !v.still) v.tip(d); }); }
     let more = false;
     FA3D.views.forEach(v => {
       if (!v.visible) return;
-      const moving = v.step(dt, now / 1000) || (leaning && !v.still);
+      const step = v.step(frozen ? 60 : dt, frozen), moving = !!step || (leaning && !v.still && !frozen);
       if (!moving && !v.dirty) return;
+      // a breeze is slow: half the frames do
+      if (step === 'breeze' && !leaning && now - (v.at || 0) < 30) { more = true; return; }
+      v.at = now;
       if (FA3D.draw(v, moving)) { v.dirty = moving; more = true; } else v.dirty = false;
     });
     if (more) FA3D.raf = requestAnimationFrame(FA3D.frame);
+  },
+
+  // A few small pictures of the real glass tell what this device can do: the first warms the
+  // shader up, the others are timed. Too slow to move: one finished picture per change.
+  // Too slow even for that: the flat version.
+  weigh(v, w, h) {
+    if (window.FA_3D_ANYWAY === true) { FA3D.ms = 10; return true; }
+    const gl = FA3D.gl, c = FA3D.canvas, px = new Uint8Array(4);
+    const time = n => {
+      const k = Math.min(1, Math.sqrt(n / (w * h))), sw = Math.round(w * k), sh = Math.round(h * k);
+      if (c.width < sw || c.height < sh) { c.width = Math.max(c.width, sw); c.height = Math.max(c.height, sh); }
+      const t = performance.now();
+      v.render(gl, sw, sh, 1); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      return Math.max(1, performance.now() - t) / (sw * sh / 1e6);
+    };
+    time(6e4); FA3D.ms = time(6e4);
+    // a quick device spends most of a small picture waiting: a larger one tells it better
+    if (FA3D.ms < 150) FA3D.ms = Math.min(FA3D.ms, time(4e5));
+    const full = FA3D.ms * w * h / 1e6;
+    if (full * 0.36 > 700) { FA3D.set('off'); return false; }
+    FA3D.frozen = full * 0.145 > 45;
+    return true;
+  },
+
+  // An idle graphics card measures slower than it runs. While the glass moves smoothly the
+  // estimate comes down, to a quarter at most; one late frame puts it up again for good.
+  learn(gap) {
+    if (!FA3D.ran || !FA3D.ms || gap >= 400) return;
+    FA3D.ran = false;
+    if (FA3D.least == null) FA3D.least = FA3D.ms / 4;
+    if (gap > 26) FA3D.least = FA3D.ms = FA3D.ms * 1.25; else if (gap < 20) FA3D.ms = Math.max(FA3D.least, FA3D.ms * 0.96);
   },
 
   draw(v, moving) {
     const box = v.canvas, cw = box.clientWidth, ch = box.clientHeight;
     if (!cw || !ch) return false;
     const ratio = Math.min(window.devicePixelRatio || 1, 2) * (v.zoom || 1);
-    const w = Math.round(cw * ratio), h = Math.round(ch * ratio), q = moving ? Math.min(FA3D.low ? 0.6 : 1, v.mini === undefined ? Math.sqrt(9e5 / (w * h)) : 1) : 1;
+    const w = Math.round(cw * ratio), h = Math.round(ch * ratio), glass = v.mini === undefined, mpx = w * h / 1e6;
+    if (glass && FA3D.ms == null && !FA3D.weigh(v, w, h)) return false;
+    // the glass gets 11 ms while it moves and 90 ms for the picture that stays; a slower
+    // device draws fewer pixels, never a different proportion
+    const q = !glass ? (moving && FA3D.low ? 0.6 : 1)
+      : moving ? Math.max(0.38, Math.min(FA3D.low ? 0.6 : 1, Math.sqrt(0.9 / mpx), Math.sqrt(11 / (FA3D.ms * mpx))))
+        : Math.max(0.6, Math.min(1, Math.sqrt(90 / (FA3D.ms * mpx))));
+    if (glass && moving) FA3D.ran = true;
     if (box.width !== w || box.height !== h) { box.width = w; box.height = h; }
     const rw = Math.round(w * q), rh = Math.round(h * q), c = FA3D.canvas, gl = FA3D.gl;
     if (c.width < rw || c.height < rh) { c.width = Math.max(c.width, rw); c.height = Math.max(c.height, rh); }
-    const t0 = v.drawn || window.FA_3D_ANYWAY ? 0 : performance.now();
-    v.render(gl, rw, rh, moving);
-    // the first picture says how fast this device is; one that needs half a second goes flat
+    const t0 = glass || v.drawn || window.FA_3D_ANYWAY ? 0 : performance.now();
+    v.render(gl, rw, rh, !moving && glass && mpx <= 0.64 && FA3D.ms * mpx * 4 <= 70 ? 2 : 1);
+    // a first tree that needs half a second goes flat
     if (t0) { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); if (performance.now() - t0 > 500) { FA3D.set('off'); return false; } }
     const g = box.getContext('2d');
     g.clearRect(0, 0, w, h);
@@ -442,7 +490,8 @@ const FA3D = {
 // month to another, the same object fills and empties instead of appearing anew.
 const FA_GLASS_NOW = new Map(); // key → { x, hw, level, tilt, … }
 
-function faGlassView(canvas, still) {
+function faGlassView(canvas, still, own) {
+  const NOW = own ? new Map() : FA_GLASS_NOW;
   const view = {
     canvas, still, parts: [], colors: {}, wiz: false, slab: '#fbf7ee', time: 0, zoom: 1,
     set(p) {
@@ -450,19 +499,20 @@ function faGlassView(canvas, still) {
       const seen = new Set();
       faGlassLayout(view.parts).forEach((l, i) => {
         const p2 = view.parts[i]; seen.add(l.key);
-        let s = FA_GLASS_NOW.get(l.key);
-        if (!s) { s = { x: l.x, hw: l.hw, level: still ? p2.level : 0, v: 0, tilt: 0, tv: 0, rip: 0, pour: 0 }; FA_GLASS_NOW.set(l.key, s); }
+        let s = NOW.get(l.key);
+        if (!s) { s = { x: l.x, hw: l.hw, level: still || own ? p2.level : 0, v: 0, tilt: 0, tv: 0, rip: 0, pour: 0 }; NOW.set(l.key, s); }
         s.tx = l.x; s.thw = l.hw; s.to = p2.level;
         if (still) { s.x = l.x; s.hw = l.hw; s.level = p2.level; }
       });
-      [...FA_GLASS_NOW.keys()].forEach(k => { if (!seen.has(k)) FA_GLASS_NOW.delete(k); });
+      [...NOW.keys()].forEach(k => { if (!seen.has(k)) NOW.delete(k); });
       view.dirty = true; FA3D.kick();
     },
     // the vessels lean one way, the liquid stays behind
-    tip(d) { FA_GLASS_NOW.forEach(s => { s.tv -= d * 9; }); },
-    step(dt) {
+    tip(d) { NOW.forEach(s => { s.tv -= d * 9; }); },
+    step(dt, frozen) {
       let on = false;
-      FA_GLASS_NOW.forEach(s => {
+      if (frozen) { NOW.forEach(s => { s.x = s.tx; s.hw = s.thw; s.level = s.to; s.v = s.tilt = s.tv = s.rip = s.pour = 0; }); return false; }
+      NOW.forEach(s => {
         const ease = 1 - Math.exp(-dt * 7);
         s.x += (s.tx - s.x) * ease; s.hw += (s.thw - s.hw) * ease;
         const d = s.to - s.level, rate = Math.sign(d) * Math.min(Math.abs(d) * 3.4 + 0.02, 1.5);
@@ -476,9 +526,10 @@ function faGlassView(canvas, still) {
       if (on) view.time += dt;
       return on;
     },
-    render(gl, w, h, moving) {
+    // aa: samples along a pixel's side
+    render(gl, w, h, aa) {
       const u = FA3D.u.glass, V = [], W = [], C = [];
-      view.parts.forEach(p => { const s = FA_GLASS_NOW.get(p.key); V.push(s.x, s.hw, s.level, p.key === 'free' ? 1 : 0); W.push(s.tilt / Math.max(s.hw * 1.6, 0.4), s.rip, s.pour, 0); C.push(...faLin(view.colors[p.key] || '#c8c8c8')); });
+      view.parts.forEach(p => { const s = NOW.get(p.key); V.push(s.x, s.hw, s.level, p.key === 'free' ? 1 : 0); W.push(s.tilt / Math.max(s.hw * 1.6, 0.4), s.rip, s.pour, 0); C.push(...faLin(view.colors[p.key] || '#c8c8c8')); });
       while (V.length < 16) V.push(0); while (W.length < 16) W.push(0); while (C.length < 12) C.push(0);
       gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h);
       gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
@@ -486,7 +537,7 @@ function faGlassView(canvas, still) {
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, FA3D.backdrop(window.faSceneSrc(view.wiz)));
       gl.uniform1i(u.uBg, 0); gl.uniform2f(u.uRes, w, h); gl.uniform1f(u.uScale, w / FA_GLASS.world);
       gl.uniform2f(u.uLean, still ? 0.06 : FA3D.lean.x, 0.34); gl.uniform1f(u.uTime, view.time); gl.uniform1f(u.uWiz, view.wiz ? 1 : 0);
-      gl.uniform1f(u.uHalfW, FA_GLASS.world / 2); gl.uniform1i(u.uAA, moving || w * h > 640000 ? 1 : 2); gl.uniform1i(u.uN, view.parts.length);
+      gl.uniform1f(u.uHalfW, FA_GLASS.world / 2); gl.uniform1i(u.uAA, aa); gl.uniform1i(u.uN, view.parts.length);
       gl.uniform4fv(u.uV, V); gl.uniform4fv(u.uW, W); gl.uniform3fv(u.uCol, C); gl.uniform3fv(u.uSlab, faLin(view.slab));
       const m = window.faSceneMap(view.canvas);
       gl.uniform4f(u.uBgMap, m[0], m[1], m[2], m[3]);
@@ -574,15 +625,16 @@ function faTreesView(canvas, still, mini) {
       view.wake();
     },
     wake() { view.calm = 0; view.dirty = true; FA3D.kick(); },
-    step(dt) {
+    step(dt, frozen) {
       let on = false;
+      if (frozen) { view.goals.forEach(g => { const s = FA_TREES_NOW.get((mini ? 'm' : '') + g.id); s.now = s.to; }); view.wind = 0; return false; }
       view.goals.forEach(g => { const s = FA_TREES_NOW.get((mini ? 'm' : '') + g.id), d = s.to - s.now; if (Math.abs(d) > 0.001) { const r = Math.min(Math.abs(d) * 2.1 + 0.03, 0.7) * dt; s.now += Math.sign(d) * Math.min(r, Math.abs(d)); on = true; view.calm = Math.min(view.calm, 2); } else s.now = s.to; });
       if (still) return on;
       view.calm += dt;
       // a breeze that dies down: a few seconds of sway, then the forest stands still and costs nothing
-      const w = Math.max(0, Math.min(1, view.calm / 0.8)) * Math.max(0, Math.min(1, (9 - view.calm) / 4));
+      const w = Math.max(0, Math.min(1, view.calm / 0.8)) * Math.max(0, Math.min(1, ((FA3D.low ? 3 : 9) - view.calm) / (FA3D.low ? 1.5 : 4)));
       view.wind = w * w * (3 - 2 * w); view.time += dt * (0.35 + 0.65 * view.wind);
-      return on || view.wind > 0.001;
+      return on || (view.wind > 0.001 ? 'breeze' : false);
     },
     render(gl, w, h) {
       const P = view.pal, sx = 2 * w / (view.world * w), W = view.world, H = W * h / w, zf = mini ? 0.5 : 0.62, lx = still || mini ? 0.05 : FA3D.lean.x, ly = 0.34;

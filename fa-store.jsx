@@ -15,7 +15,7 @@ faRegisterDataNames(['Hlavní příjem']);
 const FA_STORE_KEYS = [
   'fa.profile', 'fa.plans', 'fa.plan.income', 'fa.plan.items', 'fa.expenses', 'fa.deposits',
   'fa.goals', 'fa.yearGoals.custom', 'fa.reflexe', 'fa.ratios', 'fa.month',
-  'fa.security', 'fa.reminders', 'fa.plan.v1', 'fa.backup.last', 'fa.backup.reminder',
+  'fa.security', 'fa.reminders', 'fa.plan.v1', 'fa.backup.last', 'fa.backup.reminder', 'fa.wishes',
 ];
 
 function faLoad(key, fallback) {
@@ -88,6 +88,14 @@ function faDefaultPlanItems(income, ratios) {
   return { nutne: item(parts.nutne), budouci: item(parts.budouci), radost: item(parts.radost) };
 }
 
+// Naming a piece of a part that is still in one lump takes it out of the lump, so that
+// writing the rent down does not make the plan any bigger.
+function faAddToPart(list, item) {
+  const lump = list.find(x => faDataLabel(x.name) === L(FA_WHOLE_PART) && !x.pour);
+  const rest = lump ? Math.max(0, lump.amount - item.amount) : 0;
+  return list.filter(x => x !== lump).concat([item], rest ? [{ ...lump, amount: rest }] : []); // what is left of it stays last
+}
+
 // offered while the month's plan has an income and no item yet (not in the demo)
 function faCanUseDefaultPlan(month) {
   const profile = loadFaProfile();
@@ -128,6 +136,11 @@ function faMoveGoalMoney(id, amount, day) {
   const entry = faAddDeposit(id, Math.max(amount, -saved), day);
   if (entry) saveFaGoals(loadFaGoals().map(g => (g.id === id ? { ...g, saved: saved + entry.amount } : g)));
   return entry;
+}
+// whether a deposit just made is the one that filled the goal
+function faJustReached(id, entry) {
+  const g = loadFaGoals().find(x => x.id === id);
+  return !!g && !g.done && entry.amount > 0 && +g.target > 0 && g.saved >= g.target && g.saved - entry.amount < g.target;
 }
 // Undo: takes exactly that entry back, whatever happened to the goal since
 function faUndoGoalMoney(entry) {
@@ -182,7 +195,7 @@ function faRecentMonths(expenses, deposits, reflexe, current, count) {
   return out;
 }
 
-// ── goals store (Cíle) ──────────────────────────────────────────────────
+// ── goals store (Cíle): a goal with a day in `done` was reached and stands in the grove ──────────────────────────────────────────────────
 function loadFaGoals() { return faLoad('fa.goals', []); }
 function saveFaGoals(list) { faSave('fa.goals', list); }
 
@@ -245,10 +258,10 @@ function faResetAll() {
 
 // ── seed stores right after onboarding finishes ─────────────────────────
 function faSeedFreshUser(p) {
-  // p: { name, income, ratios, goal|null, theme }
+  // p: { name, income, ratios, goal|null, theme }; the split just chosen is the first plan
   saveFaProfile({ name: p.name, income: p.income, created: Date.now() });
   // the Czech key is stored, so the name follows the interface language
-  faSave('fa.plans', { [faCurrentMonth()]: { income: [{ name: 'Hlavní příjem', amount: p.income, recurring: true }], items: { nutne: [], budouci: [], radost: [] } } });
+  faSave('fa.plans', { [faCurrentMonth()]: { income: [{ name: 'Hlavní příjem', amount: p.income, recurring: true }], items: faDefaultPlanItems(p.income, p.ratios) } });
   faSave('fa.expenses', []);
   faSave('fa.deposits', []);
   faSave('fa.reflexe', {});
@@ -293,9 +306,10 @@ function faHydrate(ratios, month) {
   APP._baseActuals = APP.categories.map(c =>
     (items[c.key] || []).reduce((s, x) => s + (+x.amount || 0), 0));
 
-  // goals / reserves
-  const goals = loadFaGoals();
+  // goals / reserves; the reached ones in the grove no longer count
+  const goals = loadFaGoals().filter(g => !g.done);
   APP.reserves.goals = goals;
+  APP.reserves.grove = loadFaGoals().filter(g => g.done);
   const saved = goals.reduce((s, g) => s + (+g.saved || 0), 0);
   const target = goals.reduce((s, g) => s + (+g.target || 0), 0);
   APP.reserves.total = saved;
@@ -330,7 +344,8 @@ function faExportData() {
 // hand-edited backup is rejected as a whole, before anything is replaced.
 const faIsObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
 const faIsNum = v => typeof v === 'number' && isFinite(v);
-const faIsItem = x => faIsObj(x) && typeof x.name === 'string' && faIsNum(x.amount) && x.amount >= 0;
+// only the giving side of a pour (faPour) is below zero
+const faIsItem = x => faIsObj(x) && typeof x.name === 'string' && faIsNum(x.amount) && (x.amount >= 0 || x.pour === true);
 const FA_BACKUP_CHECKS = {
   'fa.profile': v => faIsObj(v) && (v.name == null || typeof v.name === 'string') && (v.income == null || faIsNum(v.income)),
   'fa.plan.income': v => Array.isArray(v) && v.every(faIsItem),
@@ -343,7 +358,8 @@ const FA_BACKUP_CHECKS = {
     && typeof e.cat === 'string' && faIsNum(e.ts) && (e.day == null || /^\d{4}-\d{2}-\d{2}$/.test(e.day))),
   'fa.goals': v => Array.isArray(v) && v.every(g => faIsObj(g) && typeof g.name === 'string' && faIsNum(g.target) && (g.saved == null || faIsNum(g.saved))),
   'fa.yearGoals.custom': v => Array.isArray(v),
-  'fa.reflexe': faIsObj,
+  'fa.reflexe': v => faIsObj(v) && Object.values(v).every(m => faIsObj(m) && (m.answers == null || faIsObj(m.answers)) && (m.note == null || typeof m.note === 'string')),
+  'fa.wishes': v => Array.isArray(v) && v.every(w => faIsObj(w) && typeof w.name === 'string' && faIsNum(w.amount) && w.amount >= 0 && typeof w.cat === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.day)),
   'fa.ratios': v => faIsObj(v) && ['nutne', 'budouci', 'radost'].every(k => faIsNum(v[k]) && v[k] >= 0 && v[k] <= 100),
   'fa.month': v => typeof v === 'string',
   'fa.reminders': faIsObj,
@@ -552,7 +568,7 @@ Object.assign(window, {
   faLoad, faSave, loadFaGoals, saveFaGoals, loadFaReflexe, saveFaReflexe,
   faResetAll, faSeedFreshUser, faLoadDemo, faHydrate, faDerive, faMigrateYearGoals, faMigratePlan,
   faLoadPlans, faPlanFor, faSetPlanFor, loadFaDeposits, faAddDeposit, faDepositsIn, faMoveGoalMoney, faUndoGoalMoney, faAddMonths, faGoalPace, faRecentMonths,
-  faRatioText, faSplitIncome, faDefaultPlanItems, faCanUseDefaultPlan, faApplyDefaultPlan, faRestorePlans,
+  faRatioText, faSplitIncome, faDefaultPlanItems, faAddToPart, faCanUseDefaultPlan, faApplyDefaultPlan, faRestorePlans,
   FA_BACKUP_KEYS, faExportData, faImportData, faBackupValueOk,
   FA_BACKUP_ROUNDS, FA_BACKUP_MIN_PASSWORD, faCanEncrypt, faExportEncrypted, faBackupKind, faImportEncrypted,
   faCsvSeparator, faExpensesCsv,
