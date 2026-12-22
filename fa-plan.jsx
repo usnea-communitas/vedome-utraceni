@@ -76,6 +76,7 @@ function Plan({ go, month, setMonth, ratios, profile, onDefaultPlan, onPour }) {
       <FaStageSlot>{wide => <MoneyGlass parts={glass} wide={wide} />}</FaStageSlot>
       <Card pad={0} className="fa-slab fa-slab-hero" style={{ overflow: 'hidden', marginBottom: 14 }}>
         <div style={{ padding: '16px 18px 14px' }}>
+          <FirstTime id="plan" level={2} />
           <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <h2 className="fa-cardtitle" style={{ fontSize: 20 }}>{L('Co rozdělit')}</h2>
             <span style={{ fontFamily: 'var(--title)', fontSize: 24, fontWeight: 600, color: 'var(--ink)' }}>{share(allocated)}&nbsp;%</span>

@@ -182,32 +182,38 @@ function faRingPath(r, k = 1) {
 function RingMark() {
   return <svg className="fa-ringmark" viewBox="-30 -30 60 60" aria-hidden="true">{[27, 19, 11.5, 5].map((r, i) => <path key={r} d={faRingPath(r)} data-bark={!i} />)}</svg>;
 }
+// the cut trunk itself; box: half the side of the picture, at least
+function RingsPicture({ rings, on, fresh, onPick, box: least, id = 'fa-wood' }) {
+  const radii = faRingRadii(rings), edge = radii[radii.length - 1] + 5, box = Math.max(edge * 1.09, least);
+  return (
+    <svg className="fa-rings" viewBox={[-box, -box, box * 2, box * 2].join(' ')} aria-hidden="true">
+      <defs><radialGradient id={id}><stop offset="0" stopColor="var(--wood-a)" /><stop offset="1" stopColor="var(--wood-b)" /></radialGradient></defs>
+      <path d={faRingPath(edge)} className="fa-bark" />
+      <path d={faRingPath(radii[radii.length - 1])} fill={'url(#' + id + ')'} />
+      {rings.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => {
+        const r0 = i ? radii[i - 1] : 0, r1 = radii[i];
+        return (
+          <g key={x.month} className="fa-ring" data-on={x.month === on} data-new={x.month === fresh} onClick={onPick && (() => onPick(x.month))}>
+            <path d={faRingPath(r1)} style={{ fill: x.band ? accentVar(x.band.accent) : 'transparent', fillOpacity: 0.34 }} />
+            <path d={faRingPath(r1)} className="fa-ring-late" />
+            {[0.35, 0.62, 0.82].map(t => r1 - r0 > 6 && <path key={t} d={faRingPath(r0 + (r1 - r0) * t)} className="fa-ring-grain" />)}
+          </g>
+        );
+      })}
+      <path d={faRingPath(6)} fill={'url(#' + id + ')'} /><circle r="1.6" className="fa-pith" />
+    </svg>
+  );
+}
 function YearRings({ month, setMonth, expenses, fresh }) {
   const rings = faRings(loadFaReflexe(), expenses);
   if (!rings.length) return null;
-  const radii = faRingRadii(rings), edge = radii[radii.length - 1] + 5, box = Math.max(edge * 1.09, 62);
   const at = rings.find(x => x.month === month) || rings[rings.length - 1];
   const say = x => [Lf('odloženo {v}', { v: kc(x.saved) }), x.band ? L(x.band.label).toLocaleLowerCase(getFaLocale()) : ''].filter(Boolean).join(', ');
   return (
     <Card style={{ marginBottom: 22 }}>
       <h2 className="fa-cardtitle" style={{ fontSize: 19 }}>{L('Rok v letokruzích')}</h2>
       <p className="fa-months-lead">{L('Každý zavřený měsíc je jeden kruh. Čím širší, tím víc dostalo Budoucí já.')}</p>
-      <svg className="fa-rings" viewBox={[-box, -box, box * 2, box * 2].join(' ')} aria-hidden="true">
-        <defs><radialGradient id="fa-wood"><stop offset="0" stopColor="var(--wood-a)" /><stop offset="1" stopColor="var(--wood-b)" /></radialGradient></defs>
-        <path d={faRingPath(edge)} className="fa-bark" />
-        <path d={faRingPath(radii[radii.length - 1])} fill="url(#fa-wood)" />
-        {rings.map((x, i) => ({ x, i })).reverse().map(({ x, i }) => {
-          const r0 = i ? radii[i - 1] : 0, r1 = radii[i];
-          return (
-            <g key={x.month} className="fa-ring" data-on={x.month === at.month} data-new={x.month === fresh} onClick={() => setMonth(x.month)}>
-              <path d={faRingPath(r1)} style={{ fill: x.band ? accentVar(x.band.accent) : 'transparent', fillOpacity: 0.34 }} />
-              <path d={faRingPath(r1)} className="fa-ring-late" />
-              {[0.35, 0.62, 0.82].map(t => r1 - r0 > 6 && <path key={t} d={faRingPath(r0 + (r1 - r0) * t)} className="fa-ring-grain" />)}
-            </g>
-          );
-        })}
-        <path d={faRingPath(6)} fill="url(#fa-wood)" /><circle r="1.6" className="fa-pith" />
-      </svg>
+      <RingsPicture rings={rings} on={at.month} fresh={fresh} onPick={setMonth} box={62} />
       <div className="fa-chips fa-ring-months" role="group" aria-label={L('Rok v letokruzích')}>
         {rings.map(x => <button type="button" key={x.month} className="fa-chipbtn" data-acc={x.month === at.month} aria-pressed={x.month === month} aria-label={faMonthLabel(x.month) + ': ' + say(x)} onClick={() => setMonth(x.month)}>{faMonthName(faMonthParts(x.month).m)}</button>)}
       </div>
@@ -236,4 +242,4 @@ function faFirstMonth() {
   return all.sort()[0] || null;
 }
 
-Object.assign(window, { faClosable, faClosableNow, faCanClose, faMonthFacts, faMonthNumbers, faRings, faRingRadii, faNoteMonth, faFirstMonth, faMonthWord, MonthTurn, MonthLetter, MonthClose, YearRings, MonthAway });
+Object.assign(window, { faClosable, faClosableNow, faCanClose, faMonthFacts, faMonthNumbers, faRings, faRingRadii, faNoteMonth, faFirstMonth, faMonthWord, MonthTurn, MonthLetter, MonthClose, RingsPicture, YearRings, MonthAway });

@@ -37,7 +37,7 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 |---|---|---|---|---|
 | 1 | Vítej ve Vědomém utrácení | Welcome to Mindful Spending | Ласкаво просимо до Усвідомлених витрат | fa-onboard.jsx:78 |
 | 2 | Žádné odříkání — jen jasný plán: co je potřeba, co tě těší a co posíláš svému budoucímu já. | No deprivation — just a clear plan: what you need, what brings you joy, and what you send to your future self. | Жодних обмежень — лише чіткий план: що потрібно, що тебе тішить і що ти відкладаєш для майбутнього себе. | fa-onboard.jsx:79 |
-| 3 | Začít | Start | Почати | fa-onboard.jsx:72 |
+| 3 | Začít | Start | Почати | fa-onboard.jsx:73 |
 | 4 | Pokračovat | Continue | Далі | fa-onboard.jsx:92 |
 | 5 | Dokončit | Finish | Завершити | fa-onboard.jsx:197 |
 | 6 | Jak ti máme říkat? | What should we call you? | Як до тебе звертатися? | fa-onboard.jsx:95 |
@@ -66,20 +66,20 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 29 | Hlavní příjem | Main income | Основний дохід | fa-store.jsx:10 |
 | 30 | Zasaď svůj první cíl | Plant your first goal | Посади свою першу ціль | fa-screens.jsx:48 |
 | 31 | Zasaď první cíl a strom začne růst. | Plant your first goal and the tree starts growing. | Посади першу ціль — і дерево почне рости. | fa-prehled.jsx:320 |
-| 32 | Nový cíl | New goal | Нова ціль | fa-screens.jsx:126 |
-| 33 | Vložit | Deposit | Внести | fa-screens.jsx:191 |
+| 32 | Nový cíl | New goal | Нова ціль | fa-screens.jsx:127 |
+| 33 | Vložit | Deposit | Внести | fa-screens.jsx:192 |
 | 34 | Částka v Kč | Amount in CZK | Сума в Kč | fa-add.jsx:209 |
-| 35 | Bez jména | No name | Без імені | fa-screens.jsx:625 |
-| 36 | Data | Data | Дані | fa-screens.jsx:707 |
-| 37 | Smazat všechna data | Delete all data | Видалити всі дані | fa-screens.jsx:731 |
+| 35 | Bez jména | No name | Без імені | fa-screens.jsx:627 |
+| 36 | Data | Data | Дані | fa-screens.jsx:711 |
+| 37 | Smazat všechna data | Delete all data | Видалити всі дані | fa-screens.jsx:735 |
 | 38 | Opravdu smazat? Nejde vrátit | Really delete? Cannot be undone | Точно видалити? Цього не можна скасувати | fa-app.jsx:500 |
-| 39 | Nerozděleno | Unallocated | Нерозподілено | fa-flow.jsx:84 |
+| 39 | Nerozděleno | Unallocated | Нерозподілено | fa-flow.jsx:86 |
 | 40 | zatím bez plánu | no plan yet | поки без плану | fa-glass.jsx:22 |
 | 41 | nad plán | over plan | понад план | fa-prehled.jsx:101 |
-| 42 | Vypnuto | Off | Вимкнено | fa-screens.jsx:579 |
+| 42 | Vypnuto | Off | Вимкнено | fa-screens.jsx:581 |
 | 43 | Bez zámku | No lock | Без замка | fa-settings.jsx:211 |
 | 44 | Aplikace se otevře rovnou | The app opens right away | Застосунок відкривається одразу | fa-settings.jsx:211 |
-| 45 | PIN kód | PIN code | PIN-код | fa-screens.jsx:579 |
+| 45 | PIN kód | PIN code | PIN-код | fa-screens.jsx:581 |
 | 46 | 4místný kód při spuštění | 4-digit code at launch | 4-значний код при запуску | fa-settings.jsx:212 |
 | 47 | Nastaven · klepni pro změnu | Set · tap to change | Встановлено · торкнися, щоб змінити | fa-settings.jsx:212 |
 | 48 | Zadej nový PIN | Enter a new PIN | Введи новий PIN | fa-settings.jsx:220 |
@@ -93,8 +93,8 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 56 | Ověřuji… | Verifying… | Перевіряю… |  |
 | 57 | Připomínat zápis výdajů | Remind me to log spending | Нагадувати про запис витрат |  |
 | 58 | Jak často | How often | Як часто | fa-settings.jsx:260 |
-| 59 | Denně | Daily | Щодня | fa-screens.jsx:580 |
-| 60 | Týdně | Weekly | Щотижня | fa-screens.jsx:580 |
+| 59 | Denně | Daily | Щодня | fa-screens.jsx:582 |
+| 60 | Týdně | Weekly | Щотижня | fa-screens.jsx:582 |
 | 61 | V kolik hodin | At what time | О котрій годині | fa-settings.jsx:265 |
 | 62 | Ráno | Morning | Вранці | fa-settings.jsx:266 |
 | 63 | Večer | Evening | Увечері | fa-settings.jsx:266 |
@@ -118,7 +118,7 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 81 | Cílová částka (Kč) | Target amount (Kč) | Цільова сума (Kč) | fa-prehled.jsx:346 |
 | 82 | Zrušit | Cancel | Скасувати | fa-add.jsx:203 |
 | 83 | Uložit | Save | Зберегти | fa-prehled.jsx:348 |
-| 84 | Laskavé rady | Gentle advice | Лагідні поради | fa-screens.jsx:272 |
+| 84 | Laskavé rady | Gentle advice | Лагідні поради | fa-screens.jsx:273 |
 | 85 | Měsíční rozhodnutí | Monthly decisions | Місячні рішення |  |
 | 86 | Červen 2026 | June 2026 | Червень 2026 | fa-core.jsx:53 |
 | 87 | Leden | January | Січень | fa-core.jsx:48 |
@@ -138,7 +138,7 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 101 | Rozděleno | Allocated | Розподілено | fa-prehled.jsx:44 |
 | 102 | Zbývá rozdělit | Left to allocate | Залишилось розподілити | fa-prehled.jsx:45 |
 | 103 | Upravit měsíční plán | Edit monthly plan | Змінити місячний план | fa-prehled.jsx:61 |
-| 104 | Nejdřív doplň příjem měsíce. | First add this month’s income. | Спершу додай дохід місяця. | fa-plan.jsx:98 |
+| 104 | Nejdřív doplň příjem měsíce. | First add this month’s income. | Спершу додай дохід місяця. | fa-plan.jsx:99 |
 | 105 | Tvůj měsíc ve skle | Your month in glass | Твій місяць у склі | fa-prehled.jsx:36 |
 | 106 | Lektvary měsíce | Potions of the month | Зілля місяця | fa-prehled.jsx:36 |
 | 107 | Šířka nádoby je podíl z příjmu, hladina to, co zbývá. Budoucí já se naopak plní. | A vessel is as wide as its share of your income and as full as what is left. Future me fills up instead. | Ширина посудини — частка доходу, рівень — те, що лишилося. Майбутнє я, навпаки, наповнюється. | fa-prehled.jsx:40 |
@@ -149,22 +149,22 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 112 | Upravit | Edit | Змінити |  |
 | 113 | Detail | Detail | Деталі | fa-prehled.jsx:319 |
 | 114 | Investice | Investments | Інвестиції | fa-add.jsx:23 |
-| 115 | Mimořádné příjmy | Extra income | Додаткові доходи | fa-screens.jsx:95 |
+| 115 | Mimořádné příjmy | Extra income | Додаткові доходи | fa-screens.jsx:96 |
 | 116 | Zdroje příjmu | Income sources | Джерела доходу | fa-prehled.jsx:80 |
 | 117 | Naspořeno | Saved | Заощаджено | fa-prehled.jsx:320 |
 | 118 | ročně | per year | на рік | fa-prehled.jsx:83 |
-| 119 | Celkem | Total | Усього | fa-add.jsx:383 |
-| 120 | Poměry kategorií | Category ratios | Пропорції категорій | fa-screens.jsx:672 |
-| 121 | Obnovit 50 / 30 / 20 | Reset to 50 / 30 / 20 | Скинути до 50 / 30 / 20 | fa-screens.jsx:814 |
-| 122 | Celkový příjem | Total income | Загальний дохід | fa-plan.jsx:114 |
-| 123 | Přidat příjem | Add income | Додати дохід | fa-plan.jsx:121 |
-| 124 | Přidat položku | Add item | Додати позицію | fa-plan.jsx:164 |
-| 125 | Název položky | Item name | Назва позиції | fa-plan.jsx:269 |
-| 126 | Částka (Kč) | Amount (Kč) | Сума (Kč) | fa-plan.jsx:270 |
-| 127 | Částka – {n} | Amount – {n} | Сума – {n} | fa-plan.jsx:252 |
-| 128 | Smazat – {n} | Delete – {n} | Видалити – {n} | fa-add.jsx:319 |
-| 129 | Snížit – {n} | Decrease – {n} | Зменшити – {n} | fa-screens.jsx:803 |
-| 130 | Zvýšit – {n} | Increase – {n} | Збільшити – {n} | fa-screens.jsx:805 |
+| 119 | Celkem | Total | Усього | fa-add.jsx:384 |
+| 120 | Poměry kategorií | Category ratios | Пропорції категорій | fa-screens.jsx:676 |
+| 121 | Obnovit 50 / 30 / 20 | Reset to 50 / 30 / 20 | Скинути до 50 / 30 / 20 | fa-screens.jsx:819 |
+| 122 | Celkový příjem | Total income | Загальний дохід | fa-plan.jsx:115 |
+| 123 | Přidat příjem | Add income | Додати дохід | fa-plan.jsx:122 |
+| 124 | Přidat položku | Add item | Додати позицію | fa-plan.jsx:165 |
+| 125 | Název položky | Item name | Назва позиції | fa-plan.jsx:270 |
+| 126 | Částka (Kč) | Amount (Kč) | Сума (Kč) | fa-plan.jsx:271 |
+| 127 | Částka – {n} | Amount – {n} | Сума – {n} | fa-plan.jsx:253 |
+| 128 | Smazat – {n} | Delete – {n} | Видалити – {n} | fa-add.jsx:320 |
+| 129 | Snížit – {n} | Decrease – {n} | Зменшити – {n} | fa-screens.jsx:808 |
+| 130 | Zvýšit – {n} | Increase – {n} | Збільшити – {n} | fa-screens.jsx:810 |
 | 131 | Hlavní navigace | Main navigation | Головна навігація | fa-app.jsx:408 |
 | 132 | Záloha je poškozená nebo upravená. Data zůstala beze změny. | This backup is damaged or was edited. Your data was left unchanged. | Ця резервна копія пошкоджена або змінена. Твої дані не змінилися. | fa-app.jsx:460 |
 | 133 | Něco se pokazilo | Something went wrong | Щось пішло не так | fa-app.jsx:488 |
@@ -174,31 +174,31 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 137 | Nepamatuješ si PIN? | Forgot your PIN? | Не пам’ятаєш PIN? | fa-settings.jsx:393 |
 | 138 | PIN nejde obnovit. Můžeš smazat všechna data v tomto prohlížeči a začít znovu — plán, výdaje, cíle i reflexe zmizí. Pokud máš zálohu, obnovíš ji potom ve Více → Data. | The PIN cannot be recovered. You can delete all data in this browser and start over — your plan, expenses, goals and reflections will be gone. If you have a backup file, restore it afterwards in More → Data. | PIN неможливо відновити. Можеш видалити всі дані в цьому браузері й почати знову — план, витрати, цілі й рефлексії зникнуть. Якщо маєш резервну копію, віднови її потім у Більше → Дані. | fa-settings.jsx:383 |
 | 139 | Zpět k PINu | Back to PIN | Назад до PIN | fa-settings.jsx:385 |
-| 140 | Opakuje se měsíčně | Repeats monthly | Повторюється щомісяця | fa-plan.jsx:248 |
+| 140 | Opakuje se měsíčně | Repeats monthly | Повторюється щомісяця | fa-plan.jsx:249 |
 | 141 | Návrhy | Suggestions | Пропозиції | fa-add.jsx:278 |
-| 142 | Co rozdělit | What to split | Що розподілити | fa-plan.jsx:80 |
-| 143 | cíl | target | ціль | fa-plan.jsx:147 |
+| 142 | Co rozdělit | What to split | Що розподілити | fa-plan.jsx:81 |
+| 143 | cíl | target | ціль | fa-plan.jsx:148 |
 | 144 | cíl {p} % | target {p} % | ціль {p} % |  |
-| 145 | Přidat | Add | Додати | fa-plan.jsx:271 |
-| 146 | Tři kategorie, tři role | Three categories, three roles | Три категорії, три ролі | fa-screens.jsx:281 |
-| 147 | Pevný základ života. Patří sem nájem, energie, jídlo, doprava — výdaje, které se opakují a drží tě v bezpečí. Pravidlo 50 / 30 / 20 jim dává polovinu příjmu; když potřebují výrazně víc, podívej se, kde uvolnit tlak. | The solid base of life: rent, utilities, food, transport — recurring costs that keep you safe. The 50 / 30 / 20 rule gives them half of your income; if they need much more, look for where to ease the pressure. | Міцна основа життя: оренда, комуналка, їжа, транспорт — регулярні витрати, що тримають тебе в безпеці. Правило 50 / 30 / 20 відводить їм половину доходу; якщо їм потрібно значно більше, пошукай, де послабити тиск. | fa-screens.jsx:248 |
-| 148 | Tvoje budoucí svoboda. Spoření, rezerva a investice, které dnes odkládáš pro sebe zítra. Díky složenému úročení může s časem růst i malá částka — jak, ukáže simulátor. | Your future freedom: savings, a reserve and investments you set aside today for tomorrow’s you. With compounding, even a small amount can grow over time — the simulator shows how. | Твоя майбутня свобода: заощадження, резерв та інвестиції, які ти сьогодні відкладаєш для себе завтрашнього. Завдяки складному відсотку навіть невелика сума може з часом рости — як саме, покаже симулятор. | fa-screens.jsx:249 |
+| 145 | Přidat | Add | Додати | fa-plan.jsx:272 |
+| 146 | Tři kategorie, tři role | Three categories, three roles | Три категорії, три ролі | fa-screens.jsx:282 |
+| 147 | Pevný základ života. Patří sem nájem, energie, jídlo, doprava — výdaje, které se opakují a drží tě v bezpečí. Pravidlo 50 / 30 / 20 jim dává polovinu příjmu; když potřebují výrazně víc, podívej se, kde uvolnit tlak. | The solid base of life: rent, utilities, food, transport — recurring costs that keep you safe. The 50 / 30 / 20 rule gives them half of your income; if they need much more, look for where to ease the pressure. | Міцна основа життя: оренда, комуналка, їжа, транспорт — регулярні витрати, що тримають тебе в безпеці. Правило 50 / 30 / 20 відводить їм половину доходу; якщо їм потрібно значно більше, пошукай, де послабити тиск. | fa-screens.jsx:249 |
+| 148 | Tvoje budoucí svoboda. Spoření, rezerva a investice, které dnes odkládáš pro sebe zítra. Díky složenému úročení může s časem růst i malá částka — jak, ukáže simulátor. | Your future freedom: savings, a reserve and investments you set aside today for tomorrow’s you. With compounding, even a small amount can grow over time — the simulator shows how. | Твоя майбутня свобода: заощадження, резерв та інвестиції, які ти сьогодні відкладаєш для себе завтрашнього. Завдяки складному відсотку навіть невелика сума може з часом рости — як саме, покаже симулятор. | fa-screens.jsx:250 |
 | 149 | Proč na tom záleží | Why it matters | Чому це важливо |  |
-| 150 | z příjmu | of income | доходу | fa-screens.jsx:289 |
+| 150 | z příjmu | of income | доходу | fa-screens.jsx:290 |
 | 151 | Nájem, energie a jídlo — základ, bez kterého se neobejdeš. | Rent, utilities and food — the basics you can’t do without. | Оренда, комунальні та їжа — основа, без якої не обійтися. | fa-plan.jsx:33 |
 | 152 | Spoření a investice, které pěstuješ pro sebe. | Savings and investments you grow for yourself. | Заощадження та інвестиції, які ти плекаєш для себе. | fa-core.jsx:136 |
 | 153 | Kavárny, výlety a drobnosti, co tě těší. | Cafés, trips and little things that bring you joy. | Кав’ярні, поїздки й дрібнички, що тебе тішать. | fa-core.jsx:130 |
 | 154 | Nájem | Rent | Оренда | fa-plan.jsx:20 |
 | 155 | Energie | Utilities | Комуналка | fa-plan.jsx:20 |
-| 156 | Jídlo | Food | Їжа | fa-flow.jsx:11 |
-| 157 | Doprava | Transport | Транспорт | fa-flow.jsx:11 |
+| 156 | Jídlo | Food | Їжа | fa-flow.jsx:12 |
+| 157 | Doprava | Transport | Транспорт | fa-flow.jsx:12 |
 | 158 | Telefon a internet | Phone & internet | Телефон та інтернет | fa-plan.jsx:25 |
 | 159 | Spoření | Savings | Заощадження | fa-add.jsx:24 |
 | 160 | Rezerva | Reserve | Резерв | fa-plan.jsx:26 |
-| 161 | Kavárna | Café | Кав’ярня | fa-flow.jsx:11 |
-| 162 | Výlety | Trips | Поїздки | fa-flow.jsx:11 |
-| 163 | Předplatné | Subscriptions | Підписки | fa-plan.jsx:22 |
-| 164 | Dárky | Gifts | Подарунки | fa-flow.jsx:11 |
+| 161 | Kavárna | Café | Кав’ярня | fa-plan.jsx:22 |
+| 162 | Výlety | Trips | Поїздки | fa-plan.jsx:22 |
+| 163 | Předplatné | Subscriptions | Підписки | fa-flow.jsx:16 |
+| 164 | Dárky | Gifts | Подарунки | fa-plan.jsx:27 |
 | 165 | Hlavní práce | Main job | Основна робота | fa-core.jsx:114 |
 | 166 | Coaching | Coaching | Коучинг | fa-core.jsx:115 |
 | 167 | Podpora | Benefits | Допомога | fa-core.jsx:116 |
@@ -216,12 +216,12 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 179 | Přidat výdaj | Add expense | Додати витрату | fa-add.jsx:88 |
 | 180 | Za co to bylo? | What was it for? | За що це було? | fa-add.jsx:224 |
 | 181 | Opakované | Repeated | Повторювані | fa-add.jsx:268 |
-| 182 | Poslední výdaje | Recent expenses | Останні витрати | fa-add.jsx:332 |
-| 183 | Smazat | Delete | Видалити | fa-screens.jsx:200 |
-| 184 | Celkem tento měsíc {v} | Total this month {v} | Усього цього місяця {v} | fa-add.jsx:338 |
+| 182 | Poslední výdaje | Recent expenses | Останні витрати | fa-add.jsx:333 |
+| 183 | Smazat | Delete | Видалити | fa-screens.jsx:201 |
+| 184 | Celkem tento měsíc {v} | Total this month {v} | Усього цього місяця {v} | fa-add.jsx:339 |
 | 185 | Zpět | Back | Назад | fa-onboard.jsx:241 |
-| 186 | Vrátit zpět | Undo | Скасувати | fa-add.jsx:459 |
-| 187 | Smazáno: {n} | Deleted: {n} | Видалено: {n} | fa-add.jsx:450 |
+| 186 | Vrátit zpět | Undo | Скасувати | fa-add.jsx:460 |
+| 187 | Smazáno: {n} | Deleted: {n} | Видалено: {n} | fa-add.jsx:451 |
 | 188 | Pokračovat půjde, až cíl dostane název a částku. | You can continue once the goal has a name and an amount. | Продовжити можна, коли мета матиме назву й суму. | fa-onboard.jsx:187 |
 | 189 | utraceno {v} | {v} spent | витрачено {v} | fa-glass.jsx:22 |
 | 190 | zbývá {v} | {v} left | залишилось {v} | fa-add.jsx:193 |
@@ -235,15 +235,15 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 198 | Cíl {p} % · {v} | Target {p} % · {v} | Ціль {p} % · {v} | fa-prehled.jsx:181 |
 | 199 | {p} % z příjmu | {p} % of income | {p} % доходу | fa-prehled.jsx:185 |
 | 200 | {v} z příjmu · cíl {p} % | {v} of income · target {p} % | {v} доходу · ціль {p} % |  |
-| 201 | Ještě zbývá rozdělit {v}. | {v} still to allocate. | Ще залишилось розподілити {v}. | fa-plan.jsx:98 |
+| 201 | Ještě zbývá rozdělit {v}. | {v} still to allocate. | Ще залишилось розподілити {v}. | fa-plan.jsx:99 |
 | 202 | Zbývá splnit {v} | {v} to go | Залишилось {v} |  |
-| 203 | Měsíční příjem | Monthly income | Місячний дохід | fa-screens.jsx:626 |
+| 203 | Měsíční příjem | Monthly income | Місячний дохід | fa-screens.jsx:628 |
 | 204 | Příjem | Income | Дохід |  |
 | 205 | Volné | Free | Вільне | fa-plan.jsx:65 |
-| 206 | Rozděl podle 50 / 30 / 20 | Split by 50 / 30 / 20 | Розподіли за 50 / 30 / 20 | fa-plan.jsx:133 |
+| 206 | Rozděl podle 50 / 30 / 20 | Split by 50 / 30 / 20 | Розподіли за 50 / 30 / 20 | fa-plan.jsx:134 |
 | 207 | Uložit plán | Save plan | Зберегти план |  |
-| 208 | Vše rozděleno — krásně vyvážené. | All allocated — beautifully balanced. | Усе розподілено — чудово збалансовано. | fa-plan.jsx:98 |
-| 209 | Překročeno o {v} | Over by {v} | Перевищено на {v} | fa-plan.jsx:98 |
+| 208 | Vše rozděleno — krásně vyvážené. | All allocated — beautifully balanced. | Усе розподілено — чудово збалансовано. | fa-plan.jsx:99 |
+| 209 | Překročeno o {v} | Over by {v} | Перевищено на {v} | fa-plan.jsx:99 |
 | 210 | Nad cílem o {v} | Over target by {v} | Вище цілі на {v} |  |
 | 211 | Pod cílem o {v} | Under target by {v} | Нижче цілі на {v} |  |
 | 212 | V rámci cíle | Within target | У межах цілі |  |
@@ -261,9 +261,9 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 224 | Investice · ETF | Investments · ETF | Інвестиції · ETF | fa-core.jsx:143 |
 | 225 | Dovolená · Toskánsko | Holiday · Tuscany | Відпустка · Тоскана | fa-core.jsx:144 |
 | 226 | Nový notebook | New laptop | Новий ноутбук | fa-core.jsx:145 |
-| 227 | Malé návyky s penězi. Klepni na kartu a otoč ji — čeká tě malá zajímavost. | Small habits with money. Tap a card and flip it — a little fact awaits. | Маленькі звички з грошима. Торкнись картки й переверни — на тебе чекає цікавинка. | fa-screens.jsx:273 |
-| 228 | Otoč pro zajímavost | Flip for a fact | Переверни для цікавинки | fa-screens.jsx:325 |
-| 229 | Zpět na tip | Back to tip | Назад до поради | fa-screens.jsx:336 |
+| 227 | Malé návyky s penězi. Klepni na kartu a otoč ji — čeká tě malá zajímavost. | Small habits with money. Tap a card and flip it — a little fact awaits. | Маленькі звички з грошима. Торкнись картки й переверни — на тебе чекає цікавинка. | fa-screens.jsx:274 |
+| 228 | Otoč pro zajímavost | Flip for a fact | Переверни для цікавинки | fa-screens.jsx:326 |
+| 229 | Zpět na tip | Back to tip | Назад до поради | fa-screens.jsx:337 |
 | 230 | Pravidlo 24 hodin | The 24-hour rule | Правило 24 годин | fa-core.jsx:165 |
 | 231 | Zaplať nejdřív budoucí já | Pay your future self first | Спершу заплати майбутньому собі | fa-core.jsx:168 |
 | 232 | Hned po výplatě odlož 20 % stranou, než se peníze „rozkutálí". | Right after payday, set aside 20% before the money "rolls away". | Одразу після зарплати відклади 20 %, поки гроші не «розкотилися». | fa-core.jsx:168 |
@@ -272,8 +272,8 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 235 | Věděla jsi? | Did you know? | Чи знала ти? |  |
 | 236 | Zážitky > věci | Experiences > things | Враження > речі | fa-core.jsx:172 |
 | 237 | Síla jména | The power of a name | Сила імені | fa-core.jsx:175 |
-| 238 | Síla složeného úročení | The power of compounding | Сила складного відсотка | fa-screens.jsx:258 |
-| 239 | Kouzlo složeného úročení | The magic of compounding | Магія складного відсотка | fa-screens.jsx:258 |
+| 238 | Síla složeného úročení | The power of compounding | Сила складного відсотка | fa-screens.jsx:259 |
+| 239 | Kouzlo složeného úročení | The magic of compounding | Магія складного відсотка | fa-screens.jsx:259 |
 | 240 | Za {y} let by sis naspořila | In {y} years you would save | За {y} років ти заощадиш |  |
 | 241 | z toho výnos + {v} Kč | of which gains + {v} Kč | з них дохід + {v} Kč | fa-invest.jsx:97 |
 | 242 | dnes | today | сьогодні | fa-invest.jsx:117 |
@@ -288,41 +288,41 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 251 | Průměr | Average | Середній | fa-invest.jsx:71 |
 | 252 | Odvážný | Bold | Сміливий | fa-invest.jsx:72 |
 | 253 | Jak ti bylo s penězi? | How did money feel? | Як тобі було з грошима? |  |
-| 254 | Stísněně | Tense | Напружено | fa-screens.jsx:376 |
-| 255 | V rovnováze | Balanced | У рівновазі | fa-screens.jsx:377 |
-| 256 | S radostí | Joyful | З радістю | fa-screens.jsx:378 |
+| 254 | Stísněně | Tense | Напружено | fa-screens.jsx:377 |
+| 255 | V rovnováze | Balanced | У рівновазі | fa-screens.jsx:378 |
+| 256 | S radostí | Joyful | З радістю | fa-screens.jsx:379 |
 | 257 | Otázky měsíce | Questions of the month | Питання місяця |  |
-| 258 | Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi. | Answer a few questions and see how money felt this month. | Дай відповідь на кілька запитань і подивись, як тобі цього місяця велося з грошима. | fa-screens.jsx:475 |
-| 259 | Shrnutí měsíce | Month summary | Підсумок місяця | fa-screens.jsx:520 |
+| 258 | Odpověz na pár otázek a podívej se, jak ti tento měsíc bylo s penězi. | Answer a few questions and see how money felt this month. | Дай відповідь на кілька запитань і подивись, як тобі цього місяця велося з грошима. | fa-screens.jsx:476 |
+| 259 | Shrnutí měsíce | Month summary | Підсумок місяця | fa-screens.jsx:521 |
 | 260 | odpovězeno | answered | відповідей |  |
 | 261 | Odpověz na všechny otázky a ukáže se tvé hodnocení i tip na příští měsíc. | Answer all the questions to reveal your score and a tip for next month. | Дай відповідь на всі запитання, щоб побачити оцінку й пораду на наступний місяць. |  |
 | 262 | Hodnocení | Score | Оцінка |  |
 | 263 | Tento měsíc: | This month: | Цей місяць: | fa-month.jsx:148 |
-| 264 | Tip na příští měsíc | Tip for next month | Порада на наступний місяць | fa-screens.jsx:538 |
-| 265 | Vyplnit znovu | Retake | Пройти знову | fa-screens.jsx:543 |
-| 266 | Když tento měsíc přišly peníze, co se dělo? | When money came in this month, what happened? | Коли цього місяця прийшли гроші, що сталося? | fa-screens.jsx:349 |
-| 267 | Hned se rozkutálely, ani nevím kam | They scattered at once, I don’t even know where | Одразу розкотилися, навіть не знаю куди | fa-screens.jsx:350 |
+| 264 | Tip na příští měsíc | Tip for next month | Порада на наступний місяць | fa-screens.jsx:539 |
+| 265 | Vyplnit znovu | Retake | Пройти знову | fa-screens.jsx:544 |
+| 266 | Když tento měsíc přišly peníze, co se dělo? | When money came in this month, what happened? | Коли цього місяця прийшли гроші, що сталося? | fa-screens.jsx:350 |
+| 267 | Hned se rozkutálely, ani nevím kam | They scattered at once, I don’t even know where | Одразу розкотилися, навіть не знаю куди | fa-screens.jsx:351 |
 | 268 | Něco jsem utratila, něco zůstalo náhodou | I spent some, some stayed by chance | Щось витратила, щось лишилось випадково |  |
 | 269 | Většinu jsem rozdělila podle plánu | I split most of it by plan | Більшість розподілила за планом |  |
 | 270 | Nejdřív jsem odložila pro budoucí já, pak utrácela | I set aside for future me first, then spent | Спершу відклала для майбутньої себе, потім витрачала |  |
 | 271 | Jak ses cítila u větších výdajů? | How did you feel about bigger purchases? | Як ти почувалася при більших витратах? |  |
-| 272 | S úzkostí, často je lituju | Anxious, I often regret them | З тривогою, часто шкодую | fa-screens.jsx:356 |
-| 273 | Napětí, ale nějak to šlo | Tense, but it worked out | Напружено, але якось ішло | fa-screens.jsx:357 |
-| 274 | Klidně — byly promyšlené | Calm — they were thought through | Спокійно — вони були продумані | fa-screens.jsx:358 |
+| 272 | S úzkostí, často je lituju | Anxious, I often regret them | З тривогою, часто шкодую | fa-screens.jsx:357 |
+| 273 | Napětí, ale nějak to šlo | Tense, but it worked out | Напружено, але якось ішло | fa-screens.jsx:358 |
+| 274 | Klidně — byly promyšlené | Calm — they were thought through | Спокійно — вони були продумані | fa-screens.jsx:359 |
 | 275 | S radostí, věděla jsem, že si je můžu dovolit | Joyfully, I knew I could afford them | З радістю, я знала, що можу їх собі дозволити |  |
-| 276 | Kolik šlo do „Budoucí já" (spoření a investice)? | How much went to "Future me" (savings & investments)? | Скільки пішло на «Майбутнє я» (заощадження та інвестиції)? | fa-screens.jsx:361 |
-| 277 | Nic, nezbylo | Nothing, none left | Нічого, не лишилось | fa-screens.jsx:362 |
-| 278 | Pár korun na konci měsíce | A few coins at month’s end | Кілька монет наприкінці місяця | fa-screens.jsx:363 |
-| 279 | Skoro podle cíle | Almost on target | Майже за ціллю | fa-screens.jsx:364 |
-| 280 | Celý cíl, hned po výplatě | The full target, right after payday | Уся ціль, одразу після зарплати | fa-screens.jsx:365 |
-| 281 | Jak to bylo s radostí a drobným potěšením? | How was it with joy and little pleasures? | Як було з радістю та маленькими задоволеннями? | fa-screens.jsx:367 |
-| 282 | Buď vina, nebo úplné odříkání | Either guilt or total denial | Або провина, або повне зречення | fa-screens.jsx:368 |
-| 283 | Náhodně, bez plánu | Randomly, without a plan | Випадково, без плану | fa-screens.jsx:369 |
-| 284 | Občas naplánované | Sometimes planned | Іноді заплановані | fa-screens.jsx:370 |
-| 285 | Vědomě naplánovaná, bez výčitek | Consciously planned, guilt-free | Свідомо заплановані, без докорів | fa-screens.jsx:371 |
-| 286 | Zkus jedinou změnu: hned po výplatě odlož 10 % stranou, než cokoli utratíš. V příští reflexi uvidíš, jak to šlo. | Try one change: right after payday set aside 10% before spending anything. Next reflection will show you how it went. | Спробуй одну зміну: одразу після зарплати відклади 10 %, перш ніж щось витрачати. У наступній рефлексії побачиш, як це вдалося. | fa-screens.jsx:376 |
-| 287 | Máš pevný základ. Tento měsíc zkus pojmenovat jeden konkrétní cíl a posílat na něj pravidelnou částku. V příští reflexi uvidíš, kam se cíl posunul. | You have a solid base. This month, name one concrete goal and send it a regular amount. Next reflection will show you how far the goal has moved. | У тебе міцна основа. Цього місяця назви одну конкретну ціль і надсилай на неї регулярну суму. У наступній рефлексії побачиш, наскільки ціль наблизилась. | fa-screens.jsx:377 |
-| 288 | Krásná práce. Udrž si to: zautomatizuj spoření a dopřej si bez výčitek jednu naplánovanou radost. Můžeš zvážit i mírné zvýšení investic. | Beautiful work. Keep it up: automate saving and treat yourself to one planned joy, guilt-free. You might even raise your investments a little. | Чудова робота. Так тримай: автоматизуй заощадження й дозволь собі без докорів одну заплановану радість. Можеш навіть трохи збільшити інвестиції. | fa-screens.jsx:378 |
+| 276 | Kolik šlo do „Budoucí já" (spoření a investice)? | How much went to "Future me" (savings & investments)? | Скільки пішло на «Майбутнє я» (заощадження та інвестиції)? | fa-screens.jsx:362 |
+| 277 | Nic, nezbylo | Nothing, none left | Нічого, не лишилось | fa-screens.jsx:363 |
+| 278 | Pár korun na konci měsíce | A few coins at month’s end | Кілька монет наприкінці місяця | fa-screens.jsx:364 |
+| 279 | Skoro podle cíle | Almost on target | Майже за ціллю | fa-screens.jsx:365 |
+| 280 | Celý cíl, hned po výplatě | The full target, right after payday | Уся ціль, одразу після зарплати | fa-screens.jsx:366 |
+| 281 | Jak to bylo s radostí a drobným potěšením? | How was it with joy and little pleasures? | Як було з радістю та маленькими задоволеннями? | fa-screens.jsx:368 |
+| 282 | Buď vina, nebo úplné odříkání | Either guilt or total denial | Або провина, або повне зречення | fa-screens.jsx:369 |
+| 283 | Náhodně, bez plánu | Randomly, without a plan | Випадково, без плану | fa-screens.jsx:370 |
+| 284 | Občas naplánované | Sometimes planned | Іноді заплановані | fa-screens.jsx:371 |
+| 285 | Vědomě naplánovaná, bez výčitek | Consciously planned, guilt-free | Свідомо заплановані, без докорів | fa-screens.jsx:372 |
+| 286 | Zkus jedinou změnu: hned po výplatě odlož 10 % stranou, než cokoli utratíš. V příští reflexi uvidíš, jak to šlo. | Try one change: right after payday set aside 10% before spending anything. Next reflection will show you how it went. | Спробуй одну зміну: одразу після зарплати відклади 10 %, перш ніж щось витрачати. У наступній рефлексії побачиш, як це вдалося. | fa-screens.jsx:377 |
+| 287 | Máš pevný základ. Tento měsíc zkus pojmenovat jeden konkrétní cíl a posílat na něj pravidelnou částku. V příští reflexi uvidíš, kam se cíl posunul. | You have a solid base. This month, name one concrete goal and send it a regular amount. Next reflection will show you how far the goal has moved. | У тебе міцна основа. Цього місяця назви одну конкретну ціль і надсилай на неї регулярну суму. У наступній рефлексії побачиш, наскільки ціль наблизилась. | fa-screens.jsx:378 |
+| 288 | Krásná práce. Udrž si to: zautomatizuj spoření a dopřej si bez výčitek jednu naplánovanou radost. Můžeš zvážit i mírné zvýšení investic. | Beautiful work. Keep it up: automate saving and treat yourself to one planned joy, guilt-free. You might even raise your investments a little. | Чудова робота. Так тримай: автоматизуй заощадження й дозволь собі без докорів одну заплановану радість. Можеш навіть трохи збільшити інвестиції. | fa-screens.jsx:379 |
 | 289 | Co mě tento měsíc nejvíc tlačilo — a šlo by to příště zmírnit? | What pressed on me most this month — and could it be eased next time? | Що цього місяця тиснуло на мене найбільше — і чи можна це пом’якшити? |  |
 | 290 | Kdy jsem utrácela ze stresu nebo úzkosti, ne z potřeby? | When did I spend from stress or anxiety, not need? | Коли я витрачала від стресу чи тривоги, а не з потреби? |  |
 | 291 | Který jediný výdaj mi vzal nejvíc klidu? | Which single expense cost me the most peace? | Яка одна витрата забрала в мене найбільше спокою? |  |
@@ -341,26 +341,26 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 304 | Napiš pár vět jen pro sebe… | Write a few lines just for yourself… | Напиши кілька рядків лише для себе… |  |
 | 305 | Co mi tento měsíc udělalo radost — a stálo to méně, než bych čekala? | What brought me joy this month — and cost less than I expected? | Що цього місяця принесло мені радість — і коштувало менше, ніж я очікувала? |  |
 | 306 | Který výdaj se mi teď zdá zbytečný — a co bych za ty peníze raději měla? | Which expense now seems pointless — and what would I rather have for that money? | Яка витрата тепер здається зайвою — і що б я радше мала за ці гроші? |  |
-| 307 | Účet | Account | Обліковий запис | fa-screens.jsx:624 |
+| 307 | Účet | Account | Обліковий запис | fa-screens.jsx:626 |
 | 308 | Osobní profil | Personal profile | Особистий профіль |  |
-| 309 | Zabezpečení | Security | Безпека | fa-screens.jsx:627 |
+| 309 | Zabezpečení | Security | Безпека | fa-screens.jsx:629 |
 | 310 | Pravidlo 50 / 30 / 20 | 50 / 30 / 20 rule | Правило 50 / 30 / 20 |  |
 | 311 | Upravit poměry | Edit ratios | Змінити пропорції |  |
-| 312 | Jemné připomínky | Gentle reminders | Делікатні нагадування | fa-screens.jsx:630 |
-| 313 | Vědomé utrácení | Mindful Spending | Усвідомлені витрати | fa-screens.jsx:629 |
+| 312 | Jemné připomínky | Gentle reminders | Делікатні нагадування | fa-screens.jsx:634 |
+| 313 | Vědomé utrácení | Mindful Spending | Усвідомлені витрати | fa-screens.jsx:631 |
 | 314 | Zapnuto | On | Увімкнено |  |
-| 315 | Vzhled | Appearance | Вигляд | fa-screens.jsx:662 |
+| 315 | Vzhled | Appearance | Вигляд | fa-screens.jsx:666 |
 | 316 | Jazyk | Language | Мова | fa-onboard.jsx:81 |
 | 317 | Lesní klid | Forest Calm | Лісовий спокій | fa-onboard.jsx:206 |
 | 318 | Kouzelnický | Wizardly | Чарівний | fa-onboard.jsx:211 |
-| 319 | verze {v} | version {v} | версія {v} | fa-screens.jsx:747 |
+| 319 | verze {v} | version {v} | версія {v} | fa-screens.jsx:751 |
 | 320 | Datum | Date | Дата | fa-add.jsx:233 |
-| 321 | Celkem za {m}: {v} | Total for {m}: {v} | Разом за {m}: {v} | fa-add.jsx:337 |
+| 321 | Celkem za {m}: {v} | Total for {m}: {v} | Разом за {m}: {v} | fa-add.jsx:338 |
 | 322 | Další krok: v Plánu rozepiš, co patří do Potřebných — nájem, energie, jídlo. | Next step: in Plan, list what belongs to Need — rent, energy, food. | Наступний крок: у Плані розпиши, що належить до Необхідного — оренда, енергія, їжа. | fa-prehled.jsx:56 |
 | 323 | Rozepsat měsíční plán | Break down the monthly plan | Розписати місячний план | fa-prehled.jsx:61 |
 | 324 | Plán na {m} je zatím prázdný. Začni svým rozdělením — po položkách ho rozepíšeš později. | The plan for {m} is still empty. Start with your split and break it down item by item later. | План на {m} поки порожній. Почни зі свого розподілу — по статтях розпишеш його пізніше. | fa-prehled.jsx:49 |
-| 325 | Zapsat {r} do plánu | Put {r} into the plan | Записати {r} у план | fa-plan.jsx:103 |
-| 326 | V plánu: {r} | In the plan: {r} | У плані: {r} | fa-add.jsx:445 |
+| 325 | Zapsat {r} do plánu | Put {r} into the plan | Записати {r} у план | fa-plan.jsx:104 |
+| 326 | V plánu: {r} | In the plan: {r} | У плані: {r} | fa-add.jsx:446 |
 | 327 | Zatím vcelku | Not split yet | Ще не поділено | fa-store.jsx:70 |
 | 328 | Vyber měsíc | Choose a month | Обери місяць | fa-prehled.jsx:247 |
 | 329 | Předchozí rok | Previous year | Попередній рік | fa-prehled.jsx:249 |
@@ -373,11 +373,11 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 336 | Přidat do kalendáře | Add to calendar | Додати в календар | fa-settings.jsx:268 |
 | 337 | Soubor s připomínkou se stáhl. Otevři ho a potvrď přidání do kalendáře. | The reminder file has downloaded. Open it and confirm adding it to your calendar. | Файл із нагадуванням завантажено. Відкрий його й підтвердь додавання в календар. | fa-settings.jsx:271 |
 | 338 | Označit jako vypnuté | Mark as off | Позначити як вимкнене | fa-settings.jsx:276 |
-| 339 | V kalendáři | In calendar | У календарі | fa-screens.jsx:580 |
+| 339 | V kalendáři | In calendar | У календарі | fa-screens.jsx:582 |
 | 340 | Zálohovat data do souboru | Back up data to a file | Зберегти резервну копію у файл | fa-app.jsx:434 |
 | 341 | Data jsou jen v tomto prohlížeči. Záloha je pojistka i cesta na jiné zařízení. | Your data lives only in this browser. A backup keeps it safe and lets you move to another device. | Дані є лише в цьому браузері. Резервна копія — це страховка й спосіб перенести їх на інший пристрій. | fa-prehled.jsx:441 |
 | 342 | Obnovit ze zálohy | Restore from backup | Відновити з резервної копії | fa-app.jsx:491 |
-| 343 | Nahradí současná data obsahem souboru | Replaces the current data with the file's contents | Замінить поточні дані вмістом файлу | fa-screens.jsx:714 |
+| 343 | Nahradí současná data obsahem souboru | Replaces the current data with the file's contents | Замінить поточні дані вмістом файлу | fa-screens.jsx:718 |
 | 344 | Záloha se stáhla. Ulož si ji na bezpečné místo. | The backup has downloaded. Keep it somewhere safe. | Резервну копію завантажено. Збережи її в надійному місці. | fa-app.jsx:434 |
 | 345 | Zálohu se nepodařilo vytvořit. | The backup could not be created. | Не вдалося створити резервну копію. | fa-app.jsx:434 |
 | 346 | Data obnovena. Načítám… | Data restored. Loading… | Дані відновлено. Завантажую… | fa-app.jsx:458 |
@@ -386,11 +386,11 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 349 | Zajímavost | Fun fact | Цікавинка | fa-core.jsx:166 |
 | 350 | Za {y} let můžeš mít naspořeno | In {y} years you could have saved | За {y} років можеш мати заощаджено | fa-invest.jsx:91 |
 | 351 | Výnos | Gains | Дохід | fa-invest.jsx:161 |
-| 352 | Něco se utratilo, něco zůstalo náhodou | Some got spent, some was left by chance | Щось витратилося, щось лишилося випадково | fa-screens.jsx:351 |
-| 353 | Většina šla podle plánu | Most of it went to plan | Більшість пішла за планом | fa-screens.jsx:352 |
-| 354 | Nejdřív stranou pro budoucí já, pak zbytek | Future self first, then the rest | Спершу відкладено для майбутнього себе, потім решта | fa-screens.jsx:353 |
-| 355 | Jaké to bylo u větších výdajů? | How did bigger purchases feel? | Як було з більшими витратами? | fa-screens.jsx:355 |
-| 356 | S radostí — bylo jasné, že si je můžu dovolit | Joyful — it was clear I could afford them | Радісно — було ясно, що я можу собі їх дозволити | fa-screens.jsx:359 |
+| 352 | Něco se utratilo, něco zůstalo náhodou | Some got spent, some was left by chance | Щось витратилося, щось лишилося випадково | fa-screens.jsx:352 |
+| 353 | Většina šla podle plánu | Most of it went to plan | Більшість пішла за планом | fa-screens.jsx:353 |
+| 354 | Nejdřív stranou pro budoucí já, pak zbytek | Future self first, then the rest | Спершу відкладено для майбутнього себе, потім решта | fa-screens.jsx:354 |
+| 355 | Jaké to bylo u větších výdajů? | How did bigger purchases feel? | Як було з більшими витратами? | fa-screens.jsx:356 |
+| 356 | S radostí — bylo jasné, že si je můžu dovolit | Joyful — it was clear I could afford them | Радісно — було ясно, що я можу собі їх дозволити | fa-screens.jsx:360 |
 | 357 | Co mi tento měsíc udělalo radost, i když to stálo málo? | What brought me joy this month even though it cost little? | Що цього місяця потішило мене, хоча коштувало мало? | fa-core.jsx:157 |
 | 358 | Který výdaj se mi teď zdá zbytečný — a co by mi za ty peníze udělalo větší radost? | Which expense now seems pointless — and what would have made me happier for that money? | Яка витрата тепер здається зайвою — і що за ці гроші потішило б мене більше? | fa-core.jsx:158 |
 | 359 | Co dobrého se tento měsíc povedlo pro mé „budoucí já"? | What good did this month bring my "future self"? | Що доброго цього місяця вдалося для мого «майбутнього я»? |  |
@@ -406,22 +406,22 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 369 | Data (náhled) | Data (preview) | Дані (перегляд) | fa-app.jsx:388 |
 | 370 | Načíst ukázková data | Load sample data | Завантажити зразкові дані | fa-app.jsx:389 |
 | 371 | Smazat data → onboarding | Delete data → onboarding | Видалити дані → онбординг | fa-app.jsx:390 |
-| 372 | Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál. | Plan carried over from {m}. If you change it, the change applies from this month on. | План перенесено з місяця {m}. Якщо ти його зміниш, зміна діятиме від цього місяця. | fa-plan.jsx:128 |
-| 373 | Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci. | The plan carries over to the next months until you change it. An item that does not repeat counts only this month. | План переходить на наступні місяці, доки ти його не зміниш. Позиція без повторення діє лише в цьому місяці. | fa-plan.jsx:129 |
+| 372 | Plán převzatý z měsíce {m}. Když ho upravíš, změna platí od tohoto měsíce dál. | Plan carried over from {m}. If you change it, the change applies from this month on. | План перенесено з місяця {m}. Якщо ти його зміниш, зміна діятиме від цього місяця. | fa-plan.jsx:129 |
+| 373 | Plán se přenáší do dalších měsíců, dokud ho nezměníš. Položka bez opakování platí jen v tomto měsíci. | The plan carries over to the next months until you change it. An item that does not repeat counts only this month. | План переходить на наступні місяці, доки ти його не зміниш. Позиція без повторення діє лише в цьому місяці. | fa-plan.jsx:130 |
 | 374 | v plánu | on plan | за планом | fa-prehled.jsx:101 |
-| 375 | jen tento měsíc | this month only | лише цього місяця | fa-plan.jsx:246 |
-| 376 | Opakuje se měsíčně – {n} | Repeats monthly – {n} | Повторюється щомісяця – {n} | fa-plan.jsx:248 |
+| 375 | jen tento měsíc | this month only | лише цього місяця | fa-plan.jsx:247 |
+| 376 | Opakuje se měsíčně – {n} | Repeats monthly – {n} | Повторюється щомісяця – {n} | fa-plan.jsx:249 |
 | 377 | Plán a skutečnost | Plan vs. actual | План і реальність | fa-prehled.jsx:115 |
 | 378 | utraceno {a} z {b} | spent {a} of {b} | витрачено {a} з {b} | fa-prehled.jsx:148 |
 | 379 | odloženo {a} z {b} | put aside {a} of {b} | відкладено {a} з {b} | fa-glass.jsx:36 |
 | 380 | přes plán o {v} | {v} over plan | понад план на {v} | fa-glass.jsx:25 |
 | 381 | o {v} víc | {v} more | на {v} більше | fa-add.jsx:191 |
 | 382 | Workshop | Workshop | Воркшоп | fa-app.jsx:15 |
-| 383 | Příběh z workshopu | Workshop story | Історія з воркшопу | fa-screens.jsx:625 |
-| 384 | Pro lektora | For the facilitator | Для ведучого | fa-screens.jsx:699 |
-| 385 | Odkaz, QR kód, časový plán a otázky | Link, QR code, timing and questions | Посилання, QR-код, розклад і запитання | fa-screens.jsx:699 |
-| 386 | Ukončit a smazat | End and delete | Завершити й видалити | fa-screens.jsx:701 |
-| 387 | Opravdu smazat workshop? | Really delete the workshop? | Справді видалити воркшоп? | fa-screens.jsx:701 |
+| 383 | Příběh z workshopu | Workshop story | Історія з воркшопу | fa-screens.jsx:627 |
+| 384 | Pro lektora | For the facilitator | Для ведучого | fa-screens.jsx:703 |
+| 385 | Odkaz, QR kód, časový plán a otázky | Link, QR code, timing and questions | Посилання, QR-код, розклад і запитання | fa-screens.jsx:703 |
+| 386 | Ukončit a smazat | End and delete | Завершити й видалити | fa-screens.jsx:705 |
+| 387 | Opravdu smazat workshop? | Really delete the workshop? | Справді видалити воркшоп? | fa-screens.jsx:705 |
 | 388 | Workshop Vědomého utrácení | Mindful Spending workshop | Воркшоп «Усвідомлені витрати» | fa-workshop.jsx:166 |
 | 389 | Vyber si příběh a projdi s ním pět krátkých úkolů. Postava i peníze jsou smyšlené, tak klidně zkoušej, co tě napadne. | Pick a story and work through five short tasks with it. The person and the money are made up, so feel free to try anything. | Обери історію й пройди з нею п’ять коротких завдань. Персонаж і гроші вигадані, тож сміливо пробуй усе, що спаде на думку. | fa-workshop.jsx:167 |
 | 390 | Všechno zůstane jen v tomhle prohlížeči, odděleně od tvých vlastních dat, a na konci to jedním tlačítkem smažeš. | Everything stays in this browser only, apart from your own data, and at the end you delete it with one button. | Усе залишиться лише в цьому браузері, окремо від твоїх власних даних, а наприкінці ти видалиш це однією кнопкою. | fa-workshop.jsx:168 |
@@ -508,19 +508,19 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 471 | Ze které části jste výdaj zaplatili a čemu pak peníze chyběly? | Which part paid for the expense, and what was then short of money? | З якої частини ви оплатили витрату і на що потім забракло грошей? | fa-workshop.jsx:96 |
 | 472 | Jak velká rezerva by na takové překvapení stačila? | How big a cushion would cover a surprise like that? | Якого розміру резерву вистачило б на такий сюрприз? | fa-workshop.jsx:96 |
 | 473 | Co z příběhu platí i pro vás? | What in the story is true for you as well? | Що з цієї історії стосується й вас? | fa-workshop.jsx:97 |
-| 474 | Soukromí | Privacy | Приватність | fa-screens.jsx:688 |
-| 475 | Jak chráníme tvoje data | How we protect your data | Як ми захищаємо твої дані | fa-screens.jsx:690 |
-| 476 | Kde tvoje data jsou a co se nikam neposílá | Where your data lives and what is never sent anywhere | Де твої дані і що нікуди не надсилається | fa-screens.jsx:691 |
-| 477 | Zálohovat s heslem | Back up with a password | Зберегти копію з паролем | fa-screens.jsx:711 |
-| 478 | Zašifrovaná záloha, třeba do e-mailu nebo na sdílený disk | An encrypted backup, fine for email or a shared drive | Зашифрована копія, напр. для пошти чи спільного диска | fa-screens.jsx:712 |
-| 479 | Výdaje do tabulky | Expenses as a spreadsheet | Витрати в таблицю | fa-screens.jsx:716 |
-| 480 | Soubor CSV pro Excel, Numbers nebo LibreOffice | A CSV file for Excel, Numbers or LibreOffice | Файл CSV для Excel, Numbers чи LibreOffice | fa-screens.jsx:717 |
-| 481 | Zatím tu nejsou žádné výdaje. Až nějaké zapíšeš, půjdou stáhnout jako tabulka. | There are no expenses yet. Once you note some down, you can download them as a spreadsheet. | Витрат поки немає. Коли запишеш якісь, їх можна буде завантажити як таблицю. | fa-screens.jsx:617 |
-| 482 | Tabulka výdajů se stáhla. Otevřeš ji v Excelu, Numbers nebo LibreOffice. | The expenses spreadsheet has downloaded. Open it in Excel, Numbers or LibreOffice. | Таблицю витрат завантажено. Відкрий її в Excel, Numbers чи LibreOffice. | fa-screens.jsx:619 |
-| 483 | Tabulku se nepodařilo vytvořit. | The spreadsheet could not be created. | Не вдалося створити таблицю. | fa-screens.jsx:619 |
-| 484 | Název | Name | Назва | fa-store.jsx:555 |
+| 474 | Soukromí | Privacy | Приватність | fa-screens.jsx:692 |
+| 475 | Jak chráníme tvoje data | How we protect your data | Як ми захищаємо твої дані | fa-screens.jsx:694 |
+| 476 | Kde tvoje data jsou a co se nikam neposílá | Where your data lives and what is never sent anywhere | Де твої дані і що нікуди не надсилається | fa-screens.jsx:695 |
+| 477 | Zálohovat s heslem | Back up with a password | Зберегти копію з паролем | fa-screens.jsx:715 |
+| 478 | Zašifrovaná záloha, třeba do e-mailu nebo na sdílený disk | An encrypted backup, fine for email or a shared drive | Зашифрована копія, напр. для пошти чи спільного диска | fa-screens.jsx:716 |
+| 479 | Výdaje do tabulky | Expenses as a spreadsheet | Витрати в таблицю | fa-screens.jsx:720 |
+| 480 | Soubor CSV pro Excel, Numbers nebo LibreOffice | A CSV file for Excel, Numbers or LibreOffice | Файл CSV для Excel, Numbers чи LibreOffice | fa-screens.jsx:721 |
+| 481 | Zatím tu nejsou žádné výdaje. Až nějaké zapíšeš, půjdou stáhnout jako tabulka. | There are no expenses yet. Once you note some down, you can download them as a spreadsheet. | Витрат поки немає. Коли запишеш якісь, їх можна буде завантажити як таблицю. | fa-screens.jsx:619 |
+| 482 | Tabulka výdajů se stáhla. Otevřeš ji v Excelu, Numbers nebo LibreOffice. | The expenses spreadsheet has downloaded. Open it in Excel, Numbers or LibreOffice. | Таблицю витрат завантажено. Відкрий її в Excel, Numbers чи LibreOffice. | fa-screens.jsx:621 |
+| 483 | Tabulku se nepodařilo vytvořit. | The spreadsheet could not be created. | Не вдалося створити таблицю. | fa-screens.jsx:621 |
+| 484 | Název | Name | Назва | fa-store.jsx:556 |
 | 485 | Kategorie | Category | Категорія | fa-add.jsx:238 |
-| 486 | Tento prohlížeč šifrování neumí. Zkus zálohu obnovit v jiném prohlížeči. | This browser doesn’t support encryption. Try restoring the backup in another browser. | Цей браузер не підтримує шифрування. Спробуй відновити резервну копію в іншому браузері. | fa-screens.jsx:601 |
+| 486 | Tento prohlížeč šifrování neumí. Zkus zálohu obnovit v jiném prohlížeči. | This browser doesn’t support encryption. Try restoring the backup in another browser. | Цей браузер не підтримує шифрування. Спробуй відновити резервну копію в іншому браузері. | fa-screens.jsx:603 |
 | 487 | Skrýt | Hide | Сховати | fa-settings.jsx:434 |
 | 488 | Ukázat | Show | Показати | fa-settings.jsx:434 |
 | 489 | Heslo | Password | Пароль | fa-settings.jsx:489 |
@@ -560,8 +560,8 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 523 | Pracuje s vymyšlenými příběhy uloženými zvlášť. Tvoje vlastní data nečte ani nemění. | It uses made-up stories kept separately. It never reads or changes your own data. | Працює з вигаданими історіями, збереженими окремо. Твоїх власних даних не читає й не змінює. | fa-settings.jsx:591 |
 | 524 | Kód aplikace je otevřený (licence MIT), takže to může kdokoli ověřit. | The app’s code is open (MIT licence), so anyone can check this. | Код застосунку відкритий (ліцензія MIT), тож будь-хто може це перевірити. | fa-settings.jsx:616 |
 | 525 | Na plochu telefonu | Add to home screen | На головний екран | fa-prehled.jsx:444 |
-| 526 | Návod | Guide | Інструкція | fa-screens.jsx:631 |
-| 527 | Na ploše | Installed | Встановлено | fa-screens.jsx:631 |
+| 526 | Návod | Guide | Інструкція | fa-screens.jsx:635 |
+| 527 | Na ploše | Installed | Встановлено | fa-screens.jsx:635 |
 | 528 | Aplikaci už máš na ploše a právě běží odtud. | The app is already on your home screen and running from there. | Застосунок уже на головному екрані й зараз працює звідти. | fa-settings.jsx:661 |
 | 529 | Otevře se přes celou obrazovku jako běžná aplikace a funguje i bez připojení. | It opens full screen like a regular app and works offline too. | Відкривається на весь екран, як звичайний застосунок, і працює навіть без інтернету. | fa-settings.jsx:661 |
 | 530 | iPhone a iPad | iPhone and iPad | iPhone та iPad | fa-settings.jsx:664 |
@@ -583,8 +583,8 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 546 | Radost z koupeného zážitku časem spíš roste, radost z nové věci rychle vyprchá. | Joy from a bought experience tends to grow over time; joy from a new thing fades quickly. | Радість від купленого враження з часом радше зростає, а радість від нової речі швидко минає. | fa-core.jsx:172 |
 | 547 | Dej spoření jméno a částku, třeba „Toskánsko, 30 000 Kč“. S jasným cílem víš, proč odkládáš. | Give your savings a name and an amount, like “Tuscany, 30,000 Kč”. With a clear goal you know why you are setting money aside. | Дай заощадженням назву й суму, наприклад «Тоскана, 30 000 Kč». З чіткою ціллю знаєш, навіщо відкладаєш. | fa-core.jsx:174 |
 | 548 | Finanční cíl si stanovuje 41 % Čechů. Z nich 69 % kvůli němu začalo spořit a 64 % si udělalo plán. | 41 % of Czechs set themselves a financial goal. Of those, 69 % started saving for it and 64 % made a plan. | 41 % чехів ставлять собі фінансову ціль. З них 69 % почали на неї заощаджувати, а 64 % склали план. | fa-core.jsx:175 |
-| 549 | Tvoje dnešní radost. Kavárny, výlety, koníčky a drobnosti, co ti dělají život hezčí. Když má radost v plánu své místo, víš, kolik si na ni můžeš dovolit. | Your joy today: cafés, trips, hobbies and little things that make life nicer. When joy has its place in the plan, you know how much you can spend on it. | Твоя сьогоднішня радість: кав’ярні, поїздки, хобі й дрібнички, що роблять життя приємнішим. Коли радість має місце в плані, ти знаєш, скільки можеш на неї витратити. | fa-screens.jsx:250 |
-| 550 | Složené úročení znamená, že výnosy samy vydělávají další výnosy. Americký index S&P 500 vynesl s reinvesticí dividend v letech 1928–2025 průměrně asi 10 % ročně, před započtením inflace. Graf je zjednodušená ilustrace: minulé výnosy nezaručují budoucí a nejde o investiční doporučení. | Compounding means returns earn further returns. With dividends reinvested, the US S&P 500 index returned about 10 % a year on average from 1928 to 2025, before inflation. The chart is a simplified illustration: past returns do not guarantee future ones, and this is not investment advice. | Складний відсоток означає, що дохід сам заробляє новий дохід. Американський індекс S&P 500 з реінвестуванням дивідендів у 1928–2025 роках давав у середньому близько 10 % на рік, без урахування інфляції. Графік — спрощена ілюстрація: минулі прибутки не гарантують майбутніх, і це не інвестиційна порада. | fa-screens.jsx:263 |
+| 549 | Tvoje dnešní radost. Kavárny, výlety, koníčky a drobnosti, co ti dělají život hezčí. Když má radost v plánu své místo, víš, kolik si na ni můžeš dovolit. | Your joy today: cafés, trips, hobbies and little things that make life nicer. When joy has its place in the plan, you know how much you can spend on it. | Твоя сьогоднішня радість: кав’ярні, поїздки, хобі й дрібнички, що роблять життя приємнішим. Коли радість має місце в плані, ти знаєш, скільки можеш на неї витратити. | fa-screens.jsx:251 |
+| 550 | Složené úročení znamená, že výnosy samy vydělávají další výnosy. Americký index S&P 500 vynesl s reinvesticí dividend v letech 1928–2025 průměrně asi 10 % ročně, před započtením inflace. Graf je zjednodušená ilustrace: minulé výnosy nezaručují budoucí a nejde o investiční doporučení. | Compounding means returns earn further returns. With dividends reinvested, the US S&P 500 index returned about 10 % a year on average from 1928 to 2025, before inflation. The chart is a simplified illustration: past returns do not guarantee future ones, and this is not investment advice. | Складний відсоток означає, що дохід сам заробляє новий дохід. Американський індекс S&P 500 з реінвестуванням дивідендів у 1928–2025 роках давав у середньому близько 10 % на рік, без урахування інфляції. Графік — спрощена ілюстрація: минулі прибутки не гарантують майбутніх, і це не інвестиційна порада. | fa-screens.jsx:264 |
 | 551 | Ukázat v dnešních penězích | Show in today’s money | Показати в сьогоднішніх грошах | fa-invest.jsx:180 |
 | 552 | Počítá s inflací 2 % ročně. | Assumes 2 % inflation a year. | Враховує інфляцію 2 % на рік. | fa-invest.jsx:181 |
 | 553 | v dnešních penězích | in today’s money | у сьогоднішніх грошах | fa-invest.jsx:91 |
@@ -593,15 +593,15 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 556 | Zdroje | Sources | Джерела | fa-ui.jsx:190 |
 | 557 | ověřeno {d} | checked {d} | перевірено {d} | fa-ui.jsx:206 |
 | 558 | otevře se v nové kartě | opens in a new tab | відкриється в новій вкладці | fa-ui.jsx:200 |
-| 559 | Vědomé utrácení je vzdělávací pomůcka, ne finanční poradenství. | Mindful Spending is a learning aid, not financial advice. | Усвідомлені витрати — навчальний інструмент, а не фінансова консультація. | fa-screens.jsx:300 |
-| 560 | U každého tipu je zdroj a den, kdy jsme ho naposledy ověřili. | Every tip names its source and the day we last checked it. | Біля кожної поради є джерело й день, коли ми востаннє його перевірили. | fa-screens.jsx:300 |
+| 559 | Vědomé utrácení je vzdělávací pomůcka, ne finanční poradenství. | Mindful Spending is a learning aid, not financial advice. | Усвідомлені витрати — навчальний інструмент, а не фінансова консультація. | fa-screens.jsx:301 |
+| 560 | U každého tipu je zdroj a den, kdy jsme ho naposledy ověřili. | Every tip names its source and the day we last checked it. | Біля кожної поради є джерело й день, коли ми востаннє його перевірили. | fa-screens.jsx:301 |
 | 561 | Zatím nemáš zálohu | No backup yet | У тебе ще немає резервної копії | fa-prehled.jsx:438 |
 | 562 | Naposledy zálohováno před {n} dny | Last backup {n} days ago | Від останньої копії минуло днів: {n} | fa-prehled.jsx:438 |
 | 563 | Safari může data webu smazat, když ho sedm dní neotevřeš. Záloha a aplikace na ploše je ochrání. | Safari may delete a site's data if you do not open it for seven days. A backup and the app on your home screen keep it safe. | Safari може видалити дані сайту, якщо не відкривати його сім днів. Резервна копія й застосунок на головному екрані їх збережуть. | fa-prehled.jsx:440 |
 | 564 | Zálohovat | Back up | Зберегти копію | fa-prehled.jsx:443 |
 | 565 | Skrýt připomínku zálohy | Hide the backup reminder | Сховати нагадування про копію | fa-prehled.jsx:447 |
-| 566 | Připomínat zálohu | Remind me to back up | Нагадувати про резервну копію | fa-screens.jsx:721 |
-| 567 | Na Přehledu, když záloha chybí nebo je starší než 30 dní | On the Overview, when there is no backup or it is older than 30 days | В Огляді, коли копії немає або вона старша за 30 днів | fa-screens.jsx:722 |
+| 566 | Připomínat zálohu | Remind me to back up | Нагадувати про резервну копію | fa-screens.jsx:725 |
+| 567 | Na Přehledu, když záloha chybí nebo je starší než 30 dní | On the Overview, when there is no backup or it is older than 30 days | В Огляді, коли копії немає або вона старша за 30 днів | fa-screens.jsx:726 |
 | 568 | Prohlížeč slíbil, že data tohoto webu bez tebe nesmaže. | Your browser has promised not to delete this site's data without you. | Браузер пообіцяв не видаляти дані цього сайту без тебе. | fa-settings.jsx:561 |
 | 569 | Tento prohlížeč neříká, jestli data drží natrvalo. Dělej si zálohy. | This browser does not say whether it keeps the data for good. Make backups. | Цей браузер не повідомляє, чи зберігає дані назавжди. Роби резервні копії. | fa-settings.jsx:562 |
 | 570 | Prohlížeč žádost nepřijal. Data může smazat, když mu dojde místo, proto si dělej zálohy. | The browser did not accept the request. It may delete the data when it runs out of space, so make backups. | Браузер не прийняв запит. Він може видалити дані, коли забракне місця, тож роби резервні копії. | fa-settings.jsx:563 |
@@ -616,23 +616,23 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 579 | Upravit výdaj | Edit expense | Змінити витрату | fa-add.jsx:184 |
 | 580 | Uložit změny | Save changes | Зберегти зміни | fa-add.jsx:290 |
 | 581 | zbude {v} | leaves {v} | залишиться {v} | fa-add.jsx:193 |
-| 582 | Všechny výdaje ({n}) | All expenses ({n}) | Усі витрати ({n}) | fa-add.jsx:339 |
-| 583 | Výdaje: {m} | Expenses: {m} | Витрати: {m} | fa-add.jsx:373 |
-| 584 | Vše | All | Усе | fa-add.jsx:376 |
-| 585 | Tady zatím žádný výdaj není. | No expense here yet. | Тут поки немає жодної витрати. | fa-add.jsx:390 |
-| 586 | Upraveno: {n} | Changed: {n} | Змінено: {n} | fa-add.jsx:449 |
-| 587 | Vloženo: {n} | Deposited: {n} | Внесено: {n} | fa-add.jsx:448 |
-| 588 | Vybráno: {n} | Withdrawn: {n} | Знято: {n} | fa-add.jsx:448 |
-| 589 | Vybrat | Withdraw | Зняти | fa-screens.jsx:192 |
-| 590 | V cíli je {v}, víc z něj vybrat nejde. | The goal holds {v}; you cannot take out more. | У цілі є {v}, більше зняти не можна. | fa-screens.jsx:193 |
-| 591 | Upravit cíl | Edit goal | Змінити ціль | fa-screens.jsx:199 |
-| 592 | splněno | reached | досягнуто | fa-screens.jsx:181 |
-| 593 | Když budeš dál odkládat {v} měsíčně, vychází to na {m}. | If you keep putting aside {v} a month, you get there in {m}. | Якщо й далі відкладатимеш {v} на місяць, це вийде на {m}. | fa-screens.jsx:185 |
+| 582 | Všechny výdaje ({n}) | All expenses ({n}) | Усі витрати ({n}) | fa-add.jsx:340 |
+| 583 | Výdaje: {m} | Expenses: {m} | Витрати: {m} | fa-add.jsx:374 |
+| 584 | Vše | All | Усе | fa-add.jsx:377 |
+| 585 | Tady zatím žádný výdaj není. | No expense here yet. | Тут поки немає жодної витрати. | fa-add.jsx:391 |
+| 586 | Upraveno: {n} | Changed: {n} | Змінено: {n} | fa-add.jsx:450 |
+| 587 | Vloženo: {n} | Deposited: {n} | Внесено: {n} | fa-add.jsx:449 |
+| 588 | Vybráno: {n} | Withdrawn: {n} | Знято: {n} | fa-add.jsx:449 |
+| 589 | Vybrat | Withdraw | Зняти | fa-screens.jsx:193 |
+| 590 | V cíli je {v}, víc z něj vybrat nejde. | The goal holds {v}; you cannot take out more. | У цілі є {v}, більше зняти не можна. | fa-screens.jsx:194 |
+| 591 | Upravit cíl | Edit goal | Змінити ціль | fa-screens.jsx:200 |
+| 592 | splněno | reached | досягнуто | fa-screens.jsx:182 |
+| 593 | Když budeš dál odkládat {v} měsíčně, vychází to na {m}. | If you keep putting aside {v} a month, you get there in {m}. | Якщо й далі відкладатимеш {v} на місяць, це вийде на {m}. | fa-screens.jsx:186 |
 | 594 | Do konce měsíce to vychází na {v} denně. | That is {v} a day until the end of the month. | До кінця місяця це {v} на день. | fa-prehled.jsx:154 |
-| 595 | Poslední měsíce | Recent months | Останні місяці | fa-screens.jsx:409 |
-| 596 | Kolik šlo kam. Klepni na měsíc a podívej se na něj zblízka. | How much went where. Tap a month for a closer look. | Скільки куди пішло. Торкнися місяця, щоб роздивитися його ближче. | fa-screens.jsx:411 |
+| 595 | Poslední měsíce | Recent months | Останні місяці | fa-screens.jsx:410 |
+| 596 | Kolik šlo kam. Klepni na měsíc a podívej se na něj zblízka. | How much went where. Tap a month for a closer look. | Скільки куди пішло. Торкнися місяця, щоб роздивитися його ближче. | fa-screens.jsx:412 |
 | 597 | Hodnocení z reflexe | Reflection score | Оцінка з рефлексії |  |
-| 598 | Měsíčně | Monthly | Щомісяця | fa-screens.jsx:580 |
+| 598 | Měsíčně | Monthly | Щомісяця | fa-screens.jsx:582 |
 | 599 | Poslední den v měsíci, na krátké ohlédnutí v Reflexi. | On the last day of the month, for a short look back in Reflection. | В останній день місяця, для короткого погляду назад у Рефлексії. | fa-settings.jsx:262 |
 | 600 | Ohlédnout se za měsícem ve Vědomém utrácení | Look back on the month in Mindful Spending | Озирнутися на місяць в Усвідомлених витратах | fa-settings.jsx:68 |
 | 601 | Pár otázek v Reflexi a pohled na plán příštího měsíce. | A few questions in Reflection and a look at next month's plan. | Кілька запитань у Рефлексії й погляд на план наступного місяця. | fa-settings.jsx:78 |
@@ -667,37 +667,37 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 630 | Otevřít znovu | Reopen | Відкрити знову | fa-month.jsx:149 |
 | 631 | Nic se tím nezamkne, zápisy půjdou dál měnit. | Nothing gets locked; you can still change your records. | Нічого не блокується, записи й далі можна змінювати. | fa-month.jsx:154 |
 | 632 | Zavřít půjde od {d}. | You can close it from {d}. | Закрити можна буде від {d}. | fa-month.jsx:156 |
-| 633 | Rok v letokruzích | The year in tree rings | Рік у річних кільцях | fa-month.jsx:193 |
-| 634 | Každý zavřený měsíc je jeden kruh. Čím širší, tím víc dostalo Budoucí já. | Every closed month is one ring. The wider it is, the more Future me got. | Кожен закритий місяць — одне кільце. Що воно ширше, то більше отримало Майбутнє я. | fa-month.jsx:194 |
-| 635 | Díváš se na měsíc {m}. | You are looking at {m}. | Ти дивишся на місяць {m}. | fa-month.jsx:225 |
-| 636 | Zpět na dnešek | Back to today | Назад до сьогодні | fa-month.jsx:226 |
-| 637 | Vybrat platby | Choose payments | Вибрати платежі | fa-flow.jsx:45 |
-| 638 | Pravidelné platby | Regular payments | Регулярні платежі | fa-flow.jsx:45 |
-| 639 | Které položky plánu platíš najednou? Ty ti tu každý měsíc nabídneme k zapsání. | Which items of the plan do you pay in one go? They will be offered here every month, ready to record. | Які пункти плану ти сплачуєш за один раз? Щомісяця ми пропонуватимемо їх тут для запису. | fa-flow.jsx:49 |
-| 640 | Zapsat | Log | Записати | fa-flow.jsx:58 |
-| 641 | Zapsat platbu: {n}, {v} | Log the payment: {n}, {v} | Записати платіж: {n}, {v} | fa-flow.jsx:58 |
-| 642 | Přelito | Poured | Перелито | fa-flow.jsx:12 |
-| 643 | Přelít mezi nádobami | Pour between vessels | Перелити між посудинами | fa-flow.jsx:111 |
-| 644 | Kam | Into | Куди | fa-flow.jsx:113 |
-| 645 | Odkud | From | Звідки | fa-flow.jsx:114 |
-| 646 | Kolik přelít | How much to pour | Скільки перелити | fa-flow.jsx:118 |
-| 647 | Přelít {v} | Pour {v} | Перелити {v} | fa-flow.jsx:122 |
-| 648 | Platí jen pro tento měsíc. Příští začne zase podle plánu. | This month only. The next one starts by the plan again. | Діє лише цього місяця. Наступний знову почнеться за планом. | fa-flow.jsx:123 |
-| 649 | Není odkud brát: v ostatních nádobách už nic nezbývá. | There is nowhere to take it from: the other vessels are empty. | Нема звідки брати: в інших посудинах уже нічого не залишилося. | fa-flow.jsx:125 |
-| 650 | Rozmysli si to | Sleep on it | Подумай до завтра | fa-flow.jsx:144 |
-| 651 | Den uplynul. Pořád to chceš? | A day has passed. Do you still want it? | Минув день. Усе ще хочеш цього? | fa-flow.jsx:149 |
-| 652 | Nech to do zítřka uležet. | Let it rest until tomorrow. | Нехай полежить до завтра. | fa-flow.jsx:149 |
-| 653 | Nechat být | Let it go | Відпустити | fa-flow.jsx:151 |
-| 654 | Pořídit | Get it | Придбати | fa-flow.jsx:152 |
-| 655 | Letos necháno být: {v} | Let go this year: {v} | Відпущено цього року: {v} | fa-flow.jsx:156 |
-| 656 | Cíl je splněný | Goal reached | Ціль досягнуто | fa-flow.jsx:165 |
-| 657 | Strom dorostl a kvete. Peníze jsou tvoje: s klidem je použij na to, na co byly. Strom zůstane v háji, ať víš, co se ti povedlo. | The tree has grown up and is in bloom. The money is yours: use it calmly for what it was meant for. The tree will stay in the grove, so you can see what you have achieved. | Дерево виросло й цвіте. Гроші твої: спокійно витрать їх на те, для чого вони були. Дерево залишиться в гаю, щоб було видно, що тобі вдалося. | fa-flow.jsx:169 |
-| 658 | Přesadit do háje | Move it to the grove | Пересадити до гаю | fa-flow.jsx:170 |
-| 659 | Nechat mezi cíli | Keep it among the goals | Залишити серед цілей | fa-flow.jsx:171 |
-| 660 | Háj splněných cílů | The grove of reached goals | Гай досягнутих цілей | fa-flow.jsx:180 |
-| 661 | Síň splněných cílů | The hall of reached goals | Зала досягнутих цілей | fa-flow.jsx:180 |
-| 662 | Vrátit mezi cíle | Return to the goals | Повернути до цілей | fa-flow.jsx:186 |
-| 663 | Vrátit | Return | Повернути | fa-flow.jsx:186 |
+| 633 | Rok v letokruzích | The year in tree rings | Рік у річних кільцях | fa-month.jsx:214 |
+| 634 | Každý zavřený měsíc je jeden kruh. Čím širší, tím víc dostalo Budoucí já. | Every closed month is one ring. The wider it is, the more Future me got. | Кожен закритий місяць — одне кільце. Що воно ширше, то більше отримало Майбутнє я. | fa-month.jsx:215 |
+| 635 | Díváš se na měsíc {m}. | You are looking at {m}. | Ти дивишся на місяць {m}. | fa-month.jsx:231 |
+| 636 | Zpět na dnešek | Back to today | Назад до сьогодні | fa-month.jsx:232 |
+| 637 | Vybrat platby | Choose payments | Вибрати платежі | fa-flow.jsx:46 |
+| 638 | Pravidelné platby | Regular payments | Регулярні платежі | fa-flow.jsx:46 |
+| 639 | Které položky plánu platíš najednou? Ty ti tu každý měsíc nabídneme k zapsání. | Which items of the plan do you pay in one go? They will be offered here every month, ready to record. | Які пункти плану ти сплачуєш за один раз? Щомісяця ми пропонуватимемо їх тут для запису. | fa-flow.jsx:51 |
+| 640 | Zapsat | Log | Записати | fa-flow.jsx:60 |
+| 641 | Zapsat platbu: {n}, {v} | Log the payment: {n}, {v} | Записати платіж: {n}, {v} | fa-flow.jsx:60 |
+| 642 | Přelito | Poured | Перелито | fa-flow.jsx:13 |
+| 643 | Přelít mezi nádobami | Pour between vessels | Перелити між посудинами | fa-flow.jsx:113 |
+| 644 | Kam | Into | Куди | fa-flow.jsx:116 |
+| 645 | Odkud | From | Звідки | fa-flow.jsx:117 |
+| 646 | Kolik přelít | How much to pour | Скільки перелити | fa-flow.jsx:121 |
+| 647 | Přelít {v} | Pour {v} | Перелити {v} | fa-flow.jsx:125 |
+| 648 | Platí jen pro tento měsíc. Příští začne zase podle plánu. | This month only. The next one starts by the plan again. | Діє лише цього місяця. Наступний знову почнеться за планом. | fa-flow.jsx:126 |
+| 649 | Není odkud brát: v ostatních nádobách už nic nezbývá. | There is nowhere to take it from: the other vessels are empty. | Нема звідки брати: в інших посудинах уже нічого не залишилося. | fa-flow.jsx:128 |
+| 650 | Rozmysli si to | Sleep on it | Подумай до завтра | fa-flow.jsx:147 |
+| 651 | Den uplynul. Pořád to chceš? | A day has passed. Do you still want it? | Минув день. Усе ще хочеш цього? | fa-flow.jsx:153 |
+| 652 | Nech to do zítřka uležet. | Let it rest until tomorrow. | Нехай полежить до завтра. | fa-flow.jsx:153 |
+| 653 | Nechat být | Let it go | Відпустити | fa-flow.jsx:155 |
+| 654 | Pořídit | Get it | Придбати | fa-flow.jsx:156 |
+| 655 | Letos necháno být: {v} | Let go this year: {v} | Відпущено цього року: {v} | fa-flow.jsx:160 |
+| 656 | Cíl je splněný | Goal reached | Ціль досягнуто | fa-flow.jsx:169 |
+| 657 | Strom dorostl a kvete. Peníze jsou tvoje: s klidem je použij na to, na co byly. Strom zůstane v háji, ať víš, co se ti povedlo. | The tree has grown up and is in bloom. The money is yours: use it calmly for what it was meant for. The tree will stay in the grove, so you can see what you have achieved. | Дерево виросло й цвіте. Гроші твої: спокійно витрать їх на те, для чого вони були. Дерево залишиться в гаю, щоб було видно, що тобі вдалося. | fa-flow.jsx:173 |
+| 658 | Přesadit do háje | Move it to the grove | Пересадити до гаю | fa-flow.jsx:174 |
+| 659 | Nechat mezi cíli | Keep it among the goals | Залишити серед цілей | fa-flow.jsx:175 |
+| 660 | Háj splněných cílů | The grove of reached goals | Гай досягнутих цілей | fa-flow.jsx:184 |
+| 661 | Síň splněných cílů | The hall of reached goals | Зала досягнутих цілей | fa-flow.jsx:184 |
+| 662 | Vrátit mezi cíle | Return to the goals | Повернути до цілей | fa-flow.jsx:191 |
+| 663 | Vrátit | Return | Повернути | fa-flow.jsx:191 |
 | 664 | zůstalo {v} | {v} stayed | залишилося {v} | fa-glass.jsx:24 |
 | 665 | Tady ještě nic není | Nothing here yet | Тут поки нічого немає | fa-prehled.jsx:12 |
 | 666 | Začínáš měsícem {m}. Starší výdaj sem dostaneš, když mu v zápisu změníš datum. | You start with {m}. To put an older expense here, change its date when you record it. | Твій початок — {m}. Щоб додати сюди давнішу витрату, зміни дату під час запису. | fa-prehled.jsx:13 |
@@ -709,16 +709,62 @@ A second reading on 13 November 2026 compared every Ukrainian text with the Czec
 | 672 | Do kterého cíle? | Into which goal? | До якої цілі? | fa-add.jsx:255 |
 | 673 | Vložit do cíle | Put into the goal | Внести до цілі | fa-add.jsx:290 |
 | 674 | Ještě to nemám, rozmyslím si to | I have not bought it yet, let me sleep on it | Ще не маю цього, подумаю | fa-add.jsx:293 |
-| 675 | Hledat | Search | Шукати | fa-add.jsx:340 |
-| 676 | Výdaje: všechny měsíce | Expenses: every month | Витрати: усі місяці | fa-add.jsx:373 |
-| 677 | Hledat ve všech měsících | Search every month | Шукати в усіх місяцях | fa-add.jsx:374 |
-| 678 | Nalezeno {n}×, dohromady | Found {n}×, in all | Знайдено {n}×, разом | fa-add.jsx:383 |
-| 679 | Přelito: {n} | Poured: {n} | Перелито: {n} | fa-add.jsx:446 |
-| 680 | Na poličce: {n} | On the shelf: {n} | На поличці: {n} | fa-add.jsx:447 |
-| 681 | Pocit z reflexe | Feeling from the reflection | Відчуття з рефлексії | fa-screens.jsx:433 |
-| 682 | Co říkají čísla | What the numbers say | Що кажуть числа | fa-screens.jsx:482 |
-| 683 | Odpověz na všechny otázky a ukáže se, jak ti s penězi bylo, i tip na příští měsíc. | Answer all the questions to see how money felt this month, and a tip for the next one. | Дай відповідь на всі запитання й побачиш, як тобі було з грошима, а також пораду на наступний місяць. | fa-screens.jsx:523 |
-| 684 | Změnit jméno | Change name | Змінити ім’я | fa-screens.jsx:625 |
+| 675 | Hledat | Search | Шукати | fa-add.jsx:341 |
+| 676 | Výdaje: všechny měsíce | Expenses: every month | Витрати: усі місяці | fa-add.jsx:374 |
+| 677 | Hledat ve všech měsících | Search every month | Шукати в усіх місяцях | fa-add.jsx:375 |
+| 678 | Nalezeno {n}×, dohromady | Found {n}×, in all | Знайдено {n}×, разом | fa-add.jsx:384 |
+| 679 | Přelito: {n} | Poured: {n} | Перелито: {n} | fa-add.jsx:447 |
+| 680 | Na poličce: {n} | On the shelf: {n} | На поличці: {n} | fa-add.jsx:448 |
+| 681 | Pocit z reflexe | Feeling from the reflection | Відчуття з рефлексії | fa-screens.jsx:434 |
+| 682 | Co říkají čísla | What the numbers say | Що кажуть числа | fa-screens.jsx:483 |
+| 683 | Odpověz na všechny otázky a ukáže se, jak ti s penězi bylo, i tip na příští měsíc. | Answer all the questions to see how money felt this month, and a tip for the next one. | Дай відповідь на всі запитання й побачиш, як тобі було з грошима, а також пораду на наступний місяць. | fa-screens.jsx:524 |
+| 684 | Změnit jméno | Change name | Змінити ім’я | fa-screens.jsx:627 |
 | 685 | Podepíšeme tak vzkazy, které si budeš psát z měsíce na měsíc. Klidně přeskoč. | It signs the notes you will write to yourself from month to month. Feel free to skip. | Так підпишемо записки, які ти писатимеш собі з місяця в місяць. Можеш пропустити. | fa-onboard.jsx:96 |
-| 686 | Hotovo | Done | Готово | fa-flow.jsx:45 |
+| 686 | Hotovo | Done | Готово | fa-flow.jsx:46 |
 | 687 | chybělo {v} | {v} short | бракувало {v} | fa-glass.jsx:24 |
+| 688 | Jak to funguje | How it works | Як це працює | fa-guide.jsx:143 |
+| 689 | Vysvětlení | Explained | Пояснення | fa-screens.jsx:632 |
+| 690 | Rozumím | Got it | Зрозуміло | fa-guide.jsx:131 |
+| 691 | Najdeš to i v nabídce Více: Jak to funguje. | You will also find it under More: How it works. | Знайдеш це і в меню Більше: Як це працює. | fa-guide.jsx:132 |
+| 692 | Tohle jsou tvoje nádoby | These are your vessels | Це твої посудини | fa-guide.jsx:71 |
+| 693 | Každá část příjmu má svou. Čím víc peněz dostane v plánu, tím je širší. | Each part of your income has one. The more money the plan gives it, the wider it is. | Кожна частина доходу має свою. Що більше грошей дає їй план, то вона ширша. | fa-guide.jsx:72 |
+| 694 | Hladina ukazuje, co v ní ještě zbývá. Budoucí já se naopak plní tím, co odložíš. | The level shows what is left in it. Future me works the other way: it fills with what you put aside. | Рівень показує, що в ній ще лишилося. Майбутнє я, навпаки, наповнюється тим, що відкладеш. | fa-guide.jsx:73 |
+| 695 | Prázdná nádoba spí. Když je výdajů víc než v plánu, jen vykulí oči, nic zlého se neděje. | An empty vessel sleeps. When more is spent than planned, it only looks surprised; nothing bad has happened. | Порожня посудина спить. Коли витрат більше, ніж у плані, вона лише дивується, нічого поганого не сталося. | fa-guide.jsx:74 |
+| 696 | Posuň měsícem | Move through the month | Посунь місяць | fa-guide.jsx:28 |
+| 697 | Radost je přes plán a budoucí já plné. | Fun is over its plan and Future me is full. | Радість понад план, а Майбутнє я повне. | fa-guide.jsx:29 |
+| 698 | Radost je skoro prázdná, budoucí já skoro plné. | Fun is almost empty, Future me almost full. | Радість майже порожня, Майбутнє я майже повне. | fa-guide.jsx:29 |
+| 699 | Začátek měsíce: Radost je plná, budoucí já čeká. | The month begins: Fun is full, Future me is waiting. | Початок місяця: Радість повна, Майбутнє я чекає. | fa-guide.jsx:29 |
+| 700 | Radosti ubývá, budoucí já se plní. | Fun goes down, Future me fills up. | Радості меншає, Майбутнє я наповнюється. | fa-guide.jsx:29 |
+| 701 | Zapsat výdaj stačí ve dvou krocích | Writing down an expense takes two steps | Записати витрату — лише два кроки | fa-guide.jsx:75 |
+| 702 | Napiš částku a klepni na nádobu, ze které šla. Název ani datum vyplňovat nemusíš. | Type the amount and tap the vessel it came from. The name and the date are optional. | Впиши суму й торкнися посудини, з якої вона пішла. Назву й дату можна не вказувати. | fa-guide.jsx:76 |
+| 703 | Hladina hned klesne. Kdyby to byl omyl, dole se na chvíli ukáže Vrátit zpět. | The level drops at once. If it was a mistake, Undo appears at the bottom for a moment. | Рівень одразу знизиться. Якщо це помилка, внизу на мить з’явиться Скасувати. | fa-guide.jsx:77 |
+| 704 | Plán určuje, jak jsou nádoby široké | The plan decides how wide the vessels are | План визначає, наскільки посудини широкі | fa-guide.jsx:78 |
+| 705 | Rozděl příjem mezi Potřebné, Radost a Budoucí já. Součet každé části dá její nádobě šířku. | Split your income between Need, Fun and Future me. The total of each part gives its vessel its width. | Розподіли дохід між Необхідним, Радістю та Майбутнім я. Сума кожної частини дає її посудині ширину. | fa-guide.jsx:79 |
+| 706 | Položky, které se opakují, se samy přenesou do dalšího měsíce. | Repeating items carry over to the next month by themselves. | Позиції, що повторюються, самі переходять у наступний місяць. | fa-guide.jsx:80 |
+| 707 | Přidej nebo uber Radosti | Give Fun more or less | Додай або відніми Радості | fa-guide.jsx:37 |
+| 708 | Radost dostane {p} % příjmu. | Fun gets {p}% of the income. | Радість отримує {p} % доходу. | fa-guide.jsx:37 |
+| 709 | Pravidelné platby na jedno klepnutí | Regular payments in one tap | Регулярні платежі одним дотиком | fa-guide.jsx:81 |
+| 710 | Nájem a další položky plánu, které platíš najednou, tu čekají, dokud je nezapíšeš. | Rent and other planned items you pay in one go wait here until you write them down. | Оренда та інші позиції плану, які платиш за раз, чекають тут, доки їх не запишеш. | fa-guide.jsx:82 |
+| 711 | Které to jsou, si upravíš přes Vybrat platby. | Choose payments lets you decide which ones they are. | Які саме, зміниш через Вибрати платежі. | fa-guide.jsx:83 |
+| 712 | Když jedna nádoba nestačí, přelij z jiné | When one vessel runs short, pour from another | Коли однієї посудини замало, перелий з іншої | fa-guide.jsx:84 |
+| 713 | Vyber kam, odkud a kolik. Jedna nádoba se rozšíří, druhá zúží a součet zůstane stejný. | Choose where to, where from and how much. One vessel widens, the other narrows and the total stays the same. | Вибери куди, звідки і скільки. Одна посудина поширшає, друга звузиться, а сума лишиться та сама. | fa-guide.jsx:85 |
+| 714 | Příští měsíc začne zase podle původního plánu. | The next month starts from the original plan again. | Наступний місяць знову почнеться за початковим планом. | fa-guide.jsx:86 |
+| 715 | Zkus přelít | Try pouring | Спробуй перелити | fa-guide.jsx:45 |
+| 716 | Radosti chybí. Vezmi jí kousek z Potřebného. | Fun is short. Give it a little from Need. | Радості бракує. Візьми для неї трохи з Необхідного. | fa-guide.jsx:45 |
+| 717 | Radost se vešla a součet zůstal stejný. | Fun fits now and the total stayed the same. | Радість вмістилася, а сума лишилася та сама. | fa-guide.jsx:45 |
+| 718 | Přání si tu do zítřka odpočine | A wish rests here until tomorrow | Бажання відпочине тут до завтра | fa-guide.jsx:87 |
+| 719 | Co nespěchá, nech den uležet. Pak se rozhodneš, jestli to pořídit, nebo nechat být. | Let anything that can wait rest for a day. Then decide whether to buy it or let it go. | Що не горить, хай полежить день. Потім вирішиш, купити це чи відпустити. | fa-guide.jsx:88 |
+| 720 | Všechno, co necháš být, se ti za celý rok sečte. | Everything you let go is added up for the whole year. | Усе, що відпустиш, підсумується за весь рік. | fa-guide.jsx:89 |
+| 721 | Takhle roste strom tvého cíle | This is how the tree of your goal grows | Так росте дерево твоєї цілі | fa-guide.jsx:90 |
+| 722 | Tyč vedle stromu je celá cílová částka. Strom je vždycky tak vysoký, kolik z ní už máš. | The stake beside the tree is the whole target. The tree is always as tall as the part you already have. | Кілок біля дерева — це вся сума цілі. Дерево завжди таке заввишки, скільки з неї вже є. | fa-guide.jsx:91 |
+| 723 | S každým vkladem povyroste, a když dosáhne vrcholu tyče, rozkvete. | It grows with every deposit, and when it reaches the top of the stake, it blooms. | З кожним внеском підростає, а коли сягне верху кілка, зацвіте. | fa-guide.jsx:92 |
+| 724 | Zkus přikládat | Try adding money | Спробуй додавати | fa-guide.jsx:53 |
+| 725 | Cíl je splněný a strom kvete. | The goal is reached and the tree is in bloom. | Ціль досягнуто, дерево цвіте. | fa-guide.jsx:53 |
+| 726 | Naspořeno {p} % cíle. | {p}% of the goal is saved. | Заощаджено {p} % цілі. | fa-guide.jsx:53 |
+| 727 | Háj pamatuje, co se povedlo | The grove remembers what worked out | Гай пам’ятає, що вдалося | fa-guide.jsx:93 |
+| 728 | Splněný cíl sem přesadíš, aby uvolnil místo novým. Kdykoliv ho můžeš vrátit. | Move a finished goal here to make room for new ones. You can return it at any time. | Досягнуту ціль пересадиш сюди, щоб звільнити місце новим. Її завжди можна повернути. | fa-guide.jsx:94 |
+| 729 | Každý zavřený měsíc je jeden letokruh | Every closed month is one tree ring | Кожен закритий місяць — одне річне кільце | fa-guide.jsx:95 |
+| 730 | Na konci měsíce se ohlédneš, napíšeš si vzkaz na příště a měsíc zavřeš. Nic se tím nezamkne. | At the end of the month you look back, leave yourself a note and close it. Nothing gets locked. | Наприкінці місяця озирнешся, напишеш собі записку й закриєш місяць. Нічого при цьому не блокується. | fa-guide.jsx:96 |
+| 731 | Čím víc dostalo Budoucí já, tím je kruh širší. Barva připomíná, jak ti ten měsíc bylo. | The more Future me got, the wider the ring. Its colour recalls how the month felt. | Що більше отримало Майбутнє я, то ширше кільце. Колір нагадує, як тобі було того місяця. | fa-guide.jsx:97 |
+| 732 | Zavírej měsíce | Close the months | Закривай місяці | fa-guide.jsx:63 |
+| 733 | Zavřené měsíce: {n} | Closed months: {n} | Закриті місяці: {n} | fa-guide.jsx:63 |

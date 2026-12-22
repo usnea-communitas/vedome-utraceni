@@ -292,6 +292,7 @@ function AddSheet({ open, onClose, onSave, onGoal, onWish, expenses, month, pres
         {!edit && !(preset && preset.wish) && !FA_IN_WORKSHOP && valid && cat !== 'budouci' && (
           <button type="button" className="fa-textbtn fa-wait" onClick={() => { onWish({ id: Date.now(), name: label, amount: amt, cat, day: faTodayIso() }); onClose(); }}>{L('Ještě to nemám, rozmyslím si to')}</button>
         )}
+        {!edit && !into && !preset && <FirstTime id="zapis" sheet />}
       </div>
     </div>
   );

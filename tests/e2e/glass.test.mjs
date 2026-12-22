@@ -79,11 +79,12 @@ test('the vessels keep the proportions of the plan, the liquid the share that is
   assert.ok(Math.abs(by.free.hw / by.nutne.hw - 0.1) < 1e-9);
   assert.deepEqual([by.nutne.level, by.radost.level, by.budouci.level], [0.25, 1, 0]);
 
-  if (!drawn) { assert.equal(await page.locator('.fa-flat-vessel').count(), 4); await context.close(); return; }
+  if (!drawn) { assert.equal(await page.locator('.fa-hero3d .fa-flat-vessel').count(), 4); await context.close(); return; }
   // and so does the picture: the joy vessel is full, the needs vessel is green only at its foot
+  // (read beside the face, which stands in the middle)
   const seen = await page.evaluate(() => {
-    const c = document.querySelector('.fa-glass-view canvas'), g = c.getContext('2d'), p = faGlassLayout(faMonthGlass());
-    const at = (key, level) => { const l = p.find(x => x.key === key), u = c.width / FA_GLASS.world; const d = g.getImageData(Math.round((l.x + 2) * u), Math.round(c.height - (0.17 + FA_GLASS.bottom + level * (FA_GLASS.full - FA_GLASS.bottom)) * u), 1, 1).data; return [...d]; };
+    const c = document.querySelector('.fa-hero3d .fa-glass-view canvas'), g = c.getContext('2d'), p = faGlassLayout(faMonthGlass());
+    const at = (key, level) => { const l = p.find(x => x.key === key), u = c.width / FA_GLASS.world; const d = g.getImageData(Math.round((l.x - 0.7 * l.hw + 2) * u), Math.round(c.height - (FA_GLASS.floor + FA_GLASS.bottom + level * (FA_GLASS.full - FA_GLASS.bottom)) * u), 1, 1).data; return [...d]; };
     return { low: at('nutne', 0.1), high: at('nutne', 0.6), joy: at('radost', 0.6) };
   });
   assert.ok(seen.low[1] > seen.low[0] * 1.2 && seen.low[1] > seen.low[2] * 1.2, `green at the foot: ${seen.low}`);
@@ -106,8 +107,8 @@ test('the goals stand as trees and a tap on one opens its card', async () => {
 
 test('without a graphics card the same month is drawn flat, and a tap still lists its expenses', async () => {
   const { context, page, errors } = await open({ anyway: false });
-  await page.locator('.fa-glass-flat').waitFor();
-  const flat = await page.locator('.fa-flat-vessel').evaluateAll(els => els.map(e => e.firstChild.style.height));
+  await page.locator('.fa-hero3d .fa-glass-flat').waitFor();
+  const flat = await page.locator('.fa-hero3d .fa-flat-vessel').evaluateAll(els => els.map(e => e.querySelector('i').style.height));
   assert.deepEqual(flat, ['25%', '100%', '0%', '0%']);
   await page.getByRole('button', { name: /^Need: / }).click();
   await page.getByRole('dialog').waitFor();

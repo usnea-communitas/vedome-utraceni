@@ -36,9 +36,9 @@ function Prehled({ go, ratios, month, setMonth, expenses = [], deleteExpense, on
             <h2 className="fa-cardtitle" style={{ fontSize: 20 }}>{faLabel(L('Tvůj měsíc ve skle'), L('Lektvary měsíce'))}</h2>
             <MonthChip />
           </div>
-          <p className="fa-glass-key">{a.allocated
+          <FirstTime id="nadoby" after={<p className="fa-glass-key">{a.allocated
             ? L('Šířka nádoby je podíl z příjmu, hladina to, co zbývá. Budoucí já se naopak plní.')
-            : L('Nádoby jsou široké podle tvého rozdělení. Naplní se, až měsíci dáš plán.')}</p>
+            : L('Nádoby jsou široké podle tvého rozdělení. Naplní se, až měsíci dáš plán.')}</p>} />
           {(a.allocated > 0 || a.spentTotal > 0) && <div className="fa-plan-actual" style={{ marginTop: 14 }}><PlanActualRows month={month} glass onPour={real ? onPour : null} /></div>}
           <div className="fa-allot">
             <span>{L('Rozděleno')} <strong>{kc(a.allocated)}</strong></span>

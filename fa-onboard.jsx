@@ -26,6 +26,7 @@ function faReserveSuggestion(income, needPct) {
 
 function Onboarding({ onTheme, onFinish, defaultRatios, initialTheme, lang, setLang }) {
   const [step, setStep] = useOb(0);
+  const wide = useFaWide();
   const [name, setName] = useOb('');
   const [income, setIncome] = useOb('');
   const [r, setR] = useOb({ ...(defaultRatios || { nutne: 50, budouci: 20, radost: 30 }) });
@@ -72,9 +73,8 @@ function Onboarding({ onTheme, onFinish, defaultRatios, initialTheme, lang, setL
       valid: true, cta: L('Začít'),
       body: (
         <div style={{ textAlign: 'center', padding: '8px 0 4px' }}>
-          <div style={{ width: 74, height: 74, margin: '0 auto 18px', borderRadius: '38%', background: 'var(--moss-soft)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--moss)' }}>
-            <Icon name="sprout" size={40} stroke={1.5} />
-          </div>
+          {/* the three who will keep the money: on a wide window they stand large beside the card */}
+          {!wide && <div className="fa-onb-jars"><MoneyGlass own parts={APP.categories.map(c => ({ key: c.key, name: '', accent: c.accent, share: [50, 20, 30][['nutne', 'budouci', 'radost'].indexOf(c.key)], pct: 0, level: 0.8, note: '' }))} /></div>}
           <h1 className="fa-onb-h">{L('Vítej ve Vědomém utrácení')}</h1>
           <p className="fa-onb-p">{L('Žádné odříkání — jen jasný plán: co je potřeba, co tě těší a co posíláš svému budoucímu já.')}</p>
           {setLang && (

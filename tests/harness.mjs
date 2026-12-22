@@ -13,7 +13,7 @@ export const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SOURCES = [
   'fa-storage.jsx', 'fa-core.jsx', 'fa-i18n.jsx', 'fa-scene.jsx', 'fa-3d.jsx', 'fa-ui.jsx', 'fa-tree.jsx', 'fa-glass.jsx',
   'fa-invest.jsx', 'fa-prehled.jsx', 'fa-add.jsx', 'fa-screens.jsx', 'fa-plan.jsx', 'fa-store.jsx',
-  'fa-onboard.jsx', 'fa-settings.jsx', 'fa-month.jsx', 'fa-flow.jsx', 'fa-workshop.jsx',
+  'fa-onboard.jsx', 'fa-settings.jsx', 'fa-month.jsx', 'fa-flow.jsx', 'fa-guide.jsx', 'fa-workshop.jsx',
 ];
 
 function memoryStorage(initial = {}) {

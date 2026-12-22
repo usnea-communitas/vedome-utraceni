@@ -15,12 +15,12 @@ Vědomé utrácení (Czech for *mindful spending*) is an open-source project bui
 ---
 
 <p align="center">
-  <img src="docs/screenshots/overview-desktop.webp" alt="On a computer: the month as large glass vessels in a morning wood, the app in a column beside them" width="49%">
+  <img src="docs/screenshots/overview-desktop.webp" alt="On a computer: the month as large glass jars with faces in a morning wood, the app in a column beside them" width="49%">
   <img src="docs/screenshots/overview-wizard-desktop.webp" alt="The Wizard theme: the same month as glowing potions in an astronomer's study at night" width="49%">
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/overview-phone.webp" alt="Overview: the month as glass vessels, as wide as their part of the plan and as full as what is left" width="19%">
+  <img src="docs/screenshots/overview-phone.webp" alt="Overview: the month as glass jars with faces, as wide as their part of the plan and as full as what is left" width="19%">
   <img src="docs/screenshots/plan-phone.webp" alt="Plan: the month's income split into Need, Fun and Future me, carried over to the next months" width="19%">
   <img src="docs/screenshots/goals-phone.webp" alt="Goals: every savings goal is a tree growing beside its stake" width="19%">
   <img src="docs/screenshots/reflection-phone.webp" alt="Reflection: the year in tree rings, one ring for every closed month, wider for more put aside" width="19%">
@@ -29,7 +29,8 @@ Vědomé utrácení (Czech for *mindful spending*) is an open-source project bui
 
 ## What it does
 
-- **One plan, three vessels.** The month stands on the Overview in glass: each vessel is as wide as its part of the plan and as full as what is left of it, and an expense makes the level drop. Monthly income is split into *Need*, *Fun* and *Future me* with the proven 50/30/20 split as a starting point; the ratios are yours to adjust, and the split chosen in the onboarding is the first plan. Naming a piece of it, such as the rent, takes the money out of the undivided part. Each month has a plan: it carries over to the next months until you change it, and an item that does not repeat counts only in its month.
+- **One plan, three vessels.** The month stands on the Overview as little glass jars with faces: each is as wide as its part of the plan and as full as what is left of it, and an expense makes the level drop. Monthly income is split into *Need*, *Fun* and *Future me* with the proven 50/30/20 split as a starting point; the ratios are yours to adjust, and the split chosen in the onboarding is the first plan. Naming a piece of it, such as the rent, takes the money out of the undivided part. Each month has a plan: it carries over to the next months until you change it, and an item that does not repeat counts only in its month.
+- **It explains itself.** The first time a feature is met, two or three sentences say how it works, often with a slider to try it on made-up numbers: how the jars empty, how a goal's tree grows, how a closed month becomes a ring. All of it stays under *More → How it works*.
 - **Plan vs. actual.** Expenses never raise the plan; the overview and the reflection show how much of each category's plan the month has used, and goal deposits count as put aside for *Future me*. For *Fun*, the overview also says what is left for a day until the end of the month. When one vessel runs over, money can be poured into it from another, for that month only.
 - **Expenses in seconds.** A floating button opens a bottom sheet with curated and repeated suggestions; the amount alone is enough. The plan's regular payments wait on the overview to be written down with one tap, and something not bought yet can rest on a shelf for a day; expenses are recorded per day and month, and the overview recalculates immediately. Tap an expense to change it, or open all expenses of the month, by day and by category, and search through every month; a changed or deleted expense can be brought back with *Undo*. The installed app offers *New expense* right from its icon, where the system supports it.
 - **Trees, not progress bars.** Every savings goal is a 3D tree beside a stake that marks its full height; it grows with each deposit and blooms when the goal is reached. A goal can be renamed, resized and drawn from, and with a steady pace it says when you get there. A finished one can move to a grove of its own.
@@ -65,9 +66,10 @@ Plain React 18 with no framework. The JSX modules are precompiled with esbuild i
 | `fa-prehled.jsx` | Overview screen — the month in glass with its numbers, the latest expenses, the goals, the income. |
 | `fa-month.jsx` | The turn of the month: closing it, what its numbers say, the note for the next one, the year in tree rings. |
 | `fa-flow.jsx` | Money on its way: regular payments, pouring between the vessels, the shelf of wishes, a goal reached and the grove. |
+| `fa-guide.jsx` | Explanations of every feature: shown once beside it, all of them under More. |
 | `fa-plan.jsx` | Interactive monthly plan: income rows, 50/30/20 split, planned items per category. |
 | `fa-add.jsx` | Expense capture: floating button, bottom sheet, suggestions, recomputation. |
-| `fa-3d.jsx` | The 3D: glass vessels (a ray-marched shader) and goal trees (grown meshes) in plain WebGL 2, drawn only while something moves. |
+| `fa-3d.jsx` | The 3D: the jars with faces (distance fields in one shader) and goal trees (grown meshes) in plain WebGL 2, drawn only while something moves. |
 | `fa-glass.jsx` | The 3D objects as parts of a screen: labels, buttons, the flat stand-in without WebGL 2, the large stage on a computer. |
 | `fa-tree.jsx` | The flat goal tree, shown where there is no 3D. |
 | `fa-invest.jsx` | Compound-interest simulator. |

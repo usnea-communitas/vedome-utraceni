@@ -15,7 +15,7 @@ faRegisterDataNames(['Hlavní příjem']);
 const FA_STORE_KEYS = [
   'fa.profile', 'fa.plans', 'fa.plan.income', 'fa.plan.items', 'fa.expenses', 'fa.deposits',
   'fa.goals', 'fa.yearGoals.custom', 'fa.reflexe', 'fa.ratios', 'fa.month',
-  'fa.security', 'fa.reminders', 'fa.plan.v1', 'fa.backup.last', 'fa.backup.reminder', 'fa.wishes',
+  'fa.security', 'fa.reminders', 'fa.plan.v1', 'fa.backup.last', 'fa.backup.reminder', 'fa.wishes', 'fa.seen',
 ];
 
 function faLoad(key, fallback) {
@@ -360,6 +360,7 @@ const FA_BACKUP_CHECKS = {
   'fa.yearGoals.custom': v => Array.isArray(v),
   'fa.reflexe': v => faIsObj(v) && Object.values(v).every(m => faIsObj(m) && (m.answers == null || faIsObj(m.answers)) && (m.note == null || typeof m.note === 'string')),
   'fa.wishes': v => Array.isArray(v) && v.every(w => faIsObj(w) && typeof w.name === 'string' && faIsNum(w.amount) && w.amount >= 0 && typeof w.cat === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(w.day)),
+  'fa.seen': v => Array.isArray(v) && v.every(x => typeof x === 'string'),
   'fa.ratios': v => faIsObj(v) && ['nutne', 'budouci', 'radost'].every(k => faIsNum(v[k]) && v[k] >= 0 && v[k] <= 100),
   'fa.month': v => typeof v === 'string',
   'fa.reminders': faIsObj,

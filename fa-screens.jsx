@@ -72,6 +72,7 @@ function Cile({ ratios, profile, onToast, onReached, onChanged }) {
       </Card>
       )}
 
+      <FirstTime id="strom" level={2} card />
       {!empty && (
         <SectionLabel action={real ? L('Přidat cíl') : null} onAction={real ? () => setAdding(true) : undefined}>{faLabel(L('Tvůj malý les'), L('Tvé malé trezory'))}</SectionLabel>
       )}
@@ -548,8 +549,9 @@ function Reflexe({ go, month, setMonth, ratios, allExpenses, onGoal }) {
       </div>
 
       <div style={{ marginTop: 22 }}>
+        <FirstTime id="letokruhy" level={2} card />
         <MonthClose key={mKey} month={mKey} expenses={allExpenses} done={done} band={band} onGoal={onGoal}
-          onChange={closed => { setFresh(closed ? mKey : null); redraw(n => n + 1); if (closed) setTimeout(() => { const el = document.querySelector('.fa-rings'); if (el) el.scrollIntoView({ block: 'center', behavior: faStill() ? 'auto' : 'smooth' }); }, 60); }} />
+          onChange={closed => { setFresh(closed ? mKey : null); redraw(n => n + 1); if (closed) setTimeout(() => { const el = [...document.querySelectorAll('.fa-rings')].pop(); if (el) el.scrollIntoView({ block: 'center', behavior: faStill() ? 'auto' : 'smooth' }); }, 60); }} />
         <YearRings month={mKey} setMonth={setMonth} expenses={allExpenses} fresh={fresh} />
         <MonthsCard month={mKey} setMonth={setMonth} expenses={allExpenses} />
       </div>
@@ -625,11 +627,13 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
       { i: 'sprout', t: APP.user || L('Bez jména'), d: workshop ? L('Příběh z workshopu') : L('Změnit jméno'), raw: true, own: true, open: workshop || !real ? null : 'name' },
       { i: 'sun', t: L('Měsíční příjem'), d: kc(APP.income), raw: true, open: 'income' },
     ].concat(workshop ? [] : [{ i: 'shield', t: L('Zabezpečení'), d: secLabel, raw: true, open: 'security' }]) },
-  ].concat(workshop ? [] : [
+  ].concat([
     { h: 'Vědomé utrácení', rows: [
+      { i: 'bulb', t: L('Jak to funguje'), d: L('Vysvětlení'), raw: true, open: 'guide' },
+    ].concat(workshop ? [] : [
       { i: 'bell', t: L('Jemné připomínky'), d: remLabel, raw: true, open: 'reminders' },
       { i: 'phone', t: L('Na plochu telefonu'), d: faStandalone() ? L('Na ploše') : L('Návod'), raw: true, open: 'home' },
-    ] },
+    ]) },
   ]);
   return (
     <div className="fa-screen">
@@ -751,6 +755,7 @@ function Vice({ lang, setLang, theme, setTheme, ratios, setRatios, profile, setP
       <NameSheet open={sheet === 'name'} onClose={closeSheet} onChanged={refresh} />
       <SecuritySheet open={sheet === 'security'} onClose={closeSheet} onChanged={refresh} />
       <RemindersSheet open={sheet === 'reminders'} onClose={closeSheet} onChanged={refresh} />
+      <GuideSheet open={sheet === 'guide'} onClose={closeSheet} />
       <HomeScreenSheet open={sheet === 'home'} onClose={closeSheet} />
       <DataSafetySheet open={sheet === 'safety'} onClose={closeSheet} />
       <PasswordBackupSheet open={sheet === 'pwbackup'} onClose={closeSheet} />
