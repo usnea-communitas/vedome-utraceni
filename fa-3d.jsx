@@ -409,6 +409,7 @@ const FA3D = {
     const gap = FA3D.last ? now - FA3D.last : 16; FA3D.last = now;
     // a phone that cannot keep up draws the moving picture smaller; the settled one stays sharp
     if (gap > 34 && gap < 400) { if (++FA3D.slow > 10) FA3D.low = true; } else FA3D.slow = Math.max(0, FA3D.slow - 1);
+    FA3D.learn(gap);
     const dt = Math.min(gap, 48) / 1000, l = FA3D.lean, dx = l.tx - l.x;
     const leaning = Math.abs(dx) > 0.0015;
     const frozen = FA3D.frozen || FA3D.tired;
@@ -448,6 +449,15 @@ const FA3D = {
     return true;
   },
 
+  // An idle graphics card measures slower than it runs. While the glass moves smoothly the
+  // estimate comes down, to a quarter at most; one late frame puts it up again for good.
+  learn(gap) {
+    if (!FA3D.ran || !FA3D.ms || gap >= 400) return;
+    FA3D.ran = false;
+    if (FA3D.least == null) FA3D.least = FA3D.ms / 4;
+    if (gap > 26) FA3D.least = FA3D.ms = FA3D.ms * 1.25; else if (gap < 20) FA3D.ms = Math.max(FA3D.least, FA3D.ms * 0.96);
+  },
+
   draw(v, moving) {
     const box = v.canvas, cw = box.clientWidth, ch = box.clientHeight;
     if (!cw || !ch) return false;
@@ -459,6 +469,7 @@ const FA3D = {
     const q = !glass ? (moving && FA3D.low ? 0.6 : 1)
       : moving ? Math.max(0.38, Math.min(FA3D.low ? 0.6 : 1, Math.sqrt(0.9 / mpx), Math.sqrt(11 / (FA3D.ms * mpx))))
         : Math.max(0.6, Math.min(1, Math.sqrt(90 / (FA3D.ms * mpx))));
+    if (glass && moving) FA3D.ran = true;
     if (box.width !== w || box.height !== h) { box.width = w; box.height = h; }
     const rw = Math.round(w * q), rh = Math.round(h * q), c = FA3D.canvas, gl = FA3D.gl;
     if (c.width < rw || c.height < rh) { c.width = Math.max(c.width, rw); c.height = Math.max(c.height, rh); }
